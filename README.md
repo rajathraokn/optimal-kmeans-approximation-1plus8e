@@ -19,6 +19,40 @@ Fix ε > 0. There is a randomized algorithm with the following guarantee. Its in
 
 Here d(j, S) = min_{i∈S} d(j, i).
 
+## Context
+
+**Lower bound.** For general metrics, k-means with candidate centers cannot be approximated within 1 + 8/e − ε ≈ 3.94 in polynomial time unless NP ⊆ DTIME(n^{O(log log n)}). This follows from the max-coverage reduction of Guha and Khuller [GK99] and Jain, Mahdian and Saberi [JMS02], applied to squared distances. Ahmadian et al. [ANSW17] note that it applies to k-means. Cohen-Addad et al. [CGKLL19] show the same threshold is tight even for FPT-time algorithms, under Gap-ETH. The theorem above matches this threshold.
+
+**Previous polynomial-time upper bounds** for metric k-means (sum of squared distances, centers from a candidate set):
+
+| Ratio | Reference |
+|---|---|
+| 25 + ε | Local search, Gupta and Tangwongsan [GT08] |
+| 9 + ε | Ahmadian, Norouzi-Fard, Svensson and Ward [ANSW17] |
+| 3 + 2√2 + ε < 5.83 | Charikar, Cohen-Addad, Gao, Grandoni, Lee and van Wijland [CCGGLW25] |
+| 5 + ε | Byrka, Guo, Hu, Li, Wan and Wang [BGHLWW26] |
+| 4.9 + ε | Anand, Charikar, Cohen-Addad, Gao, Grandoni, Lee, Sharma and van Wijland [ACCGGLSW26] |
+| 1 + 8/e + ε | This repository (randomized, formally verified) |
+
+As far as we know, 4.9 + ε was the best previously claimed polynomial-time ratio for general metrics. A ratio of 1 + 8/e + ε was known only in FPT time [CGKLL19].
+
+**Related results.**
+- **Euclidean k-means** is easier: ratios below 1 + 8/e are known there, 3 + ln 2 + ε [ACCGGLSW26] and 11/3 + ε [BGHLSVWW26].
+- **Metric k-median:** the analogous threshold 1 + 2/e was recently matched by a deterministic (1 + 2/e + ε)-approximation [OAI26]. This proof builds on that work and its Lean library.
+
+**References**
+
+- [GK99] S. Guha, S. Khuller. Greedy strikes back: improved facility location algorithms. *J. Algorithms* 31(1):228–248, 1999.
+- [JMS02] K. Jain, M. Mahdian, A. Saberi. A new greedy approach for facility location problems. *STOC 2002*, 731–740.
+- [ANSW17] S. Ahmadian, A. Norouzi-Fard, O. Svensson, J. Ward. Better guarantees for k-means and Euclidean k-median by primal-dual algorithms. *FOCS 2017*; *SIAM J. Comput.* 49(4), 2020. [arXiv:1612.07925](https://arxiv.org/abs/1612.07925)
+- [GT08] A. Gupta, K. Tangwongsan. Simpler analyses of local search algorithms for facility location. 2008. [arXiv:0809.2554](https://arxiv.org/abs/0809.2554)
+- [CGKLL19] V. Cohen-Addad, A. Gupta, A. Kumar, E. Lee, J. Li. Tight FPT approximations for k-median and k-means. *ICALP 2019*. [arXiv:1904.12334](https://arxiv.org/abs/1904.12334)
+- [CCGGLW25] M. Charikar, V. Cohen-Addad, R. Gao, F. Grandoni, E. Lee, E. van Wijland. An improved greedy approximation for (metric) k-means. *FOCS 2025*. [arXiv:2605.29165](https://arxiv.org/abs/2605.29165)
+- [BGHLWW26] J. Byrka, Y. Guo, Y. Hu, S. Li, C. Wan, Z. Wang. k-Clustering via iterative randomized rounding. *FOCS 2026*. [arXiv:2604.06046](https://arxiv.org/abs/2604.06046)
+- [ACCGGLSW26] A. Anand, M. Charikar, V. Cohen-Addad, R. Gao, F. Grandoni, E. Lee, A. Sharma, E. van Wijland. Spectral dual fitting for k-means. 2026. [arXiv:2607.14654](https://arxiv.org/abs/2607.14654)
+- [BGHLSVWW26] J. Byrka, Y. Guo, Y. S. Hu, S. Li, Y. Shin, P. Vajanopath, C. Wan, Z. Wang. Iterative randomized rounding for k-median in general and Euclidean metrics. 2026. [arXiv:2610.31229](https://arxiv.org/abs/2610.31229)
+- [OAI26] OpenAI. The approximation threshold for metric k-median. Preprint, 24 September 2026. [github.com/openai/math](https://github.com/openai/math)
+
 ## The formal statement
 
 The statement is [src/RandomizedMetricKMeansTarget.lean](src/RandomizedMetricKMeansTarget.lean). Its input type, encoding and cost are defined in [src/MetricInput.lean](src/MetricInput.lean) and [src/RationalSelection.lean](src/RationalSelection.lean).
