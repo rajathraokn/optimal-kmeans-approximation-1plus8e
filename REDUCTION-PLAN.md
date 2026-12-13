@@ -92,11 +92,12 @@ The saving is measured, or estimated where marked ≈. Risk is the chance that t
 | K2 | Fewer boxes: tighter per-box enclosure (higher-order jets, which `ReplayJet` already supports) or coarser subdivision where the inequality has slack | ≈ proportional to boxes removed: bytes, lines and CPU-hours of `kernel/generated` | medium | high: needs the C++ subdivision search, which is not in the release | planned; needs the development tree |
 | K3 | Analytic proof of the 2-D inequality (`KMeansKernel.remaining`) to replace the certificates | all of `kernel/generated` (138k lines, 58 MB, ≈14 CPU-h) plus ≈3k lines of `Replay*` | high (research) | high | open question |
 | K4 | Put the kernel modules under one namespace directory (`KR/…`) so the lakefile can use `globs` instead of 5,358 explicit roots | ≈5,350 `lakefile.toml` lines | low | low, but renames every shard; bundle with K | planned |
-| G | Merge the `Claude*` Source/Bridge/Machine triples. They existed so that one definition could be compiled on two toolchains; with one toolchain, the bridge restatements and the duplicated helper lemmas can go | ≈3–5k lines of the 15.7k remaining in `Claude*` | medium | high | planned; first pilot `ClaudeSampler*` (also removes the module cycle in the parallel check) |
+| G | Merge the `Claude*` Source/Bridge/Machine triples. They existed so that one definition could be compiled on two toolchains; with one toolchain, the bridge restatements and the duplicated helper lemmas can go | revised down to ≈1–2k lines: the duplicate screen found only ≈200 lines of same-statement copies in all of `src/`, and the machine files are already written with combinators | medium | high | planned; first pilot `ClaudeSampler*` (also removes the module cycle in the parallel check) |
 | H | Replace hand-built machines with OAI's vendored constructions where OAI already has the combinator (e.g. list folds, lookups and pair encodings re-proved in `ClaudeFinishMachine` and `ClaudeCentersMachine`) | ≈1–4k lines | medium | high: needs a per-machine survey | planned; survey first |
-| T | Shorten long proofs with Mathlib automation (`grind`, `omega`, `positivity`, `fun_prop`, `gcongr`, `bound`, `simp` sets), longest proofs first | ≈10–30% of the touched proofs (top 25 proofs: ≈3k lines) | low per edit | medium; each edit rebuilds its dependents | planned |
-| D | Re-use OAI lemmas for the 12 statement-level duplicates, and remove the one duplicated declaration | <100 lines | low | low | planned (small) |
-| R | The 198 remaining unreached lines outside the frozen modules are kept only because a tactic argument names them (e.g. `simp [foo]` where `foo` is not used). Drop the argument, then the lemma | 198 lines | low | low | planned (small) |
+| T | Shorten long proofs with Mathlib automation. A screen tried `omega`, `simp_all`, `norm_num`, `linarith`, `positivity`, `grind` and `aesop` as the whole proof of each of the 1,893 reachable theorems of 4–60 lines: 26 closed, 24 of them saving lines | 73 lines done; the rest needs hand work per proof (automation for part of a proof) | low per edit | medium; each edit rebuilds its dependents | **one-tactic pass done**; hand pass open |
+| D | Remove theorems whose stored type equals another one's, keeping the upstream copy | 20 theorems; the other ≈15 groups would need an import that makes a cycle, or lie in frozen modules | low | low | **done** |
+| R | The 198 remaining unreached lines outside the frozen modules: mostly the `#eval`/`run_cmd` execution checks at the end of `ClaudeParallelGridConstruction` and the definitions only they used | 180 lines | low | low | **done**; the rest is named by the frozen `MetricInput` |
+| S | Inline the 4,631 leaf certificate modules (`KRB…M…`, ten theorems each) into their single importer, an H or Close module (`kernel/generator/merge_shards.py`). Theorems and proofs are unchanged; only the file they are checked in changes | ≈4,630 files, ≈37k lines of per-file boilerplate, ≈4,630 lakefile lines, and one Lean process start per file | none | low, but rebuilds all shards (≈14 CPU-h). Tested on the largest parent (40 leaves, 403 theorems): checks in 549 s at 3.7 GB peak memory, so at most 4–5 such files in parallel | planned; bundle with C, K and K4 |
 | V | Vendor: 211 vendored modules hold no reachable declaration (26k lines), but none can be dropped whole. The 267 vendored modules that own reachable constants import all 478 files between them. A smaller vendor tree would mean editing vendored imports | 0 files without editing `vendor/` | — | — | **measured, not possible** under the "unmodified" rule |
 
 **Frozen in this round.** Two groups of files are not edited:
@@ -178,13 +179,30 @@ The parallel kernel replay (`scripts/parallel-check/`) has not been re-run on th
 
 Module comments in edited files may still mention deleted lemmas. They describe the original development and do not affect the proof. Cleaning them up belongs with items G and T, which rewrite those modules anyway.
 
+### Round 2: R, D and T (commit `3019945`, local)
+
+- **R.** Removed the execution checks (`#eval`/`run_cmd`) at the end of `ClaudeParallelGridConstruction` and the 13 definitions that only they used, then 2 lemmas left unreachable.
+- **D.** `scripts/reduction/dedup.py` deletes 20 theorems whose stored type is identical to another theorem's. It keeps the copy in the upstream module, rewrites the uses (positions from the `.ilean` files) and adds an import where needed. Two uses needed a hand fix, because the copies name or order their arguments differently.
+- **T.** A screen (one tactic as the whole proof, 20,000 heartbeats, proofs with `sorry` or `ofReduceBool` rejected) found 26 hits among 1,893 theorems. `scripts/reduction/apply_tactics.py` applied the 24 that save lines, and all compiled in place.
+
+| `src/` | After A+B | After round 2 | Change from `main` |
+|---|---:|---:|---:|
+| Files | 461 | 461 | −52 (−10.1%) |
+| Lines | 55,994 | 55,611 | −16,305 (−22.7%) |
+| Theorems | 2,663 | 2,641 | −701 (−21.0%) |
+| Definitions | 2,478 | 2,463 | −314 (−11.3%) |
+| Bytes | 2.67 MB | 2.65 MB | −0.83 MB (−23.9%) |
+
+Whole repository: 260,806 → 260,423 lines. Build time was not re-measured. The checks listed above all pass again after round 2: full build of 14,760 jobs, axioms, vendor, no `sorry`/`native_decide`, `Independent.lean`, frozen files unchanged.
+
 ## 4. What remains, in order
 
-1. **R and D** (small, low risk): finish the dead code outside the frozen modules and remove the duplicates. About 300 lines.
-2. **T**: tactic shortening of the 25 longest proofs, then the next tier. Each batch is one commit with before/after line counts and a full build.
+1. **R and D**: done in round 2.
+2. **T by hand**: the longest proofs, where automation can replace part of a proof but not all of it. Each batch is one commit with before/after line counts and a full build.
 3. **G pilot on `ClaudeSampler*`**: merge `ClaudeSamplerSource`, `ClaudeSamplerBridge` and `ClaudeSamplerMachine` into one module chain. This measures the real saving of G before committing to the other triples (`Centers`, `CentersPass`, `Finish`, `Guess`, `Hard`, `Threshold`, `Ticket`, `Branch`).
 4. **H survey**: for each `Claude*Machine`, list the OAI combinators that already exist and estimate the saving per machine.
-5. **One kernel round, combining C, K and K4**, so that the 14 CPU-hour shard rebuild happens once:
+5. **One kernel round, combining C, S, K and K4**, so that the 14 CPU-hour shard rebuild happens once:
+   - inline the leaf certificate modules (`kernel/generator/merge_shards.py`);
    - profile `acceptsN` under `#reduce`/kernel and optimize `ReplayCore`;
    - prune the kernel-closure modules;
    - move the shards under `KR/` and switch the lakefile to `globs`;
