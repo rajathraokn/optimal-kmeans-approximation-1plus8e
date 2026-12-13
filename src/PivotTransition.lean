@@ -69,17 +69,5 @@ def pivotBranches (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ)
     exact (u.property.2.2.2 H (unbalancedSet_eq A G B ▸ sub) small).trans
       (Finset.prod_congr rfl fun i _ => congrFun (probability_eq A G p φ) i)
 
-/-- The physical survival inequality for these specific computed supports. -/
-theorem pivot_survival (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ ℓ : ℚ)
-    (hΔ : 0 < Δ) (p0 : 0 ≤ p) (φ0 : 0 ≤ φ) (φ1 : φ ≤ 1)
-    (legal : p*(1+φ) ≤ 1) (clock : p*(Δ:ℚ) = 2*ℓ) (ℓ0 : 0 ≤ ℓ)
-    (small : 4*(Δ:ℚ)^2*p ≤ 1/2) (degree : ∀ i ∈ A, (inbound A G i).card = Δ) :
-    let laws := (pivotBranches A G B p φ p0 φ0 legal).val
-    ∀ orig ⊆ A, ∀ i ∈ orig, mean (mixBranches laws.1 laws.2) (fun w => flag (i ∈ remain A orig G B w)) ≤ 1-ℓ/2 := by
-  let z := pivotBranches A G B p φ p0 φ0 legal
-  exact survival_of_proposal_moments A G B p φ ℓ hΔ p0 φ0 φ1 clock ℓ0 small degree
-    z.val.1 z.val.2 z.property.1 z.property.2.1 z.property.2.2.2.2.1 z.property.2.2.2.2.2
-
 #print axioms pivotBranches
-#print axioms pivot_survival
 end KMeansPhysicalCopies

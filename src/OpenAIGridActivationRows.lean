@@ -4,12 +4,6 @@ namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput KMeansStarPlan KMeansConcreteBundles
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
-local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 open KMeansLinkedGrid KMeansStageA KMeansSignedGrid KMeansChordObjective KMeansGridPrecision
 
 def getAmount (s : ℕ) (r : CountRow) :=

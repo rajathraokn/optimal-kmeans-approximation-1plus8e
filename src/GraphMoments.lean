@@ -7,18 +7,6 @@ open KMeansSupport KMeansTargetLaw
 open scoped BigOperators Classical
 noncomputable section
 
-private theorem target_unit (F : Finset J) (k : ℕ) (q : J → ℚ) (i : J)
-    (inc : ((targetLaw F k q).map (fun p => if i ∈ p.2 then p.1 else 0)).sum=q i) :
-    mean (targetLaw F k q) (hit {i})=q i := by
-  unfold mean
-  convert inc using 2
-  apply List.map_congr_left; intro p _
-  by_cases h : i ∈ p.2 <;> simp [hit,h]
-
-private theorem hit_empty (L : Law (Finset J)) (v : IsLaw L) : mean L (hit ∅)=1 := by
-  have e : hit (∅ : Finset J) = fun _ => 1 := funext fun S => by simp [hit]
-  rw [e]; exact mean_one L v
-
 /-- Evaluate the singleton and cross-target marginals of any graph law whose
 degree-two events agree with the independent incoming-edge laws. -/
 theorem edge_moments_of_product (T : Finset I) (F : Finset J) (L : I → Law (Finset J))
@@ -54,33 +42,6 @@ theorem edge_moments_of_product (T : Finset I) (F : Finset J) (L : I → Law (Fi
     have ti := (Finset.mem_erase.mp ht).1
     have miss : requested F H t=∅ := by ext a; simp [requested,H,ti,tj]
     rw [miss]; exact empty _ (Finset.mem_erase.mp ht).2
-
-/-- On one graph distribution the edge mass is the clipped probability
-and two specified edges at different targets have exactly the product
-mass. Edges into one target can be correlated. -/
-theorem graph_edge_moments (T : Finset I) (F : Finset J) (own : I → Finset J) (d : I → J → ℚ)
-    (τ : ℚ) (k : ℕ) (ht : 0<τ) (hT : τ ≤ 1/2) (hk : k ≤ F.card)
-    (distances : ∀ i ∈ T, ∀ h ∈ F, 0 ≤ d i h)
-    (groups : ∀ i ∈ T, own i ⊆ F.filter (fun h => d i h=0) ∧ (own i).card ≤ k) :
-    let q := fun i => (targetNode F (own i) (d i) τ k).2
-    let L := fun i => targetLaw F k (q i)
-    ∃ M : Law (Finset (I × J)), M.length ≤ (1+T.card*F.card)^2+1 ∧ IsLaw M ∧
-      (∀ s ∈ M, reachable (T.toList.map (edgeBlock F L)) s.2) ∧
-      (∀ i ∈ T, ∀ h ∈ F, mean M (hit {(i,h)})=q i h) ∧
-      ∀ i ∈ T, ∀ j ∈ T, i ≠ j → ∀ h ∈ F, ∀ g ∈ F,
-        mean M (hit {(i,h),(j,g)})=q i h*q j g := by
-  let q := fun i => (targetNode F (own i) (d i) τ k).2
-  let L := fun i => targetLaw F k (q i)
-  obtain ⟨M,sz,vm,states,mom⟩ := graph_distribution T F own d τ k ht hT hk distances groups
-  have one i (hi : i ∈ T) h (hf : h ∈ F) : mean (L i) (hit {h})=q i h := by
-    obtain ⟨_,_,_,marg⟩ := physical_target_law F (own i) (d i) τ k (distances i hi) ht hT hk
-      (groups i hi).1 (groups i hi).2
-    exact target_unit _ _ _ _ (marg h hf)
-  have empty i (hi : i ∈ T) : mean (L i) (hit ∅)=1 := by
-    obtain ⟨_,mass,ok,_⟩ := physical_target_law F (own i) (d i) τ k (distances i hi) ht hT hk
-      (groups i hi).1 (groups i hi).2
-    exact hit_empty _ ⟨fun p hp => (ok p hp).1.le,mass⟩
-  exact ⟨M,sz,vm,states,edge_moments_of_product T F L q M mom one empty⟩
 
 private theorem hits_mul [DecidableEq Z] {a b : Z} (s : Finset Z) : hit {a} s*hit {b} s=hit {a,b} s := by
   by_cases ha : a ∈ s <;> by_cases hb : b ∈ s <;> simp [hit,Finset.insert_subset_iff,ha,hb]
@@ -143,7 +104,6 @@ theorem graph_diagonal_bound (M : Law (Finset (I × J))) (S : Finset I) (E : Fin
         nlinarith only [mul_nonneg (mul_nonneg hg (mul_nonneg (sq_nonneg g) (hc i hi))) (sq_nonneg (q i h))]
       _ ≤ _ := by rw [← Finset.mul_sum]; nlinarith only [bound]
 
-#print axioms graph_edge_moments
 #print axioms graph_diagonal_bound
 end
 end KMeansRounding

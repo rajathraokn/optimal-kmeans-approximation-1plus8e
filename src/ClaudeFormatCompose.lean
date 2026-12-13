@@ -1,5 +1,7 @@
 import ClaudeWordFormat
-import ClaudeAnswerCompose
+import ClaudeTicketMachine
+import ClaudeSamplerMachine
+import ClaudeSamplerAnswer
 
 /-!
 # OpenAI's word formats are the same-source copies
@@ -44,16 +46,9 @@ theorem discardPrefix_eq : discardPrefix = restWord := by
   | case3 bits => rfl
   | case4 => rfl
 
-/-- The framed instance word read by the sampler machine is OpenAI's pair of the instance word
-and the seed. -/
-theorem frameWord_eq_pairBits (e bits : List Bool) :
-    Sampler.frameWord e ++ bits = pairBits (e, bits) := by
-  rw [pairBits_eq, pairWord_eq_frame]
-
 #print axioms pairBits_eq
 #print axioms wordListEncode_eq
 #print axioms extractPrefix_eq
 #print axioms discardPrefix_eq
-#print axioms frameWord_eq_pairBits
 
 end KMeansRuntime.Format

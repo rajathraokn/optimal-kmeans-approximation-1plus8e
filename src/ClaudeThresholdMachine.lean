@@ -280,21 +280,6 @@ noncomputable abbrev capMachine (Δ p q : ℕ) :
       · rw [ite_eq_right (fun hc => h (of_decide_eq_true hc)), value_bits,
           Nat.max_eq_left (Nat.not_le.mp h).le])
 
-/-- **The pair lemma.** On the pair word of `a` and `gw`, `capMachine` computes `capWord Δ p q a gw`. -/
-theorem capMachine_input (Δ p q : ℕ) (a gw : List Bool) :
-    capWord Δ p q (extractPrefix (pairBits (a, gw))) (discardPrefix (pairBits (a, gw))) =
-      capWord Δ p q a gw := by
-  rw [extractPrefix_pairBits, discardPrefix_pairBits]
-
-/-- **The polynomial-time run on the pair input.** The Turing machine of `capMachine Δ p q`, on the
-pair word of `a` and `gw`, outputs `capWord Δ p q a gw` in binary within its time polynomial
-evaluated at the input length. -/
-noncomputable def capMachine_outputs (Δ p q : ℕ) (a gw : List Bool) :
-    Turing.TM2OutputsInTime (capMachine Δ p q).program.machine (pairBits (a, gw))
-      (some (capWord Δ p q a gw).bits)
-      ((capMachine Δ p q).time.eval (pairBits (a, gw)).length) :=
-  cast (by simp only [capMachine_input]) ((capMachine Δ p q).outputs (pairBits (a, gw)))
-
 /-! ## The cap from the state word -/
 
 /-- **The cap from the state word.** On the word `pairBits (N.bits, pairBits (w, gw))`, the cap of
@@ -313,25 +298,6 @@ noncomputable abbrev capStateMachine (Δ p q : ℕ) :
     (fun _ => by
       simp only [value_bits, Nat.add_zero, RawTake.run_pack, extractPrefix_pairBits,
         discardPrefix_pairBits])
-
-/-- The input lemma of `capStateMachine`: on `pairBits (N.bits, pairBits (w, gw))` it computes
-`capWord Δ p q (w.take N) gw`. -/
-theorem capStateMachine_input (Δ p q N : ℕ) (w gw : List Bool) :
-    capWord Δ p q
-        ((extractPrefix (discardPrefix (pairBits (N.bits, pairBits (w, gw))))).take
-          (value (extractPrefix (pairBits (N.bits, pairBits (w, gw))))))
-        (discardPrefix (discardPrefix (pairBits (N.bits, pairBits (w, gw))))) =
-      capWord Δ p q (w.take N) gw := by
-  simp only [extractPrefix_pairBits, discardPrefix_pairBits, value_bits]
-
-/-- The run of `capStateMachine` on `pairBits (N.bits, pairBits (w, gw))`: it outputs
-`capWord Δ p q (w.take N) gw` in binary within its time polynomial of the input length. -/
-noncomputable def capStateMachine_outputs (Δ p q N : ℕ) (w gw : List Bool) :
-    Turing.TM2OutputsInTime (capStateMachine Δ p q).program.machine
-      (pairBits (N.bits, pairBits (w, gw))) (some (capWord Δ p q (w.take N) gw).bits)
-      ((capStateMachine Δ p q).time.eval (pairBits (N.bits, pairBits (w, gw))).length) :=
-  cast (by simp only [capStateMachine_input])
-    ((capStateMachine Δ p q).outputs (pairBits (N.bits, pairBits (w, gw))))
 
 #print axioms thrRow
 #print axioms thrTerm
@@ -354,10 +320,6 @@ noncomputable def capStateMachine_outputs (Δ p q N : ℕ) (w gw : List Bool) :
 #print axioms deficitMachine
 #print axioms quotMachine
 #print axioms capMachine
-#print axioms capMachine_input
-#print axioms capMachine_outputs
 #print axioms capStateMachine
-#print axioms capStateMachine_input
-#print axioms capStateMachine_outputs
 
 end KMeansRuntime.Threshold

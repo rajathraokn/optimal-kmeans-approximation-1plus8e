@@ -18,14 +18,6 @@ theorem radius_antitone {S T : Finset X} (h : S ⊆ T) (hS : S.Nonempty) (x : X)
     radius T (hS.mono h) x ≤ radius S hS x :=
   radius_le _ _ _ _ (h (nearest_mem S hS x))
 
-/-- Padding a nonempty solution to exactly k can only lower squared cost. -/
-theorem pad_exact (C F S : Finset X) (hS : S.Nonempty) (hSF : S ⊆ F)
-    (k : ℕ) (hSk : S.card ≤ k) (hkF : k ≤ F.card) :
-    ∃ T ⊆ F, ∃ hT : T.Nonempty, T.card = k ∧ squaredCost C T hT ≤ squaredCost C S hS := by
-  obtain ⟨T,sub,subF,card⟩ := Finset.exists_subsuperset_card_eq hSF hSk hkF
-  exact ⟨T,subF,hS.mono sub,card,Finset.sum_le_sum fun j _ =>
-    pow_le_pow_left₀ dist_nonneg (radius_antitone sub hS j) 2⟩
-
 def closeFacilities (F : Finset X) (L : X → ℝ) (i : X) :=
   F.filter (fun f => 12*dist i f < L i)
 
@@ -37,23 +29,6 @@ private theorem center_mem (V : Finset X) (f : X) : f ∈ withCenter V f := by
 
 def localCost (C V : Finset X) (L : X → ℝ) (i f : X) :=
   squaredCost (clientsNear C i (L i)) (withCenter V f) ⟨f,center_mem V f⟩
-
-/-- This selection depends only on the candidate group and the enumerated V.
-It is also defined when V is empty. -/
-def localChoice (C F V : Finset X) (L : X → ℝ) (i : X) : X := by
-  classical
-  exact if h : (closeFacilities F L i).Nonempty then
-    ((closeFacilities F L i).exists_min_image (localCost C V L i) h).choose else i
-
-theorem localChoice_spec (C F V : Finset X) (L : X → ℝ) (i f : X)
-    (hf : f ∈ closeFacilities F L i) :
-    localChoice C F V L i ∈ closeFacilities F L i ∧
-    localCost C V L i (localChoice C F V L i) ≤ localCost C V L i f := by
-  classical
-  have hn : (closeFacilities F L i).Nonempty := ⟨f,hf⟩
-  rw [localChoice, dif_pos hn]
-  exact ⟨((closeFacilities F L i).exists_min_image (localCost C V L i) hn).choose_spec.1,
-    ((closeFacilities F L i).exists_min_image (localCost C V L i) hn).choose_spec.2 f hf⟩
 
 /-- The good enumerated pair from A.7. Every determined facility has a
 distinct reference center. The actual Algorithm 7 local minimizers have
@@ -197,18 +172,5 @@ theorem replacement_candidate_using (C F O D : Finset X) (hO : O.Nonempty) (hOF 
   unfold squaredCost at *
   linarith only [outer,nonneg,interior,eqS,eqO]
 
-theorem replacement_candidate (C F O D : Finset X) (hO : O.Nonempty) (hOF : O ⊆ F)
-    (L : X → ℝ) (separated : ∀ i ∈ D, ∀ h ∈ D, i ≠ h → L i ≤ dist i h)
-    (determined : ∀ i ∈ D, 12*radius O hO i < L i) :
-    let ref := nearest O hO
-    let V := O \ D.image ref
-    let S := V ∪ D.image (localChoice C F V L)
-    D.card+V.card = O.card ∧ S ⊆ F ∧ S.card ≤ O.card ∧
-      ∃ hS : S.Nonempty, squaredCost C S hS ≤ 25/9*squaredCost C O hO := by
-  exact replacement_candidate_using C F O D hO hOF L separated determined
-    (fun V => localChoice C F V L) (fun V => localChoice_spec C F V L)
-
-#print axioms pad_exact
-#print axioms replacement_candidate
 end
 end KMeansBudget

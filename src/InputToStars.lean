@@ -115,26 +115,4 @@ theorem construct_with_geometry (C F : Finset X) (d : X → X → ℚ) (y : X �
     rw [oldMass] at eq
     exact eq
 
-theorem construct_stars (C F : Finset X) (d : X → X → ℚ) (y : X → ℚ) (floor M δ γ : ℚ)
-    (hy : ∀ i ∈ F,0≤y i) (full : 1≤∑ i ∈ F,y i) (hf : 0≤floor)
-    (diag : ∀ i,d i i=0) (sym : ∀ i j,d i j=d j i) (nn : ∀ i j,0≤d i j)
-    (tri : ∀ i j k,d i j≤d i k+d j k) (hδ : 0<δ) (hs : 2*δ<1) (hm : 0<M) :
-    let b := prepare C F d y floor M δ
-    let size := fun p : Label X => heft p.2
-    b.facilities.card≤F.card*(C.card+1) ∧ (∑ p ∈ b.facilities,size p)=∑ i ∈ F,y i ∧
-    (∀ p ∈ b.facilities,0<size p) ∧
-    (∀ j ∈ C, (∑ p ∈ b.unit j,size p)=1 ∧
-      (∑ p ∈ b.unit j,(d j p.1)^2*size p)=b.cost j ∧
-      ∃ s ∈ b.reps,b.floorCost s≤b.floorCost j ∧ (d s j)^2≤4*M^2*b.floorCost j) ∧
-    (∀ s ∈ b.reps,pieces b.facilities b.owner (some s)=b.bundle s ∧
-      deficit b.unit b.owner size s=1-∑ i ∈ b.bundle s,size i ∧
-      0≤deficit b.unit b.owner size s ∧ deficit b.unit b.owner size s≤1/(δ*M)^2) ∧
-    (∀ s ∈ b.reps,finiteSum b.facilities b.reps b.owner (fun e => if s ∈ targets b.reps b.unit b.owner e
-      then wt b.unit b.owner size γ e else 0)=(1+γ)*deficit b.unit b.owner size s) ∧
-    (b.reps.card:ℚ)+finiteSum b.facilities b.reps b.owner (fun e =>
-      (flag e-(targets b.reps b.unit b.owner e).card)*wt b.unit b.owner size γ e)=
-      (∑ i ∈ F,y i)-γ*∑ s ∈ b.reps,deficit b.unit b.owner size s :=
-  (construct_with_geometry C F d y floor M δ γ hy full hf diag sym nn tri hδ hs hm).2
-
-#print axioms construct_stars
 end KMeansGridInput

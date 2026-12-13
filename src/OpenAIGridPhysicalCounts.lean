@@ -9,13 +9,9 @@ open KMeansRuntime.Hard KMeansBudget KMeansPhysicalCopies KMeansPhysicalCopies.G
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
 local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
 local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
 local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
 
 open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansGridHandoff
-local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
-  (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq
-
 set_option maxHeartbeats 650000 in
 /-- On every hard restriction the program returns the counts used by explicitSlotRun_eq,
     in the sorted order of the LP pieces. -/

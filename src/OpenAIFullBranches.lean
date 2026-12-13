@@ -76,14 +76,6 @@ theorem selected (x : Input) (B : ℚ) (φ1 : x.φ ≤ 1)
   exact ⟨selected_marginal x.A x.G B x.p x.φ x.p0 x.φ0 degree _ _ vb mb mu,
     selected_pair x.A x.G B x.p x.φ x.p0 x.φ0 φ1 _ _ vb mb mu⟩
 
-theorem supportBound (x : Input) :
-    (mixBranches (blaw x) (ulaw x)).length ≤ 2*((1+(x.m*x.Δ)*(x.m*x.Δ+1))^4+1) := by
-  obtain ⟨_,_,bh,uh,_,_⟩ := moments x 0
-  have cap : x.m*x.Δ ≤ (x.m*x.Δ)*(x.m*x.Δ+1) := by rw [Nat.mul_add,Nat.mul_one]; omega
-  have b : (blaw x).length ≤ (1+(x.m*x.Δ)*(x.m*x.Δ+1))^4+1 := bh.trans (by gcongr)
-  simp only [mixBranches,List.length_append,List.length_map]
-  omega
-
 theorem survives (x : Input) (B ℓ : ℚ) (hΔ : 0 < x.Δ) (φ1 : x.φ ≤ 1)
     (rate : x.p*(x.Δ:ℚ) = 2*ℓ) (tick : 0 ≤ ℓ) (small : 4*(x.Δ:ℚ)^2*x.p ≤ 1/2)
     (degree : ∀ i ∈ x.A, (inbound x.A x.G i).card=x.Δ) :
@@ -94,7 +86,6 @@ theorem survives (x : Input) (B ℓ : ℚ) (hΔ : 0 < x.Δ) (φ1 : x.φ ≤ 1)
     _ _ vb vu mb mu
 
 #print axioms survives
-#print axioms supportBound
 #print axioms moments
 #print axioms selected
 end KMeansPhysicalCopies.FullBranches

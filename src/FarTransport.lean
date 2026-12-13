@@ -4,8 +4,6 @@ namespace KMeansGridInput
 open KMeansNearestPieces KMeansStarPlan KMeansConcreteBundles KMeansFarGrid
 open scoped BigOperators
 variable {X : Type*} [LinearOrder X]
-local instance : LinearOrder (Label X) := labelOrder
-
 theorem bundle_close (B : Setup X) (d : X → X → ℚ) (δ : ℚ) (s t : X) (hs : s ∈ B.reps)
     (ne : s≠t) (hp : 0≤δ) (sym : ∀ i j,d i j=d j i)
     (chosen : B.bundle t=bundle B.reps d B.unit (fun a i => d a i.1) δ t) (p : Label X) (mem : p ∈ B.bundle t) :

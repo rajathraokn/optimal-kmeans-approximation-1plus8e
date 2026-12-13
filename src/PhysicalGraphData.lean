@@ -33,11 +33,6 @@ theorem graph_probs [SamplingOrder F] (S : State F C Δ) (geom : Geometry F) (cl
   intro i hi j hj ne h hh k hk
   convert two i hi j hj ne h hh k hk using 3
   all_goals first | rfl | (ext x; simp)
-theorem supported_edge [SamplingOrder F] (S : State F C Δ) (geom : Geometry F) (clock : Clock Δ)
-    (a) (ha : a ∈ graphLaw S geom clock) (i) (hi : i ∈ S.active) (h) (hh : h ∈ inbound S.active a.2 i) :
-    0 < (nodeData S.active geom clock.τ i).2 h :=
-  ((orderedGraph_spec S.active geom clock S.mass).2.2.1 a ha).2.2 i hi h hh
-
 def indexWt {T : Type*} (L : Law T) (n : Fin L.length) : ℝ := ((L.get n).1 : ℝ)
 def indexVal {T : Type*} (L : Law T) (n : Fin L.length) := (L.get n).2
 

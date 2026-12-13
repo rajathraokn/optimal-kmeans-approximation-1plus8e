@@ -1,4 +1,4 @@
-import PivotBits
+import PivotDenominators
 
 namespace KMeansPivot
 open Matrix
@@ -78,30 +78,4 @@ theorem gram_solution_bounded {m n : Type*} [Fintype m] [Fintype n] [DecidableEq
           congrArg (fun z : ℤ => (z:ℚ)) (Int.sign_mul_self_eq_natAbs G.det)
       rw [Int.cast_mul, congrFun numer j, Pi.smul_apply, smul_eq_mul, ← mul_assoc, sign]
 
-/-- Solve an independent column system with unit-bounded integer entries and
-right-hand side. Every numerator, including that of a boundary pivot, and the
-shared positive denominator satisfy the same determinant bound. -/
-theorem gram_solution_fixed_bounds {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℤ) (binary : ∀ i j, |A i j| ≤ 1) (u : m → ℤ)
-    (ub : ∀ i, |u i| ≤ 1)
-    (ind : ∀ v : n → ℚ, A.map (Int.castRingHom ℚ) *ᵥ v = 0 → v = 0)
-    (x : n → ℚ) (sol : A.map (Int.castRingHom ℚ) *ᵥ x = fun i => (u i:ℚ)) :
-    let H := (Fintype.card n).factorial * (Fintype.card m)^(Fintype.card n)
-    let D := (A.transpose * A).det.natAbs
-    0 < D ∧ D ≤ H ∧ ∀ j, ∃ z : ℤ, |z| ≤ (H:ℤ) ∧ (z:ℚ) = D*x j := by
-  simpa only [one_pow,mul_one] using gram_solution_bounded 1 A binary u ub ind x sol
-
-/-- The shared denominator of a solution with a unit-bounded right-hand side. -/
-theorem gram_solution_bounds {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℤ) (binary : ∀ i j, |A i j| ≤ 1) (u : m → ℤ)
-    (ub : ∀ i, |u i| ≤ 1)
-    (ind : ∀ v : n → ℚ, A.map (Int.castRingHom ℚ) *ᵥ v = 0 → v = 0)
-    (x : n → ℚ) (sol : A.map (Int.castRingHom ℚ) *ᵥ x = fun i => (u i:ℚ)) :
-    let H := (Fintype.card n).factorial * (Fintype.card m)^(Fintype.card n)
-    ∃ D : ℕ, 0 < D ∧ D ≤ H ∧ ∀ j, ∃ z : ℤ, |z| ≤ (H:ℤ) ∧ (z:ℚ) = D*x j := by
-  obtain ⟨pos,cap,integers⟩ := gram_solution_fixed_bounds A binary u ub ind x sol
-  exact ⟨_,pos,cap,integers⟩
-
-#print axioms gram_solution_fixed_bounds
-#print axioms gram_solution_bounds
 end KMeansPivot

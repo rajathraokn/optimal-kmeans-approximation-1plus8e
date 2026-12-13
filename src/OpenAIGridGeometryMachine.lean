@@ -178,20 +178,6 @@ theorem owner_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ)
     rw [setup_reps x h M δ]
     exact owner_scan e S B.bundle p
 
-def geometryProgram (h M : ℚ) :
-    Binary.PolyProgram Instance.word enc (fun x => encodedGeometry x h M) :=
-  (preparationProgram h).fanout (representativeProgram h M)
-
-def ownerProgram (h M δ : ℚ) :
-    Binary.PolyProgram Instance.word enc (fun x =>
-      (pieceList (x.view h)).map (fun p => ownerList δ (encodedGeometry x h M) p)) := by
-  have scan : Poly (fun z : GeometryData × List PieceRow => z.2.map (fun p => ownerList δ z.1 p)) := by
-    apply Poly.list_map
-    · exact Poly.comp (ownerList_poly δ) (g := fun w : (GeometryData × List PieceRow) × PieceRow => (w.1.1,w.2)) (by fun_prop)
-    · fun_prop
-  exact ((geometryProgram h M).fanout (pieceProgram h)).comp scan.program
-
-#print axioms ownerProgram
 #print axioms owner_exact
 #print axioms bundle_exact
 end

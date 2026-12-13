@@ -30,15 +30,4 @@ structure Candidates (E : Type) [DecidableEq E] where
 def Candidates.input {E : Type} [DecidableEq E] (c : Candidates E) : Input :=
   ⟨c.n,fun i => c.p (c.order i).val,fun i => c.range _ (c.order i).property⟩
 
-/-- On physical candidates the returned bit string consists of the ordered
-weighted masks of exactly the action law used by the moment proof. -/
-noncomputable def candidateProgram {E : Type} [DecidableEq E] (d : ℕ) :
-    PolyProgram (fun c : Candidates E => c.input.encode) id
-    (fun c => KMeansRuntime.Ticket.atomsWord ((openAIActionLaw c.S c.order c.p c.range d).map
-      (fun a => (a.1, List.ofFn fun j => decide ((c.order j).val ∈ a.2))))) :=
-  (program d).recode Candidates.input (fun _ => rfl)
-    (fun c => congrArg KMeansRuntime.Ticket.atomsWord
-      (openAIActionLaw_words c.S c.order c.p c.range d).symm)
-
-#print axioms candidateProgram
 end KMeansPhysicalCopies.ActionOutput

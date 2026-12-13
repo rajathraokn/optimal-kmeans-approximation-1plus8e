@@ -77,38 +77,6 @@ theorem graph_count_of_moments (S : State F C Δ) (G : Graph F Δ) (b : ℚ) (bp
   rw [exp_mix Lb Lu vb vu]
   linarith only [bal,unb]
 
-theorem graph_count [SamplingOrder F] (S : State F C Δ) (G : Graph F Δ) (b : ℚ) (bp : 0<b)
-    (clock : Clock Δ) (useB : clock.B=heavyThreshold b S.active G)
-    (pp : 0<clock.p) (fp : 0<clock.φ) (lp : 0<clock.ℓ) (small : 8*clock.p*(Δ:ℚ)^2 ≤ clock.φ)
-    (good : admissible S.active G) :
-    expect (branchStep S G clock) (fun u =>
-      if S.active.card+copyAllowance Δ b < u.active.card then 1 else 0) ≤ countRisk Δ b clock.ℓ clock.φ := by
-  let z := orderedBranches S.active G clock
-  have bd := graph_count_of_moments S G b bp clock useB pp fp lp small good
-    z.val.1 z.val.2 z.property.1 z.property.2.1 z.property.2.2.2.2.2
-  rw [branchStep,dite_eq_left good,tower]
-  simp only [exp_start]
-  have nn : 0 ≤ countRisk Δ b clock.ℓ clock.φ := by unfold countRisk; positivity
-  exact bd.trans (by linarith)
-
-/-- The clock and the threshold used by sampling may change at each reached round. -/
-theorem physical_count [SamplingOrder F] (geom : Geometry F) (clock : ℕ → Clock Δ) (S : State F C Δ)
-    (b : ℚ) (bp : 0<b) (T : ℕ) (δ : ℝ) (δn : 0≤δ)
-    (par : ∀ r<T, 0<(clock r).p ∧ 0<(clock r).φ ∧ 0<(clock r).ℓ ∧
-      8*(clock r).p*(Δ:ℚ)^2 ≤ (clock r).φ ∧ countRisk Δ b (clock r).ℓ (clock r).φ ≤ δ) :
-    let step := fun r => adaptiveStep geom (clock r) (fun s G => heavyThreshold b s.active G)
-    let size := fun s : State F C Δ => s.active.card
-    expect (run S step T) (fun s => if badAt size (size S) (copyAllowance Δ b) T s then 1 else 0)
-      ≤ T*δ := by
-  apply history_count _ _ _ _ _ _ δn
-  intro r hr entry _
-  rw [adaptiveStep,tower,← exp_const (asHistory _ (graphOK entry.2 geom (clock r)).1) δ]
-  apply exp_mono
-  intro a ha
-  obtain ⟨pp,fp,lp,small,pay⟩ := par r hr
-  exact (graph_count entry.2 a.2 b bp ((clock r).withThreshold _) rfl pp fp lp small
-    ((graphOK entry.2 geom (clock r)).2 a ha)).trans pay
-
 theorem threshold_choice (Δ T : ℕ) (dpos : 0<Δ) (γ l φ : ℚ) (gp : 0<γ) (lp : 0<l) (fp : 0<φ) :
     let b := γ*l*φ^2/(48*(Δ:ℚ)^4*(T+1))
     0<b ∧ T*countRisk Δ b l φ ≤ (γ:ℝ) := by
@@ -135,7 +103,6 @@ theorem count_terminal (Δ k T K initial final n : ℕ) (dp : 0<Δ)
   have q : 3+T*K ≤ (3+T*K)*Δ := by simpa using Nat.mul_le_mul_left (3+T*K) dp
   omega
 
-#print axioms physical_count
 #print axioms threshold_choice
 end
 end KMeansPhysicalCopies

@@ -188,12 +188,6 @@ def succUnbal (m Δ cap : Nat) (w gw uw : List Bool) : List Bool :=
   succCore N Δ w (orRows (List.replicate N false) (unbalFire a bal big recs blks))
     (unbalSites a bal big blks)
 
-/-- The successor state word of a tagged sample word. -/
-def succWord (m Δ cap : Nat) (w gw : List Bool) : List Bool → List Bool
-  | false :: raw => succBal m Δ cap w gw raw
-  | true :: uw => succUnbal m Δ cap w gw uw
-  | [] => w
-
 /-! ## The atoms of one executed branch -/
 
 /-- The atoms of the inner law of `orderedRound` for one graph, from the encoded balanced and
@@ -211,7 +205,6 @@ def branchAtoms (m Δ cap : Nat) (w gw : List Bool) (bal unbal : List (ℚ × Li
 #print axioms succCore
 #print axioms succBal
 #print axioms succUnbal
-#print axioms succWord
 #print axioms branchAtoms
 
 end KMeansRuntime.Branch

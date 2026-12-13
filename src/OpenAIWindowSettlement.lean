@@ -94,9 +94,6 @@ theorem result_table {n : ℕ} [NeZero n] (ξ : ℚ) (f : Bool → Fin n → Boo
   simp only [table,List.getElem?_ofFn,dite_eq_left r.isLt,Option.getD_some]
   rfl
 
-/-- Binary polynomial-time settlement for all 4n frozen objective values. -/
-def settlementMachine := result_poly.program
-#print axioms settlementMachine
 #print axioms result_table
 end
 end KMeansSpecialStar.BinarySettlement

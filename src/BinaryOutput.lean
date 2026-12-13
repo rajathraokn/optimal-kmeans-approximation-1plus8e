@@ -34,32 +34,7 @@ theorem decodeInput_encode (I : MetricInput) : decodeInput I.encode=some I := by
   cases I
   simp_all [D]
 
-/-- Lift an input-level selection procedure to a total function on bit strings. -/
-def runOnBits (select : MetricInput → List Bool) (bits : List Bool) : List Bool :=
-  ((decodeInput bits).map select).getD []
-
-theorem runOnBits_encode (select : MetricInput → List Bool) (I : MetricInput) :
-    runOnBits select I.encode=select I := by simp [runOnBits,decodeInput_encode]
-
 noncomputable section
-/-- The mask guarantee on binary words. Its remaining inputs are the restricted
-grid construction and the global comparison certificate. -/
-theorem binary_prepared_bound (ε : ℝ) (he : 0<ε) (E : FixedAccuracy ε)
-    (L : (I : MetricInput) → Finset (Fin I.n) → Type*)
-    [∀ I G,LinearOrder (L I G)] [∀ I G,Fintype (L I G)]
-    (build : ∀ I : MetricInput,I.GridBuilder E (L I)) (boxes : KMeansKernel.remaining) :
-    let f := runOnBits (fun I => I.preparedMask E (L I) (build I))
-    ∀ I : MetricInput, let out := f I.encode
-      let S := readMask I.n out
-      out.length=I.n ∧ S ⊆ I.facilities ∧ S.card=I.k ∧
-        ∀ O ⊆ I.facilities,O.card=I.k → (rationalCost I.d I.clients S:ℝ)≤
-          (1+8/Real.exp 1+ε)*(rationalCost I.d I.clients O:ℝ) := by
-  dsimp only
-  intro I
-  rw [runOnBits_encode]
-  exact I.prepared_output E he (L I) (build I) boxes
-
 #print axioms decodeInput_encode
-#print axioms binary_prepared_bound
 end
 end KMeansHistory

@@ -233,14 +233,4 @@ theorem lp_result {R C : Type*} [Fintype R] [Fintype C] (a : Matrix R C ℚ) (b 
 
 #print axioms lp_result
 
-/-- The squared assignment LP has an exact rational optimal primal/dual pair,
-for every positive budget and every nonempty finite facility index type.
-This replaces the external optimizer hypothesis of
-`assignment_from_fin_solver` by the proved trichotomy `lp_result`. -/
-theorem assignment_exists_rat {J I : Type*} [Fintype J] [Fintype I] [DecidableEq J]
-    [DecidableEq I] (d : J → I → ℚ) (k : ℕ) (hk : 0 < k) (f : I) :
-    Nonempty (Assignment d k) :=
-  assignment_from_fin_solver d k hk f (fun _ _ _ _ a b c => lp_result a b c)
-
-#print axioms assignment_exists_rat
 end KMeansLP

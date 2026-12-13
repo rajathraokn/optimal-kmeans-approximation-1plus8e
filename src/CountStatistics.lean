@@ -22,20 +22,4 @@ theorem observed_statistic (n : Counts ι κ) (A : Finset ι) (D : ι → Finset
   dsimp only
   rw [statistic_value,Finset.sum_congr rfl (fun i hi => observed_raw n D β q m i (pos i hi))]
 
-theorem target_statistic (n : Counts ι κ) (E : Finset ι) (D : ι → Finset κ) (β q : Point ι)
-    (g v w : ℚ) (s : κ) (pos : ∀ i ∈ E,0<β i) (valid : n.valid E D q) :
-    let A := E.filter fun i => s ∈ D i
-    let t := statistic A β q g v w
-    t.shift+affineValue t.coeff (n.coordinate D β q (some s)) t.indices =
-      g*(∑ i ∈ E,(n.activation i s:ℚ))-v := by
-  dsimp only
-  rw [observed_statistic n _ _ _ _ _ _ _ _ (fun i hi => pos i (Finset.mem_filter.mp hi).1),Finset.sum_filter]
-  congr 2
-  apply Finset.sum_congr rfl
-  intro i hi
-  by_cases hit : s ∈ D i
-  · simp [Counts.observe,hit]
-  · simp [hit,(valid i hi).2.2 s |>.2 hit]
-
-#print axioms target_statistic
 end KMeansStarPlan

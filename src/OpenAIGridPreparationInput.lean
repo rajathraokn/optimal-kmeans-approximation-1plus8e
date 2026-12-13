@@ -87,10 +87,5 @@ theorem gridInput_exact (h : ℚ) (x : Instance) : gridInput h x.word = enc (x.v
   simp only [pair_eq]
   rfl
 
-def preparationProgram (h : ℚ) : Binary.PolyProgram Instance.word enc (Instance.view h) :=
-  (KMeansPhysicalCopies.MachineInterop.fromRecovery (gridInputMachine h)).recode Instance.word
-    (fun _ => rfl) (gridInput_exact h)
-
-#print axioms preparationProgram
 end
 end KMeansLP.GridEncoding

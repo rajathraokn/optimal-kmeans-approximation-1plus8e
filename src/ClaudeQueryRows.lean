@@ -151,22 +151,7 @@ theorem Table.n_le_encode (T : Table) : T.n ≤ T.encode.length := by
 
 /-! ## Shape of the constructed rows -/
 
-theorem queryRows_length {n : ℕ} (d : Fin n → Fin n → ℚ) (C F : Finset (Fin n)) (k Q : ℕ) :
-    (queryRows d C F k Q).length = 2*(rowList C F).length + (colList C F).length := by
-  simp only [queryRows, List.length_append, List.length_map, List.length_finRange]
-  ring
-
-theorem queryRows_width {n : ℕ} (d : Fin n → Fin n → ℚ) (C F : Finset (Fin n)) (k Q : ℕ) :
-    ∀ p ∈ queryRows d C F k Q, p.1.length = (colList C F).length := by
-  intro p hp
-  simp only [queryRows, List.mem_append, List.mem_map] at hp
-  rcases hp with (⟨r, _, rfl⟩ | ⟨r, _, rfl⟩) | ⟨j, _, rfl⟩
-  · simp only [intRow, List.length_map]
-  · simp only [intRow, List.length_map]
-  · simp only [List.length_map, List.length_finRange]
-
 #print axioms questionRows_assignmentQuestion
 #print axioms assignmentQuestion_bound
 #print axioms colList_length
-#print axioms queryRows_width
 end KMeansLP.QueryInput

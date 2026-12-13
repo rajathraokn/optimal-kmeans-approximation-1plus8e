@@ -12,8 +12,6 @@ def rows (x : ExpandInput) : Table :=
   · apply Poly.list_map <;> fun_prop
   · fun_prop
 
-theorem rows_flatten (x : ExpandInput) : (rows x).flatten = expanded x := rfl
-
 theorem rows_eq {m Δ n : ℕ} {A : Finset (Copy (Fin m) Δ)}
     (e : Fin n ≃ ↥A) (g : SparseGraph.Graph n n) :
     rows ((List.range (m*Δ),List.ofFn (fun j => rankCopy (e j).val)),SparseGraph.ListOperation.view g) =

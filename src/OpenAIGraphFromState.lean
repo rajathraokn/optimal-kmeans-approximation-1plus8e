@@ -49,16 +49,6 @@ theorem order_eq (m Δ : ℕ) :
     (copyOrder (F:=Fin m) (Δ:=Δ)) = lexOrder (Fin m) (Fin Δ) :=
   LinearOrder.ext (fun _ _ => Iff.rfl)
 
-theorem State.ordered_q (s : State) (h i : Fin s.active.card) :
-    s.input.taper.qInput.q h i =
-      (orderedNode s.active s.geom s.clock.τ (enumeration s.active i).val).2
-        (enumeration s.active h).val := by
-  rw [s.q_eq]
-  unfold sparseGraphInput pivotNode orderedNode
-  exact congrArg (fun o : LinearOrder (Copy (Fin s.m) s.Δ) =>
-    (@clippedNode (Fin s.m) s.Δ inferInstance o s.active s.geom s.clock.τ
-      (enumeration s.active i).val).2 (enumeration s.active h).val) (order_eq s.m s.Δ)
-
 noncomputable def State.law (s : State) := SparseGraph.law
   (sparseGraphInput s.active s.geom s.clock (enumeration s.active))
 
@@ -77,7 +67,6 @@ noncomputable def program : PolyProgram (fun s : State => s.input.encode)
     (ed SparseGraph.ListOperation.et) State.table :=
   CopyGraphProgram.program.recode State.input (fun _ => rfl) (fun s => congrArg _ s.result_eq)
 
-#print axioms State.ordered_q
 #print axioms State.q_eq
 #print axioms program
 end KMeansPhysicalCopies.GraphFromState

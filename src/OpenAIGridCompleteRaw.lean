@@ -5,11 +5,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 def completeRaw (M δ γ T g ν : ℚ) (z : GeometryData) :=
   let co := normalization δ γ z
   addRaw (scaleRaw co.1 (sumRaw ((List.range z.2.length).map (clientData M δ γ T g ν z))))
@@ -50,23 +45,5 @@ theorem completeRaw_exact (x : Instance) (h M δ γ T g ν : ℚ) (hδ : 0 ≤ �
     scaleRaw_exact,scaleRaw_exact,addRaw_exact]
   rfl
 
-def completeWord (h M δ γ T g ν : ℚ) (w : List Bool) :=
-  enc (completeRaw M δ γ T g ν (geometryOf M (WordReader.read (α:=Raw) (gridInput h w))))
-def completeWordMachine (h M δ γ T g ν : ℚ) :
-    OAI.MetricKMedianRecovery.BitMachine.PolyComputes (completeWord h M δ γ T g ν) :=
-  prepareWordProgram h (fun r : Raw => completeRaw M δ γ T g ν (geometryOf M r))
-    ((Poly.comp (completeRaw_poly M δ γ T g ν) (geometryOf_poly M)).program)
-
-theorem completeWord_exact (x : Instance) (h M δ γ T g ν : ℚ) (hδ : 0 ≤ δ) :
-    let B := x.setup h M δ
-    completeWord h M δ γ T g ν x.query =
-      enc (rawCode (coordinates B.facilities B.reps B.owner) (actualRaw x h M δ γ T g ν)) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  dsimp only
-  rw [completeWord,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact,
-    completeRaw_exact x h M δ γ T g ν hδ]
-
-#print axioms completeWordMachine
-#print axioms completeWord_exact
 end
 end KMeansLP.GridEncoding

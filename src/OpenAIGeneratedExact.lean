@@ -1,6 +1,17 @@
 import OpenAIPreparedRestriction
 import OpenAIGeneratedSeed
-import VerifiedRandomizedKMeans
+import RandomizedAlgorithm
+import RandomBitPath
+import RandomTicketDraw
+import PivotCount
+import PhysicalSelection
+import RationalAlgorithm
+import Mathlib.Tactic
+import FiniteHistory
+import PivotLaw
+import PivotDenominators
+import KRVerifiedKernel
+import Lean.Util.CollectAxioms
 
 namespace KMeansPhysicalCopies.GeneratedHistory
 open KMeansHistory KMeansLP KMeansBudget

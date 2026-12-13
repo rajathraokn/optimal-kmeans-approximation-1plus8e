@@ -61,14 +61,5 @@ theorem bad_next_le (size : σ → ℕ) (initial allowance r : ℕ) (s : σ) (ne
   · have ok : ¬initial+(r+1)*allowance < size b.2 := by rw [Nat.add_mul]; omega
     simp [up,ok]
 
-theorem history_count (initial : σ) (step : ℕ → σ → KMeansHistory.Law σ) (size : σ → ℕ)
-    (allowance T : ℕ) (δ : ℝ) (risk : 0 ≤ δ)
-    (one : ∀ r<T, ∀ b ∈ (run initial step r).atoms,
-      expect (step r b.2) (fun u => if size b.2+allowance < size u then 1 else 0) ≤ δ) :
-    expect (run initial step T) (fun u => if badAt size (size initial) allowance T u then 1 else 0) ≤ T*δ := by
-  exact count_tail initial step _ δ risk (by simp [badAt]) T
-    (fun r hr b hb good => (bad_next_le size _ _ r b.2 _ good).trans (one r hr b hb))
-
 #print axioms compressed_tail
-#print axioms history_count
 end KMeansCountLaw

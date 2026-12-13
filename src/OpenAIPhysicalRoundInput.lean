@@ -28,12 +28,5 @@ theorem PhysicalInput.word_eq (x : PhysicalInput d) : x.request.val.word =
   change RationalPhysicalKernel.CopyList.view x.st.active ++ _ = _
   exact congrArg (fun a => a ++ x.request.val.oldRows.flatten) (mask_eq x.request.val.state)
   
-noncomputable def PhysicalInput.program (d p q : ℕ) :
-    PolyProgram (encodePair (fun x : PhysicalInput d => encodeRequest x.request) id) id
-    (fun z : PhysicalInput d × List Bool => KMeansRuntime.Sampler.encodeOutcome
-      (z.1.request.val.pick d p q (z.2.take (bitsNeeded z.1.request.val d p q)))) :=
-  (fixedDraw d p q).recode (fun z => (z.1.request,z.2)) (fun _ => rfl) (fun _ => rfl)
-
 #print axioms PhysicalInput.word_eq
-#print axioms PhysicalInput.program
 end KMeansPhysicalCopies.GraphFromState

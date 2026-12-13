@@ -80,23 +80,6 @@ theorem discrete_horizon (Λ l : ℝ) (hΛ : 0 ≤ Λ) (hl : 0<l) (l1 : l ≤ 1)
   rw [add_mul,div_mul_cancel₀ _ hl.ne',one_mul] at h
   linarith
 
-/-- A dyadic floor radius satisfying (31a) on every positive LP value. -/
-theorem floor_radius (L η : ℝ) (C : ℕ) (hL : 0<L) (hη : 0<η) (hC : 0<C) :
-    ∃ r : ℚ, 0<r ∧ (η*L)/(4*C) < (r:ℝ)^2 ∧ (r:ℝ)^2 ≤ η*L/C := by
-  let a := η*L/(C:ℝ)
-  have cp : (0:ℝ)<C := by exact_mod_cast hC
-  have ap : 0<a := div_pos (mul_pos hη hL) cp
-  let s := Real.sqrt a
-  have sp : 0<s := Real.sqrt_pos.mpr ap
-  have sq : s^2=a := Real.sq_sqrt ap.le
-  obtain ⟨_,r,_,lo,hi⟩ := KMeansGrid.dyadic_between s sp
-  have rp : (0:ℝ)<r := by linarith
-  have small := mul_pos (sub_pos.mpr lo) (show 0<(r:ℝ)+s/2 by linarith)
-  have large := pow_le_pow_left₀ rp.le hi.le 2
-  refine ⟨r,by exact_mod_cast rp,?_,large.trans_eq sq⟩
-  rw [show η*L/(4*(C:ℝ))=a/4 by dsimp [a]; ring]
-  nlinarith only [small,sq]
-
 /-- The probability loss and both preparation factors fit in ε/2
 simultaneously. The tolerance can be rational even for real ε. -/
 theorem leaf_tolerance (a ε : ℝ) (ha : 0 ≤ a) (hε : 0<ε) :

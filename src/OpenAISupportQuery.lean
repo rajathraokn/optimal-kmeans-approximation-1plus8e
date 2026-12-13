@@ -1,5 +1,6 @@
 import KMeansBoxReduction
-import LPOracleSolve
+import LPSupportSearch
+import Mathlib.Algebra.BigOperators.Option
 import ScaledLPCertificate
 
 namespace KMeansLP
@@ -77,14 +78,6 @@ theorem supportBoxQuestion_rows {R : Type*} {n : ℕ} (ids : List R) (a : R → 
     (supportBoxQuestion ids a b K S).rows = 2*ids.length+n := by
   simp [supportBoxQuestion, feasibilityQuestion, supportRows, two_mul, Nat.add_assoc]
 
-theorem supportBoxQuestion_bound {R : Type*} {n : ℕ} (ids : List R) (a : R → Fin n → ℤ)
-    (b : R → ℤ) (K L : ℕ) (S : Finset (Fin n)) (cap : K ≤ 2^L) :
-    let m := 2*ids.length+n
-    (supportBoxQuestion ids a b K S).bound ≤ 2^(m*(2*m+2*L+1)) := by
-  change certificateBound (supportRows ids a b S).length K ≤ _
-  rw [show (supportRows ids a b S).length = 2*ids.length+n by simp [supportRows,two_mul,Nat.add_assoc]]
-  exact certificate_bits _ _ _ cap
-
 /-- The box decision asks exactly the support-feasibility question used by the local basis search. -/
 theorem supportBoxQuestion_correct {R : Type*} {n : ℕ} (ids : List R) (a : R → Fin n → ℤ)
     (b : R → ℤ) (S : Finset (Fin n)) (K : ℕ) (kp : 1 ≤ K)
@@ -132,23 +125,6 @@ private theorem scaledEntry_spec {Q K : ℕ} {u : ℚ} (h : Scaled Q K u) :
 def scaledSupportQuestion {R : Type*} {n : ℕ} (ids : List R) (A : R → Fin n → ℚ) (b : R → ℚ)
     (Q K : ℕ) (S : Finset (Fin n)) : Question :=
   supportBoxQuestion ids (fun i j => scaledEntry Q (A i j)) (fun i => scaledEntry Q (b i)) K S
-
-/-- Actual integer fields in the boxed machine query obey the supplied coefficient bound. -/
-theorem scaledSupportQuestion_entries {R : Type*} {n : ℕ} (ids : List R) (A : R → Fin n → ℚ)
-    (b : R → ℚ) (S : Finset (Fin n)) {Q K : ℕ} (kp : 1 ≤ K)
-    (ab : ∀ i ∈ ids, ∀ j, Scaled Q K (A i j)) (bb : ∀ i ∈ ids, Scaled Q K (b i)) :
-    let q := scaledSupportQuestion ids A b Q K S
-    ∀ i, (∀ j, (q.coeff i j).natAbs ≤ K) ∧ (q.rhs i).natAbs ≤ K := by
-  let a := fun i j => scaledEntry Q (A i j)
-  let rhs := fun i => scaledEntry Q (b i)
-  let rows := supportRows ids a rhs S
-  have cap (i : Fin rows.length) := rows_cap ids a rhs S K kp
-    (fun i hi j => (scaledEntry_spec (ab i hi j)).1)
-    (fun i hi => (scaledEntry_spec (bb i hi)).1) _ (rows.get_mem i)
-  have toNat (z : ℤ) (h : |z| ≤ (K : ℤ)) : z.natAbs ≤ K := by
-    rw [Int.abs_eq_natAbs] at h
-    exact_mod_cast h
-  exact fun i => ⟨fun j => toNat _ ((cap i).1 j), toNat _ (cap i).2⟩
 
 /-- Recover the original equations for the particular vector returned by the solver. -/
 theorem scaledSupportQuestion_solution {R : Type*} {n : ℕ} (ids : List R)
@@ -200,19 +176,6 @@ theorem scaledSupportQuestion_correct {R : Type*} {n : ℕ} (ids : List R)
   · rintro ⟨w,nn,eq⟩
     exact ⟨w,nn,fun i hi => by dsimp only; rw [row w i hi,(scaledEntry_spec (bb i hi)).2,eq i hi]⟩
 
-/-- Plug any implementation of the common box-query contract into the existing solver. -/
-theorem solveWithBoxQueries {R : Type*} {n : ℕ} (ids : List R) (A : R → Fin n → ℚ) (b : R → ℚ)
-    (answer : Question → Bool) (correct : ∀ z, answer z = true ↔ z.HasWitness)
-    {Q K : ℕ} (qp : 0 < Q) (kp : 1 ≤ K)
-    (ab : ∀ i ∈ ids, ∀ j, Scaled Q K (A i j)) (bb : ∀ i ∈ ids, Scaled Q K (b i))
-    (S : Finset (Fin n)) (feasible : SupportFeasible ids A b S) :
-    ∃ x, solveWithQueries ids A b (fun T => answer (scaledSupportQuestion ids A b Q K T)) S = some x ∧
-      (∀ j, 0 ≤ x j) ∧ (∀ j ∉ S, x j = 0) ∧ ∀ i ∈ ids, moment S (A i) x = b i :=
-  solveWithQueries_correct ids A b _ (fun T =>
-    (correct _).trans (scaledSupportQuestion_correct ids A b T qp kp ab bb)) S feasible
-
-#print axioms scaledSupportQuestion_entries
 #print axioms scaledSupportQuestion_correct
-#print axioms solveWithBoxQueries
 #print axioms supportBoxQuestion_correct
 end KMeansLP

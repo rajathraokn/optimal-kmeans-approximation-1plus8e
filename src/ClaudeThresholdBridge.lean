@@ -301,37 +301,6 @@ theorem threshold_pos {ε : ℝ} (A : RandomAccuracy ε) :
   have h3 := A.plan.schedule.boost_pos
   positivity
 
-theorem threshold_nonneg {ε : ℝ} (A : RandomAccuracy ε) :
-    0 ≤ A.plan.schedule.threshold A.plan.error :=
-  (threshold_pos A).le
-
-/-- **The cap of the program's threshold.** With `b = A.plan.schedule.threshold A.plan.error`,
-`p = b.num.toNat` and `q = b.den`, for every state `x` and graph `G` with `Δ = 2 ^ A.plan.exponent`
-copies per label, `pivotThreshold b x.active G * Δ < r ↔ capWord Δ p q (activeRow …) (graph word)
-≤ r`. -/
-theorem program_capWord_spec {ε : ℝ} (A : RandomAccuracy ε) {m n : ℕ}
-    (x : State (Fin m) (Fin n) (2 ^ A.plan.exponent)) (G : Graph (Fin m) (2 ^ A.plan.exponent))
-    (r : ℕ) :
-    pivotThreshold (A.plan.schedule.threshold A.plan.error) x.active G *
-        ((2 ^ A.plan.exponent : ℕ) : ℚ) < r ↔
-      capWord (2 ^ A.plan.exponent) (A.plan.schedule.threshold A.plan.error).num.toNat
-        (A.plan.schedule.threshold A.plan.error).den
-        (activeRow m (2 ^ A.plan.exponent) (stateWord x))
-        (graphLayout m (2 ^ A.plan.exponent) fun f j f' j' => decide (((f', j'), (f, j)) ∈ G)) ≤ r :=
-  capWord_spec_rat x G _ (threshold_nonneg A) r
-
-/-- `program_capWord_spec` as an equation with the integer `capOf B Δ = (⌊B * Δ⌋ + 1).toNat` of the
-branch track. -/
-theorem program_capWord_eq_floor {ε : ℝ} (A : RandomAccuracy ε) {m n : ℕ}
-    (x : State (Fin m) (Fin n) (2 ^ A.plan.exponent)) (G : Graph (Fin m) (2 ^ A.plan.exponent)) :
-    capWord (2 ^ A.plan.exponent) (A.plan.schedule.threshold A.plan.error).num.toNat
-        (A.plan.schedule.threshold A.plan.error).den
-        (activeRow m (2 ^ A.plan.exponent) (stateWord x))
-        (graphLayout m (2 ^ A.plan.exponent) fun f j f' j' => decide (((f', j'), (f, j)) ∈ G)) =
-      (⌊pivotThreshold (A.plan.schedule.threshold A.plan.error) x.active G *
-        ((2 ^ A.plan.exponent : ℕ) : ℚ)⌋ + 1).toNat :=
-  capWord_eq_floor x G _ (threshold_nonneg A)
-
 #print axioms deficit_stateWord
 #print axioms capWord_eq
 #print axioms pivotThreshold_mul
@@ -343,8 +312,5 @@ theorem program_capWord_eq_floor {ε : ℝ} (A : RandomAccuracy ε) {m n : ℕ}
 #print axioms floor_toNat_spec
 #print axioms capWord_eq_floor
 #print axioms threshold_pos
-#print axioms threshold_nonneg
-#print axioms program_capWord_spec
-#print axioms program_capWord_eq_floor
 
 end KMeansRuntime.Threshold

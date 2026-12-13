@@ -1,6 +1,8 @@
 import ClaudeStateLayoutBridge
 import ClaudeCentersSource
-import OrderedSelection
+import PivotCount
+import PhysicalSelection
+import BudgetedSelection
 
 /-!
 # The centers of the program's plan, read from state words
@@ -99,11 +101,6 @@ theorem members_mask {k : ℕ} (C : Finset (Fin k)) :
       exact ⟨⟨v, hv⟩, of_decide_eq_true hb, rfl⟩
     · rintro ⟨i, hi, rfl⟩
       exact ⟨i.isLt, by rw [dif_pos i.isLt]; exact decide_eq_true hi⟩
-
-theorem mem_members_mask {k : ℕ} (C : Finset (Fin k)) (v : ℕ) :
-    v ∈ members (KMeansHistory.mask C) ↔ ∃ i ∈ C, i.val = v := by
-  rw [members_mask]
-  simp only [List.mem_map, Finset.mem_sort]
 
 theorem mask_eq_ofFn {k : ℕ} (C : Finset (Fin k)) (P : Fin k → Bool)
     (h : ∀ i, P i = true ↔ i ∈ C) : List.ofFn P = KMeansHistory.mask C := by
@@ -639,49 +636,6 @@ theorem centersWord_stateWord {iN : DecidableEq (Fin n)} (U : PreparedRun (Fin m
 
 /-! ## The centers hypothesis of `SamplerRun` -/
 
-/-- **The centers of the program's plan from state words.** For every grid family and hard
-restriction `G`, with `U` the prepared run and `P` the plan of the program on `G`,
-`centersWord (ctxOf U I.d)` maps the state word of every state to the mask of its centers. This is
-the hypothesis `centersOf G (code G x) = codeF (P.centers x)` of `SamplerRun` with
-`code G = stateWord`, `codeF = mask` and `centersOf G = centersWord (ctxOf U I.d)`. -/
-theorem program_centers_stateWord {ε : ℝ} (I : KMeansHistory.MetricInput) (A : RandomAccuracy ε)
-    (grids : I.BudgetedGrids A.plan)
-    (G : Finset (Fin I.n)) (hg : HardRestriction I.clients I.facilities I.k G) :
-    letI : MetricSpace (Fin I.n) := I.space
-    let U := (grids.build G hg).run
-    let S := A.plan.schedule
-    let P := U.orderedPlan I.d (U.geometry I.d (fun _ _ => rfl)) S (S.threshold A.plan.error)
-    ∀ x : State (Fin (grids.count G)) (Fin I.n) (2^A.plan.exponent),
-      centersWord (ctxOf U I.d) (stateWord x) = KMeansHistory.mask (P.centers x) := by
-  intro U S P x
-  exact centersWord_stateWord U I.d x
-
-/-- The centers word function of the program on a grid family: `centersWord` of the context of the
-prepared run on hard restrictions, and the empty word elsewhere. It does not depend on the proof
-of `HardRestriction`. -/
-noncomputable def programCenters {ε : ℝ} (I : KMeansHistory.MetricInput) (A : RandomAccuracy ε)
-    (grids : I.BudgetedGrids A.plan) (G : Finset (Fin I.n)) (w : List Bool) : List Bool := by
-  classical
-  letI : MetricSpace (Fin I.n) := I.space
-  exact if hg : HardRestriction I.clients I.facilities I.k G then
-    centersWord (ctxOf (grids.build G hg).run I.d) w else []
-
-/-- The clause `∀ x, centersOf G (code G x) = codeF (P.centers x)` of `SamplerRun`, with
-`centersOf = programCenters I A grids`, `code G = stateWord` and `codeF = mask`. -/
-theorem programCenters_stateWord {ε : ℝ} (I : KMeansHistory.MetricInput) (A : RandomAccuracy ε)
-    (grids : I.BudgetedGrids A.plan)
-    (G : Finset (Fin I.n)) (hg : HardRestriction I.clients I.facilities I.k G) :
-    letI : MetricSpace (Fin I.n) := I.space
-    let U := (grids.build G hg).run
-    let S := A.plan.schedule
-    let P := U.orderedPlan I.d (U.geometry I.d (fun _ _ => rfl)) S (S.threshold A.plan.error)
-    ∀ x : State (Fin (grids.count G)) (Fin I.n) (2^A.plan.exponent),
-      programCenters I A grids G (stateWord x) = KMeansHistory.mask (P.centers x) := by
-  intro U S P x
-  unfold programCenters
-  rw [dif_pos hg]
-  exact program_centers_stateWord I A grids G hg x
-
 #print axioms range_map
 #print axioms any_ofFn
 #print axioms zipWith_ofFn
@@ -711,8 +665,5 @@ theorem programCenters_stateWord {ε : ℝ} (I : KMeansHistory.MetricInput) (A :
 #print axioms find?_range_none'
 #print axioms mem_members_ofFn
 #print axioms labelList_mem_phys
-#print axioms program_centers_stateWord
-#print axioms programCenters
-#print axioms programCenters_stateWord
 
 end KMeansRuntime.Centers

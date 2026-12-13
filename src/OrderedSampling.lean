@@ -14,12 +14,6 @@ class SamplingOrder (F : Type*) where
 
 instance {F : Type*} [o : LinearOrder F] : SamplingOrder F := ⟨o⟩
 
-/-- Abstract existence arguments on an unordered label type may still use the
-process. On ordered input labels the higher-priority instance above is used. -/
-noncomputable instance (priority := 10) {F : Type*} : SamplingOrder F := by
-  classical
-  exact ⟨linearOrderOfSTO WellOrderingRel⟩
-
 section
 variable {F : Type*} [SamplingOrder F] {Δ : ℕ}
 local instance : LinearOrder F := SamplingOrder.order

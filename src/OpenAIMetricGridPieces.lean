@@ -103,9 +103,6 @@ theorem pieceList_exact (x : Instance) (h : ℚ) :
   intro i _
   exact piecesAt_exact x h i
 
-def pieceProgram (h : ℚ) := (preparationProgram h).comp pieceList_poly.program
-
 #print axioms pieceList_exact
-#print axioms pieceProgram
 end
 end KMeansLP.GridEncoding

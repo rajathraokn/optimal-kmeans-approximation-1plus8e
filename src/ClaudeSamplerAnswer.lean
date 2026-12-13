@@ -20,18 +20,6 @@ namespace KMeansRuntime.Sampler
 
 universe v
 
-/-- The answer of the sampler machine to the query word `g` on the segment `seg`. For a hard query,
-it is the centers word of `retryPaths` on the attempts of the segment, from the start word `a g`
-(also the fallback word). Otherwise, it is the word `easy g`. -/
-def segmentAnswer (hard : List Bool → Bool) (easy : List Bool → List Bool)
-    (rowsOf : List Bool → Nat → List Bool → List (Nat × List Bool)) (a : List Bool → List Bool)
-    (pass : List Bool → List Bool → Bool) (centersOf : List Bool → List Bool → List Bool)
-    (R W fuel : List Bool → Nat) (g seg : List Bool) : Option (List Bool) :=
-  if hard g then
-    (retryPaths (rowsOf g) (a g) (a g) (pass g) (attemptRows (W g) (R g) (fuel g) seg)).map
-      (centersOf g)
-  else some (easy g)
-
 /-- A successful collection lists its queries in order. -/
 theorem collectWith_fst {G A : Type v} (f : G → List Bool → Option A) :
     ∀ (gs : List G) (ss : List (List Bool)) (xs : List (G × A)),
@@ -68,7 +56,6 @@ theorem collectWith_ne_nil {G A : Type v} (f : G → List Bool → Option A) {gs
   rw [← collectWith_fst f gs ss xs h, hx]
   rfl
 
-#print axioms segmentAnswer
 #print axioms collectWith_fst
 #print axioms collectWith_ne_nil
 

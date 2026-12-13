@@ -119,18 +119,6 @@ theorem indicator_binary (ξ : ℚ) (c : Choice d) (h : Bool) (r : Fin d) (k : B
   | nominal => cases k <;> simp [indicator,nominal]
   | target t => dsimp [indicator,demand]; split <;> simp
 
-/-- After freezing the other coordinates, every relevant Stage A linear
-or quadratic term involves one activation or the nominal variable. Its
-mean is exactly its chord, independently of joint target correlations. -/
-theorem square_mean (ξ a b : ℚ) (lo : 0 ≤ ξ) (hi : ξ < 1) (c : Choice d) :
-    average ξ (fun h r k => (a+b*indicator ξ c h r k)^2) =
-      (a+b*ξ)^2+b^2*ξ*(1-ξ) := by
-  have eq (h : Bool) (r : Fin d) (k : Bool) :
-      (a+b*indicator ξ c h r k)^2 = a^2+((a+b)^2-a^2)*indicator ξ c h r k := by
-    rcases indicator_binary ξ c h r k with e|e <;> rw [e] <;> ring
-  simp only [eq,average_affine,indicator_mean ξ lo hi]
-  ring
-
 /-- The selected Bernoulli outcome has positive weight, including when
 the interpolation parameter is an endpoint. -/
 def chooseBit (p a b : ℚ) : Bool :=
@@ -288,6 +276,5 @@ theorem settlement (ξ constant flag : ℚ) (lo : 0<ξ) (hi : ξ<1) (hf : flag �
   linarith
 
 #print axioms settlement
-#print axioms square_mean
 #print axioms settle_spec
 end KMeansSpecialStar

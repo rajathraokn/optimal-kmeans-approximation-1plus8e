@@ -108,12 +108,6 @@ theorem eqB_replicate (a b : ℕ) :
       h (by simpa using congrArg List.length e)
     simp [h, hne]
 
-theorem dropWords_replicate (c k : ℕ) :
-    decide (dropWords (pairBits (List.replicate c true, List.replicate k true)) = []) =
-      decide (k ≤ c) := by
-  simp [dropWords, extractPrefix_pairBits, discardPrefix_pairBits]
-  omega
-
 /-! ## Boolean operations of head bits -/
 
 /-- A boolean operation of the head bits of two computed words, as a one-bit word. -/
@@ -128,15 +122,6 @@ noncomputable def bit2_computes (op : Bool → Bool → Bool) {f g : List Bool �
   generalize hdB (f x) = a
   generalize hdB (g x) = b
   cases a <;> cases b <;> rfl
-
-/-- A boolean operation of the head bit of a computed word, as a one-bit word. -/
-noncomputable def bit1_computes (op : Bool → Bool) {f : List Bool → List Bool}
-    (hf : PolyComputes f) : PolyComputes (fun x => [op (hdB (f x))]) := by
-  have h := (hdB_computes hf).cond (const_computes [op true]) (const_computes [op false])
-  convert h using 1
-  funext x
-  generalize hdB (f x) = a
-  cases a <;> rfl
 
 /-! ## Pairwise operations and maps of bit rows -/
 
@@ -447,7 +432,6 @@ theorem recRowsM_eq (a : List Bool) (rows : List (List Bool)) :
 end KMeansRuntime.Branch
 
 #print axioms KMeansRuntime.Branch.apB
-#print axioms KMeansRuntime.Branch.bit1_computes
 #print axioms KMeansRuntime.Branch.bit2_computes
 #print axioms KMeansRuntime.Branch.zipBits_computes
 #print axioms KMeansRuntime.Branch.zipBits_eq
@@ -465,5 +449,4 @@ end KMeansRuntime.Branch
 #print axioms KMeansRuntime.Branch.recRowsM_computes
 #print axioms KMeansRuntime.Branch.recRowsM_eq
 #print axioms KMeansRuntime.Branch.eqB_replicate
-#print axioms KMeansRuntime.Branch.dropWords_replicate
 #print axioms KMeansRuntime.Branch.anyRow_eq_countRow

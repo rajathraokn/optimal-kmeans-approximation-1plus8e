@@ -133,7 +133,6 @@ theorem clean_erases (A : Finset (Copy F Δ)) (G : Finset (Copy F Δ × Copy F �
   obtain ⟨hb,hit⟩ := (in_incoming ..).mp hh
   exact Finset.mem_biUnion.mpr ⟨h,Finset.mem_filter.mpr ⟨hb,ok⟩,hit⟩
 
-#print axioms graph_on_copies
 #print axioms partition_degree
 #print axioms integral_persists
 end

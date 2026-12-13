@@ -1,4 +1,4 @@
-import JointObjective
+import ClientObjectives
 import GridParameters
 
 namespace KMeansStarPlan

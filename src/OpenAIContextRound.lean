@@ -46,37 +46,5 @@ theorem ScheduledInput.request_eq (v : ScheduledInput d) : makeRequest d v.args 
   rw [←v.x.request_word]
   rfl
 
-/-- The state and round number use the raw bit convention of the retry machine. -/
-def scheduledEncoding (v : ScheduledInput d) :=
-  encodePair enc (encodePair Nat.bits id) v.args
-
-private def prepareContext (d : ℕ) : PolyProgram (scheduledEncoding (d:=d)) (fun r : Request => enc r.raw)
-    (fun v => v.x.request.val) := by
-  let package : PolyProgram (encodePair enc (encodePair Nat.bits id)) enc (id : RoundArgs → RoundArgs) :=
-    (PolyProgram.identity enc).product ((PolyProgram.identity Nat.bits).product BooleanLists.packProgram)
-  exact (package.comp (makeRequest_poly d).program).recode ScheduledInput.args (fun _ => rfl)
-    (fun v => congrArg enc v.request_eq)
-
-/-- With the restriction's matrix and finite clock table fixed in the context,
-the generator accepts just the round number and evolving state word. -/
-def contextGenerator (d : ℕ) (b : ℚ) (hb : 0 ≤ b) :
-    PolyProgram (scheduledEncoding (d:=d)) id
-      (fun v => Ticket.weightStreamWord ((v.x.physicalStep b).atoms.map (fun p => (p.1,stateWord p.2)))) := by
-  exact ((prepareContext d).comp (roundProgram d b.num.toNat b.den)).congr _ (fun v => by
-    change physicalRoundStream d b.num.toNat b.den (Ticket.atomsWord v.x.request.val.outerAtoms) = _
-    rw [v.x.request.val.round_eq, v.x.successor_atoms b hb])
-
-def scheduleTable (S : Schedule d h) := List.ofFn fun r : Fin S.rounds => clockData (S.clock r)
-
-def scheduledMetric (I : MetricInput) (A : KMeansPhysicalCopies.RandomAccuracy ε) (D : I.BudgetedGrids A.plan)
-    (G : Finset (Fin I.n)) (hg : KMeansPhysicalCopies.HardRestriction I.clients I.facilities I.k G)
-    (r : Fin A.plan.schedule.rounds)
-    (u : KMeansPhysicalCopies.State (Fin (D.count G)) (Fin I.n) (2^A.plan.exponent)) :
-    ScheduledInput (2^A.plan.exponent) :=
-  ⟨roundInput I A D G hg r u,r,scheduleTable A.plan.schedule,by
-    simp only [scheduleTable,List.getElem?_ofFn,dite_eq_left r.isLt]; rfl⟩
-
-#print axioms contextGenerator
-#print axioms scheduledMetric
 end
 end KMeansPhysicalCopies.GraphFromState

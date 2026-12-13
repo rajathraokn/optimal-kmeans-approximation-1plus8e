@@ -90,32 +90,6 @@ theorem MetricInput.integerDistance_eq (I : MetricInput) (i j : Fin I.n) :
       rw [mul_assoc, mul_comm (q.den : ℚ) q, ← num]
     _ = _ := by rw [scalar]
 
-def MetricInput.integerScore (I : MetricInput) (S : Finset (Fin I.n)) : ℤ :=
-  if h : S.Nonempty then
-    ∑ i ∈ I.clients, ((S.image (I.integerDistance i)).min' (h.image _))^2
-  else 0
-
-theorem MetricInput.integerScore_eq (I : MetricInput) (S : Finset (Fin I.n)) :
-    (I.integerScore S : ℚ) = (I.commonDen : ℚ)^2 * rationalCost I.d I.clients S := by
-  by_cases h : S.Nonempty
-  · have one (j : Fin I.n) : (((S.image (I.integerDistance j)).min' (h.image _) : ℤ) : ℚ)
-        = (I.commonDen : ℚ) * (S.image (I.d j)).min' (h.image _) := by
-      obtain ⟨a,ha,ea⟩ := Finset.mem_image.mp (Finset.min'_mem (S.image (I.d j)) (h.image _))
-      obtain ⟨b,hb,eb⟩ := Finset.mem_image.mp (Finset.min'_mem (S.image (I.integerDistance j)) (h.image _))
-      apply le_antisymm
-      · rw [← ea, ← I.integerDistance_eq]
-        exact_mod_cast Finset.min'_le _ _ (Finset.mem_image_of_mem _ ha)
-      · rw [← eb,I.integerDistance_eq]
-        exact mul_le_mul_of_nonneg_left (Finset.min'_le _ _ (Finset.mem_image_of_mem _ hb)) (by positivity)
-    simp only [integerScore,rationalCost,dite_eq_left h,Int.cast_sum,Int.cast_pow,one,Finset.mul_sum,mul_pow]
-  · simp [integerScore,rationalCost,h]
-
-theorem MetricInput.score_order (I : MetricInput) (S T : Finset (Fin I.n)) :
-    I.integerScore S ≤ I.integerScore T ↔ rationalCost I.d I.clients S ≤ rationalCost I.d I.clients T := by
-  have dp : 0 < (I.commonDen : ℚ) := by exact_mod_cast I.den_positive
-  have cast : I.integerScore S ≤ I.integerScore T ↔ (I.integerScore S : ℚ) ≤ I.integerScore T := Int.cast_le.symm
-  rw [cast, I.integerScore_eq, I.integerScore_eq, mul_le_mul_iff_right₀ (sq_pos_of_pos dp)]
-
 theorem MetricInput.distance_magnitude (I : MetricInput) (i j : Fin I.n) :
     (I.integerDistance i j).natAbs ≤ 2 ^ (2*I.encode.length) := by
   let q := I.d i j
@@ -127,50 +101,5 @@ theorem MetricInput.distance_magnitude (I : MetricInput) (i j : Fin I.n) :
     _ = q.num.natAbs * (I.commonDen / q.den) := Int.natAbs_mul _ _
     _ ≤ _ := (Nat.mul_le_mul num fac).trans_eq (by rw [←pow_add]; congr 1; omega)
 
-theorem MetricInput.score_magnitude (I : MetricInput) (S : Finset (Fin I.n)) :
-    (I.integerScore S).natAbs ≤ I.n * 2 ^ (4*I.encode.length) := by
-  by_cases hs : S.Nonempty
-  · have row (j : Fin I.n) : |((S.image (I.integerDistance j)).min' (hs.image _))^2| ≤
-        (2 : ℤ)^(4*I.encode.length) := by
-      obtain ⟨i,_,e⟩ := Finset.mem_image.mp (Finset.min'_mem (S.image (I.integerDistance j)) (hs.image _))
-      rw [←e, abs_pow, Int.abs_eq_natAbs]
-      have h := Nat.pow_le_pow_left (I.distance_magnitude j i) 2
-      have ex : 4*I.encode.length = (2*I.encode.length)*2 := by omega
-      rw [ex,pow_mul]
-      exact_mod_cast h
-    have z : |I.integerScore S| ≤ (I.n : ℤ) * 2^(4*I.encode.length) := by
-      rw [integerScore,dite_eq_left hs]
-      apply (Finset.abs_sum_le_sum_abs _ _).trans
-      calc
-        _ ≤ ∑ _j ∈ I.clients, (2:ℤ)^(4*I.encode.length) := Finset.sum_le_sum (fun j _ => row j)
-        _ ≤ _ := by
-          simp only [Finset.sum_const,nsmul_eq_mul]
-          apply mul_le_mul_of_nonneg_right _ (by positivity)
-          exact_mod_cast (show I.clients.card ≤ I.n by simpa using Finset.card_le_univ I.clients)
-    rw [Int.abs_eq_natAbs] at z
-    exact_mod_cast z
-  · simp [integerScore,hs]
-
-/-- Integer comparison with the same tie order as the rational leaf scan. -/
-def chooseInteger (price : X → ℤ) : List X → Option X
-  | [] => none
-  | a :: xs => match chooseInteger price xs with
-    | none => some a
-    | some b => if price a ≤ price b then some a else some b
-
-theorem MetricInput.chooseInteger_eq (I : MetricInput) (candidates : List (Finset (Fin I.n))) :
-    chooseInteger I.integerScore candidates = cheapest (rationalCost I.d I.clients) candidates := by
-  induction candidates with
-  | nil => rfl
-  | cons a xs ih =>
-    simp only [chooseInteger,cheapest,ih]
-    cases cheapest (rationalCost I.d I.clients) xs with
-    | none => rfl
-    | some b => simp only [I.score_order]
-
-#print axioms MetricInput.score_magnitude
-#print axioms MetricInput.chooseInteger_eq
 #print axioms MetricInput.den_bound
-#print axioms MetricInput.integerScore_eq
-#print axioms MetricInput.score_order
 end KMeansHistory

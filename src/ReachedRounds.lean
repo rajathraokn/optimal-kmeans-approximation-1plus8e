@@ -45,29 +45,4 @@ theorem client_rounds (s : σ) (step : ℕ → σ → Law σ) (T : ℕ)
   · rw [← exp_mul,← exp_add]
     exact exp_mono _ _ _ finish
 
-/-- At fixed accuracy, polynomially many successor states give polynomially
-many histories in the original input size. The list retains duplicates. -/
-theorem run_size (s : σ) (step : ℕ → σ → Law σ) (T n c e : ℕ)
-    (branch : ∀ r < T, ∀ a ∈ (run s step r).atoms, ((step r a.2).atoms).length ≤ c*(n+1)^e) :
-    (run s step T).atoms.length ≤ c^T * (n+1)^(e*T) := by
-  have length (xs : List (ℚ × σ)) (f : σ → Law σ) (B : ℕ)
-      (h : ∀ a ∈ xs, (f a.2).atoms.length ≤ B) :
-      (xs.flatMap fun a => ((f a.2).atoms.map fun b => (a.1*b.1,b.2))).length ≤ xs.length*B := by
-    induction xs with
-    | nil => simp
-    | cons a xs ih =>
-      have h₀ := h a (by simp)
-      have h₁ := ih (fun b hb => h b (by simp [hb]))
-      simp only [List.flatMap_cons, List.length_append, List.length_map, List.length_cons, Nat.succ_mul]
-      omega
-  induction T with
-  | zero => simp [run,start]
-  | succ t ih =>
-    have prev := ih (fun r hr => branch r (by omega))
-    have stepBound := length (run s step t).atoms (step t) _ (branch t (by omega))
-    calc
-      _ ≤ (run s step t).atoms.length*(c*(n+1)^e) := stepBound
-      _ ≤ (c^t*(n+1)^(e*t))*(c*(n+1)^e) := Nat.mul_le_mul_right _ prev
-      _ = _ := by rw [Nat.mul_succ, Nat.pow_add, pow_succ c]; ring
-
 end KMeansHistory

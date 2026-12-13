@@ -129,16 +129,6 @@ theorem readQuery_restrictedInput (T : Table) (sq : T.Square) (F : Finset (Fin T
   rw [extractPrefix_pairBits, discardPrefix_pairBits, decodeTable_encode T sq]
   simp only [Option.map_some, readMask_mask]
 
-theorem restrictedInput_length (T : Table) (F : Finset (Fin T.n)) :
-    (restrictedInput T F).length = 2*T.encode.length + 1 + T.n := by
-  simp only [restrictedInput, pairBits_length, mask_length]
-
-theorem restrictedInput_length_le (T : Table) (F : Finset (Fin T.n)) :
-    (restrictedInput T F).length ≤ 3*T.encode.length + 1 := by
-  have := T.n_le_encode
-  rw [restrictedInput_length]
-  omega
-
 /-! ## The metric word in OpenAI's pair format -/
 
 /-- A framed block followed by any suffix is OpenAI's pair of the block and the suffix. -/
@@ -224,92 +214,8 @@ theorem fields_restrictedInput (T : Table) (sq : T.Square) (F : Finset (Fin T.n)
 
 /-! ## Machines -/
 
-/-- Machines for the four fields give a polynomial-time machine for the query word. -/
-noncomputable def queryWord_computes (hc : PolyComputes colsField) (hr : PolyComputes rowsField)
-    (hb : PolyComputes boundField) (hw : PolyComputes rowWordsField) : PolyComputes queryWord :=
-  assembleBoxWord_computes hc hr hb hw
-
-/-- Any four polynomial-time field machines that agree with the specified fields on the
-restricted input (see `fields_restrictedInput`) build the exact query word. Composed with OpenAI's
-exact solver, the TM2 machine outputs on a feasible query the encoded vector that satisfies every
-query row within the box. Time and output length are polynomial in the input length. The field
-machines are unconstrained on other words. -/
-theorem restricted_query_machine_of_fields {c r b s : List Bool → List Bool}
-    (hc : PolyComputes c) (hr : PolyComputes r) (hb : PolyComputes b) (hs : PolyComputes s)
-    (T : Table) (sq : T.Square) (F : Finset (Fin T.n))
-    (ec : c (restrictedInput T F) = colsField (restrictedInput T F))
-    (er : r (restrictedInput T F) = rowsField (restrictedInput T F))
-    (eb : b (restrictedInput T F) = boundField (restrictedInput T F))
-    (es : s (restrictedInput T F) = rowWordsField (restrictedInput T F))
-    (feasible : (T.question F T.encode.length).HasWitness) :
-    let M := (assembleBoxWord_computes hc hr hb hs).comp BinaryExactSolve.run_computes
-    let q := T.question F T.encode.length
-    let w := restrictedInput T F
-    ∃ x : Fin q.cols → ℚ,
-      Nonempty (Turing.TM2OutputsInTime M.program.machine w
-        (some (true :: RationalMatrix.rowEncode x)) (M.time.eval w.length)) ∧
-      (true :: RationalMatrix.rowEncode x).length ≤ M.lengthPolynomial.eval w.length ∧
-      (∀ i, (∑ j, (q.coeff i j : ℚ) * x j) ≤ (q.rhs i : ℚ)) ∧ ∀ j, |x j| ≤ (q.bound : ℚ) := by
-  intro M q w
-  obtain ⟨x, run, rows, box⟩ := exact_witness q feasible
-  have word : assembleBoxWord (c w) (r w) (b w) (s w) = encoding q := by
-    rw [ec, er, eb, es]
-    exact queryWord_restrictedInput T sq F
-  have out : (BinaryExactSolve.run ∘ fun y => assembleBoxWord (c y) (r y) (b y) (s y)) w =
-      true :: RationalMatrix.rowEncode x := by
-    change BinaryExactSolve.run (assembleBoxWord (c w) (r w) (b w) (s w)) = _
-    rw [word]
-    exact run
-  have h := M.outputs w
-  have l := M.length_bound w
-  rw [out] at h l
-  exact ⟨x, ⟨h⟩, l, rows, box⟩
-
-/-- The same composed machine for the four field functions of this file. -/
-theorem restricted_query_machine (hc : PolyComputes colsField) (hr : PolyComputes rowsField)
-    (hb : PolyComputes boundField) (hw : PolyComputes rowWordsField)
-    (T : Table) (sq : T.Square) (F : Finset (Fin T.n))
-    (feasible : (T.question F T.encode.length).HasWitness) :
-    let M := (queryWord_computes hc hr hb hw).comp BinaryExactSolve.run_computes
-    let q := T.question F T.encode.length
-    let w := restrictedInput T F
-    ∃ x : Fin q.cols → ℚ,
-      Nonempty (Turing.TM2OutputsInTime M.program.machine w
-        (some (true :: RationalMatrix.rowEncode x)) (M.time.eval w.length)) ∧
-      (true :: RationalMatrix.rowEncode x).length ≤ M.lengthPolynomial.eval w.length ∧
-      (∀ i, (∑ j, (q.coeff i j : ℚ) * x j) ≤ (q.rhs i : ℚ)) ∧ ∀ j, |x j| ≤ (q.bound : ℚ) :=
-  restricted_query_machine_of_fields hc hr hb hw T sq F rfl rfl rfl rfl feasible
-
-/-- `restricted_query_machine_of_fields` with its time and output-length bounds evaluated at
-`3N+1`, where `N` is the length of the metric word `T.encode`. -/
-theorem restricted_query_machine_of_fields_metric {c r b s : List Bool → List Bool}
-    (hc : PolyComputes c) (hr : PolyComputes r) (hb : PolyComputes b) (hs : PolyComputes s)
-    (T : Table) (sq : T.Square) (F : Finset (Fin T.n))
-    (ec : c (restrictedInput T F) = colsField (restrictedInput T F))
-    (er : r (restrictedInput T F) = rowsField (restrictedInput T F))
-    (eb : b (restrictedInput T F) = boundField (restrictedInput T F))
-    (es : s (restrictedInput T F) = rowWordsField (restrictedInput T F))
-    (feasible : (T.question F T.encode.length).HasWitness) :
-    let M := (assembleBoxWord_computes hc hr hb hs).comp BinaryExactSolve.run_computes
-    let q := T.question F T.encode.length
-    ∃ x : Fin q.cols → ℚ,
-      Nonempty (Turing.TM2OutputsInTime M.program.machine (restrictedInput T F)
-        (some (true :: RationalMatrix.rowEncode x)) (M.time.eval (3*T.encode.length+1))) ∧
-      (true :: RationalMatrix.rowEncode x).length ≤
-        M.lengthPolynomial.eval (3*T.encode.length+1) ∧
-      (∀ i, (∑ j, (q.coeff i j : ℚ) * x j) ≤ (q.rhs i : ℚ)) ∧ ∀ j, |x j| ≤ (q.bound : ℚ) := by
-  intro M q
-  obtain ⟨x, ⟨h⟩, l, rows, box⟩ :=
-    restricted_query_machine_of_fields hc hr hb hs T sq F ec er eb es feasible
-  have size := restrictedInput_length_le T F
-  exact ⟨x, ⟨⟨h.toEvalsTo, h.steps_le_m.trans (polynomial_monotone _ size)⟩⟩,
-    l.trans (polynomial_monotone _ size), rows, box⟩
-
 #print axioms queryWord_restrictedInput
 #print axioms fields_restrictedInput
-#print axioms restricted_query_machine_of_fields
-#print axioms restricted_query_machine
-#print axioms restricted_query_machine_of_fields_metric
 #print axioms encodeNat_eq_bits
 #print axioms Table.encode_bits
 #print axioms ratWord_append_bits
@@ -319,9 +225,6 @@ open Lean Elab Command in
 run_cmd do
   for decl in [`KMeansLP.QueryInput.queryWord_restrictedInput,
       `KMeansLP.QueryInput.fields_restrictedInput,
-      `KMeansLP.QueryInput.restricted_query_machine_of_fields,
-      `KMeansLP.QueryInput.restricted_query_machine,
-      `KMeansLP.QueryInput.restricted_query_machine_of_fields_metric,
       `KMeansLP.QueryInput.Table.encode_pairBits,
       `KMeansLP.QueryInput.ratWord_append,
       `KMeansLP.QueryInput.encodeNat_eq_bits,

@@ -5,8 +5,6 @@ namespace KMeansGridInput
 open KMeansNearestPieces KMeansStarPlan KMeansConcreteBundles KMeansFarGrid
 open scoped BigOperators
 variable {X : Type*} [LinearOrder X]
-local instance : LinearOrder (Label X) := labelOrder
-
 def unitRadius (A : Finset (Label X)) (d : X → X → ℚ) (s : X) :=
   (insert 0 (A.image (fun p => d s p.1))).max' (Finset.insert_nonempty _ _)
 

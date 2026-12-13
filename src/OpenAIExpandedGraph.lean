@@ -47,12 +47,6 @@ abbrev ExpandInput := (List ℕ × List ℕ) × Table
 def expanded (x : ExpandInput) : List Bool :=
   x.1.1.flatMap fun h => x.1.1.map fun i => hasEdge (graphPairs (x.1.2,x.2),(i,h))
 
-@[fun_prop] theorem expanded_poly : Poly expanded := by
-  unfold expanded
-  apply Poly.list_flatMap
-  · apply Poly.list_map <;> fun_prop
-  · fun_prop
-
 theorem graphPairs_view {n : ℕ} (a : Fin n → ℕ) (G : SparseGraph.Graph n n) (i h : ℕ) :
     (i,h) ∈ graphPairs (List.ofFn a, ListOperation.view G) ↔
       ∃ j k, a j=i ∧ a k=h ∧ k ∈ G j := by
@@ -90,6 +84,5 @@ theorem expanded_view {F : Type*} [DecidableEq F] {Δ n : ℕ}
     obtain ⟨k,hk,he⟩ := mem_image.mp hj
     exact ⟨j,k,congrArg rank (congrArg Prod.fst he),congrArg rank (congrArg Prod.snd he),hk⟩
 
-#print axioms expanded_poly
 #print axioms expanded_view
 end KMeansPhysicalCopies.GraphOutput

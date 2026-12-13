@@ -67,15 +67,5 @@ theorem one_block_exact (l : Law σ) (f : Option σ → ℝ) (zero : f none = 0)
   rw [mass]
   ring
 
-theorem block_accepts_half (l : Law σ) :
-    (1/2:ℝ) ≤ expect (wordLaw (Nat.log2 (ticketDen l)+1))
-      (fun i => if (sampleBlock l i).isSome then 1 else 0) := by
-  have h := one_block_exact l (fun o => if o.isSome then 1 else 0) (by simp)
-  simp only [Option.isSome_some,ite_true,exp_const,mul_one] at h
-  rw [h]
-  apply (le_div_iff₀ (by positivity)).mpr
-  have cap : (2:ℝ)^(Nat.log2 (ticketDen l)+1) ≤ 2*ticketDen l := by exact_mod_cast (ticket_block_size l).1
-  linarith
-
 #print axioms one_block_exact
 end KMeansHistory

@@ -226,9 +226,6 @@ local instance colDecEq {J F : Type} [DecidableEq J] [DecidableEq F] : Decidable
   inferInstance
 local instance jointRowDecEq {J F : Type} [DecidableEq J] [DecidableEq F] :
     DecidableEq (JointRow J F) := inferInstance
-local instance slackColDecEq {J F : Type} [DecidableEq J] [DecidableEq F] :
-    DecidableEq (SlackCol J F) := inferInstance
-
 /-- All joint rows, in the order of `constraintRows` and `columns`. -/
 def rowList {n : ℕ} (C F : Finset (Fin n)) : List (JointRow C F) :=
   (constraintRows C F).map (fun i => (Sum.inl i : JointRow C F)) ++

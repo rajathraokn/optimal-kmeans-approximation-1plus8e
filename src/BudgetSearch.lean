@@ -11,14 +11,6 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 def score (C S : Finset X) : ℝ := if h : S.Nonempty then squaredCost C S h else 0
 
-def bestErase (C T : Finset X) : Finset X :=
-  if h : T.Nonempty then T.erase (T.exists_min_image (fun f => score C (T.erase f)) h).choose else T
-
-theorem bestErase_spec (C T : Finset X) (hT : T.Nonempty) :
-    ∃ i ∈ T, bestErase C T = T.erase i ∧ ∀ j ∈ T, score C (T.erase i) ≤ score C (T.erase j) := by
-  let e := T.exists_min_image (fun f => score C (T.erase f)) hT
-  exact ⟨e.choose,e.choose_spec.1,by simp [bestErase,hT,e],e.choose_spec.2⟩
-
 /-- Finite data operations used by exact-budget search. Their proof of
 correctness is separate, so rational implementations can supply their own
 order and resolve equal costs deterministically. -/
@@ -44,17 +36,6 @@ theorem Choices.Valid.mem {E : Choices X} (L : Choices.Valid E) (S : Finset X) (
 
 theorem Choices.Valid.enum_set {E : Choices X} (L : Choices.Valid E) (S : Finset X) :
     (E.enum S).toFinset = S := by ext x; simp [L.mem]
-
-def classicalChoices : Choices X where
-  enum := Finset.toList
-  erase := bestErase
-  choose := fun C F V T => localChoice C F V (isolation T)
-
-theorem classicalChoices_valid : Choices.Valid (classicalChoices (X:=X)) where
-  perm := fun _ => List.Perm.refl _
-  erase_empty := fun C T h => by simp [classicalChoices,bestErase,h]
-  erase_spec := bestErase_spec
-  choose_spec := fun C F V T => localChoice_spec C F V (isolation T)
 
 namespace Using
 variable (E : Choices X) (L : Choices.Valid E)
@@ -83,32 +64,6 @@ private theorem current_prefix (C F T : Finset X) (t s : ℕ) :
   | succ s => exact List.mem_append_left _ hs
 
 include L
-
-private theorem atPrefix_count (C F T : Finset X) (sub : T ⊆ F) (t : ℕ) :
-    (atPrefix E C F T t).length ≤ 1+((1+F.card)^t)^2 := by
-  simp only [atPrefix,List.length_cons,List.length_map,List.length_product]
-  have h₁ := guesses_count (E.enum T) t
-  have h₂ := guesses_count (E.enum F) t
-  simp only [L.len] at h₁ h₂
-  have cmp : (1+T.card)^t ≤ (1+F.card)^t := Nat.pow_le_pow_left (by linarith [Finset.card_le_card sub]) _
-  rw [pow_two]
-  linarith only [Nat.mul_le_mul (h₁.trans cmp) h₂]
-
-theorem candidate_count (C F T : Finset X) (t s : ℕ) (sub : T ⊆ F) :
-    (candidates E C F T t s).length ≤ (s+1)*(1+((1+F.card)^t)^2) := by
-  induction s generalizing T with
-  | zero => simpa [candidates] using atPrefix_count E L C F T sub t
-  | succ s ih =>
-    have sub' : E.erase C T ⊆ T := by
-      by_cases ne : T.Nonempty
-      · obtain ⟨i,_,eq,_⟩ := L.erase_spec C T ne
-        rw [eq]; exact Finset.erase_subset _ _
-      · rw [L.erase_empty C T ne]
-    simp only [candidates,List.length_append]
-    have b := atPrefix_count E L C F T sub t
-    have d := ih _ (Finset.Subset.trans sub' sub)
-    rw [Nat.add_mul (s+1),Nat.one_mul]
-    omega
 
 private theorem pair_atPrefix (C F T U V : Finset X) (t : ℕ)
     (hu : U ⊆ T) (hv : V ⊆ F) (cu : U.card ≤ t) (cv : V.card ≤ t) :
@@ -178,22 +133,5 @@ theorem sparse_search (C F O T : Finset X) (hO : O.Nonempty) (hOF : O ⊆ F)
 
 end Using
 
-abbrev candidates (C F T : Finset X) (t s : ℕ) := Using.candidates classicalChoices C F T t s
-
-theorem candidate_count (C F T : Finset X) (t s : ℕ) (sub : T ⊆ F) :
-    (candidates C F T t s).length ≤ (s+1)*(1+((1+F.card)^t)^2) :=
-  Using.candidate_count classicalChoices classicalChoices_valid C F T t s sub
-
-theorem sparse_search (C F O T : Finset X) (hO : O.Nonempty) (hOF : O ⊆ F)
-    (t s : ℕ) (ht : 0 < t) (A B M : ℝ) (hB : 0 ≤ B)
-    (sparse : ∀ i ∈ F, (2*radius O hO i/3)^2*(clientsNear C i (radius O hO i)).card ≤ A)
-    (threshold : 5184*(A+M/t) ≤ B) (replaceBound : 25/9*squaredCost C O hO ≤ M)
-    (hT : T.Nonempty) (hTF : T ⊆ F) (depth : T.card ≤ O.card+s)
-    (slack : squaredCost C T hT+((T.card-O.card : ℕ):ℝ)*B ≤ M) :
-    ∃ S ∈ candidates C F T t s, S ⊆ F ∧ S.card ≤ O.card ∧ ∃ hs : S.Nonempty, squaredCost C S hs ≤ M :=
-  Using.sparse_search classicalChoices classicalChoices_valid C F O T hO hOF t s ht A B M hB sparse threshold replaceBound hT hTF depth slack
-
-#print axioms candidate_count
-#print axioms sparse_search
 end
 end KMeansBudget

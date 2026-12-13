@@ -90,18 +90,6 @@ def radiusTrials (F : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ) :=
   let pts := knots F d τ
   (pts ×ˢ pts).image (trial F d τ k)
 
-theorem trials_count (F : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ) :
-    (radiusTrials F d τ k).card ≤ (2+2*F.card)^2 := by
-  have size := Finset.card_union_le (F.image (fun i => (1-τ)/d i)) (F.image (fun i => 1/d i))
-  have a := Finset.card_image_le (s:=F) (f:=fun i => (1-τ)/d i)
-  have b := Finset.card_image_le (s:=F) (f:=fun i => 1/d i)
-  have s : (knots F d τ).card ≤ 2+2*F.card := by
-    unfold knots; have h := Finset.card_insert_le (lower F d) (insert (upper F d)
-      (F.image (fun i => (1-τ)/d i) ∪ F.image (fun i => 1/d i)))
-    have j := Finset.card_insert_le (upper F d) (F.image (fun i => (1-τ)/d i) ∪ F.image (fun i => 1/d i))
-    omega
-  exact Finset.card_image_le.trans (by rw [Finset.card_product,← pow_two]; exact Nat.pow_le_pow_left s 2)
-
 /-- The positive-radius branch of (10), including the case k=|F|.
 The displayed list contains an exact root which dominates all other roots. -/
 theorem largest_root (F : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ) (hd : ∀ i ∈ F, 0 ≤ d i)
@@ -280,27 +268,8 @@ theorem node_marginals (F own : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ)
     · intro i _
       exact ⟨clip_range ..,clipped_rule ht vpos⟩
 
-/-- One complete target in the graph distribution. This starts with raw
-rational distances and an own group, and returns a finite exact-size law. -/
-theorem physical_target_law (F own : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ)
-    (hd : ∀ i ∈ F, 0 ≤ d i) (ht : 0<τ) (hT : τ ≤ 1/2) (hk : k ≤ F.card)
-    (hown : own ⊆ F.filter (fun i => d i=0)) (hc : own.card ≤ k) :
-    let q := (targetNode F own d τ k).2
-    let law := targetLaw F k q
-    law.length ≤ F.card+1 ∧ (law.map Prod.fst).sum=1 ∧
-    (∀ p ∈ law, 0<p.1 ∧ own ⊆ p.2 ∧ p.2 ⊆ F ∧ p.2.card=k) ∧
-    ∀ i ∈ F, (law.map (fun p => if i ∈ p.2 then p.1 else 0)).sum=q i := by
-  obtain ⟨_,total,certain,range⟩ := node_marginals F own d τ k hd ht hT hk hown hc
-  obtain ⟨size,mass,states,marg⟩ := rational_target_law F k _ (fun i hi => (range i hi).1) total
-  refine ⟨size,mass,?_,marg⟩
-  intro p hp
-  obtain ⟨pos,sub,card,full⟩ := states p hp
-  exact ⟨pos,fun i hi => full i (Finset.mem_filter.mp (hown hi)).1 (certain i hi),sub,card⟩
-
 #print axioms node_marginals
-#print axioms physical_target_law
 
-#print axioms trials_count
 #print axioms largest_root
 end
 end KMeansTargetLaw

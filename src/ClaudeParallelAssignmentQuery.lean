@@ -1,5 +1,6 @@
 import AssignmentWords
-import LPOracleSolve
+import LPSupportSearch
+import Mathlib.Algebra.BigOperators.Option
 
 /-!
 # Size of one support query of the restricted squared assignment LP
@@ -111,26 +112,6 @@ def queryMatrix (I : MetricInput) (F : Finset (Fin I.n)) (r : JointRow I.clients
     (j : Fin (colList I.clients F).length) : ℚ :=
   supportMatrix I F r ((colList I.clients F).get j)
 
-/-- The k-means support search on this system, started from the full support, with any
-Boolean feasibility test `q` for supports. `solveWithOpenAI` instantiates `q` with OpenAI's
-boxed decision on `scaledSupportQuestion (rowList I.clients F) (queryMatrix I F)
-(supportRhs I F) Q K T`. -/
-def search (I : MetricInput) (F : Finset (Fin I.n))
-    (q : Finset (Fin (colList I.clients F).length) → Bool) :
-    Option (Fin (colList I.clients F).length → ℚ) :=
-  solveWithQueries (rowList I.clients F) (queryMatrix I F) (supportRhs I F) q Finset.univ
-
-/-- Squared distances are coefficients: the duality-gap row. -/
-theorem supportMatrix_gap (I : MetricInput) (F : Finset (Fin I.n)) (j : I.clients) (i : F) :
-    supportMatrix I F (.inr (.inr (.inr (.inr ())))) (.inl (.inl (.inl (j, i)))) =
-      (I.d j.val i.val)^2 := by
-  simp only [supportMatrix, jointRows, obj, restrictedDistance, neg_neg]
-
-/-- Squared distances are right-hand sides: the dual rows. -/
-theorem supportRhs_dual (I : MetricInput) (F : Finset (Fin I.n)) (j : I.clients) (i : F) :
-    supportRhs I F (.inr (.inl (.inl (j, i)))) = -(I.d j.val i.val)^2 := by
-  simp only [supportRhs, jointRhs, obj, restrictedDistance]
-
 /-! ## Row and column counts -/
 
 theorem ascending_length {n : ℕ} (S : Finset (Fin n)) : (ascending S).length = S.card := by
@@ -190,20 +171,6 @@ theorem colList_le (I : MetricInput) (F : Finset (Fin I.n)) :
   rw [colList_length, e]
   omega
 
-theorem rowList_poly (I : MetricInput) (F : Finset (Fin I.n)) :
-    (rowList I.clients F).length ≤ 6*(I.encode.length+1)^2 := by
-  have h := rowList_le I F
-  have e : assignmentRows I.encode.length + (4*I.encode.length+3) = 6*(I.encode.length+1)^2 := by
-    unfold assignmentRows; ring
-  omega
-
-theorem colList_poly (I : MetricInput) (F : Finset (Fin I.n)) :
-    (colList I.clients F).length ≤ 9*(I.encode.length+1)^2 := by
-  have h := colList_le I F
-  have e : 9*I.encode.length^2 + 12*I.encode.length + 4 + (6*I.encode.length+5) =
-      9*(I.encode.length+1)^2 := by ring
-  omega
-
 /-! ## Integer heights, including the squared distances -/
 
 theorem supportMatrix_scaled (I : MetricInput) (F : Finset (Fin I.n))
@@ -251,73 +218,6 @@ theorem query_inputs (I : MetricInput) (F : Finset (Fin I.n)) :
 
 /-! ## The `openAIQueryBits` bound as a polynomial in `N` -/
 
-/-- The right-hand side of `openAIQueryBits` for `r` rows, `n` columns and heights `2^L`,
-with its `let`s expanded. -/
-def queryBitsBound (r n L : ℕ) : ℕ :=
-  2*n+1 + (2*(2*r+n)+1 + (2*((2*r+n)*(2*(2*r+n)+2*L+1)+1)+1 +
-    (2*r+n)*(2*(2*(n*(2*(3*L+6)+2))+1+(3*L+6))+2)))
-
-theorem queryBitsBound_mono {r r' n n' L L' : ℕ} (hr : r ≤ r') (hn : n ≤ n') (hL : L ≤ L') :
-    queryBitsBound r n L ≤ queryBitsBound r' n' L' := by
-  have hm : 2*r+n ≤ 2*r'+n' := by omega
-  have hD : (2*r+n)*(2*(2*r+n)+2*L+1) ≤ (2*r'+n')*(2*(2*r'+n')+2*L'+1) :=
-    Nat.mul_le_mul hm (by omega)
-  have hw : n*(2*(3*L+6)+2) ≤ n'*(2*(3*L'+6)+2) := Nat.mul_le_mul hn (by omega)
-  have hrow : (2*r+n)*(2*(2*(n*(2*(3*L+6)+2))+1+(3*L+6))+2) ≤
-      (2*r'+n')*(2*(2*(n'*(2*(3*L'+6)+2))+1+(3*L'+6))+2) :=
-    Nat.mul_le_mul hm (by omega)
-  unfold queryBitsBound
-  omega
-
-theorem queryBitsBound_poly (M : ℕ) (hM : 0 < M) :
-    queryBitsBound (6*M^2) (9*M^2) (4*M) ≤ 31775*M^5 := by
-  have e : queryBitsBound (6*M^2) (9*M^2) (4*M) =
-      18144*M^5 + 12348*M^4 + 840*M^3 + 438*M^2 + 5 := by
-    unfold queryBitsBound; ring
-  have h4 : M^4 ≤ M^5 := Nat.pow_le_pow_right hM (by norm_num)
-  have h3 : M^3 ≤ M^5 := Nat.pow_le_pow_right hM (by norm_num)
-  have h2 : M^2 ≤ M^5 := Nat.pow_le_pow_right hM (by norm_num)
-  have h0 : 1 ≤ M^5 := Nat.one_le_pow _ _ hM
-  rw [e]
-  omega
-
-/-- Arithmetic only: the right-hand side of `openAIQueryBits`, instantiated with the row list,
-column count and height exponent `L = 4N+1` of the actual support search, is at most
-`31775 (N+1)^5` for `N = I.encode.length`. The `let`s are those of `openAIQueryBits`. -/
-theorem query_bits_arith (I : MetricInput) (F : Finset (Fin I.n)) :
-    let n := (colList I.clients F).length
-    let L := 4*I.encode.length+1
-    let m := 2*(rowList I.clients F).length+n
-    let D := m*(2*m+2*L+1)
-    let field := 3*L+6
-    let row := 2*(n*(2*field+2))+1+field
-    2*n+1 + (2*m+1 + (2*(D+1)+1 + m*(2*row+2))) ≤ 31775*(I.encode.length+1)^5 := by
-  show queryBitsBound (rowList I.clients F).length (colList I.clients F).length
-    (4*I.encode.length+1) ≤ 31775*(I.encode.length+1)^5
-  exact (queryBitsBound_mono (rowList_poly I F) (colList_poly I F) (by omega)).trans
-    (queryBitsBound_poly (I.encode.length+1) (Nat.succ_pos _))
-
-theorem box_exponent_poly {r n N : ℕ} (hr : r ≤ 6*(N+1)^2) (hn : n ≤ 9*(N+1)^2) :
-    (2*r+n)*(2*(2*r+n)+2*(4*N+1)+1) ≤ 1071*(N+1)^4 := by
-  have hm : 2*r+n ≤ 21*(N+1)^2 := by omega
-  have e : 9*(N+1)^2 = 9*(N*N) + 18*N + 9 := by ring
-  have hl : 2*(2*r+n)+2*(4*N+1)+1 ≤ 51*(N+1)^2 := by omega
-  calc (2*r+n)*(2*(2*r+n)+2*(4*N+1)+1) ≤ (21*(N+1)^2)*(51*(N+1)^2) := Nat.mul_le_mul hm hl
-    _ = 1071*(N+1)^4 := by ring
-
-/-- Arithmetic only: the boxed question `scaledSupportQuestion` built from these data has
-`m = 2·rows + cols ≤ 21 (N+1)²` rows (`supportBoxQuestion_rows`), and the exponent
-`m(2m+2L+1)` of its box bound (`supportBoxQuestion_bound`, `L = 4N+1`) is at most
-`1071 (N+1)^4`. -/
-theorem query_shape_arith (I : MetricInput) (F : Finset (Fin I.n)) :
-    2*(rowList I.clients F).length + (colList I.clients F).length ≤ 21*(I.encode.length+1)^2 ∧
-      (2*(rowList I.clients F).length + (colList I.clients F).length)*
-        (2*(2*(rowList I.clients F).length + (colList I.clients F).length) +
-          2*(4*I.encode.length+1) + 1) ≤ 1071*(I.encode.length+1)^4 := by
-  have hr := rowList_poly I F
-  have hn := colList_poly I F
-  exact ⟨by omega, box_exponent_poly hr hn⟩
-
 /-! ## The queries ask the right question
 
 A yes-instance of the support query for any support `S` yields an optimal primal/dual pair of
@@ -353,44 +253,6 @@ theorem moment_fiber {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} (g : F
       refine Finset.sum_congr rfl fun c _ => ?_
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun j hj => by rw [(Finset.mem_filter.mp hj).2]
-
-/-- A yes-instance of the support query for `S` gives an optimal primal/dual pair of the
-restricted squared assignment LP, obtained by adding up the solution over each column. -/
-theorem support_sound (I : MetricInput) (F : Finset (Fin I.n))
-    (S : Finset (Fin (colList I.clients F).length))
-    (feas : SupportFeasible (rowList I.clients F) (queryMatrix I F) (supportRhs I F) S) :
-    ∃ (z : Col I.clients F → ℚ) (y : Row I.clients F → ℚ), 0 ≤ z ∧
-      A (J:=I.clients) (I:=F) *ᵥ z ≤ rhs I.k ∧ 0 ≤ y ∧
-      (A (J:=I.clients) (I:=F)).transpose *ᵥ y = obj (restrictedDistance I F) ∧
-      obj (restrictedDistance I F) ⬝ᵥ z = rhs I.k ⬝ᵥ y := by
-  obtain ⟨w, wn, eq⟩ := feas
-  let g : Fin (colList I.clients F).length → SlackCol I.clients F :=
-    fun j => (colList I.clients F).get j
-  let W : SlackCol I.clients F → ℚ := fun c => ∑ j ∈ S with g j = c, w j
-  have Wn : ∀ c, 0 ≤ W c := fun c =>
-    Finset.sum_nonneg fun j hj => wn j (Finset.mem_filter.mp hj).1
-  have row (r : JointRow I.clients F) :
-      (jointRows (A (J:=I.clients) (I:=F)) (rhs I.k) (obj (restrictedDistance I F)) *ᵥ
-        (fun v => W (.inl v))) r + W (.inr r) =
-        jointRhs (rhs I.k) (obj (restrictedDistance I F)) r := by
-    have h1 : moment S (queryMatrix I F r) w = ∑ c, supportMatrix I F r c * W c :=
-      moment_fiber g (supportMatrix I F r) S w
-    have h2 : ∑ c, supportMatrix I F r c * W c =
-        (jointRows (A (J:=I.clients) (I:=F)) (rhs I.k) (obj (restrictedDistance I F)) *ᵥ
-          (fun v => W (.inl v))) r + W (.inr r) := by
-      rw [Fintype.sum_sum_type]
-      simp only [supportMatrix, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
-        if_true, mulVec, dotProduct]
-    exact h2.symm.trans (h1.symm.trans (eq r (rowList_complete _ _ r)))
-  have le : jointRows (A (J:=I.clients) (I:=F)) (rhs I.k) (obj (restrictedDistance I F)) *ᵥ
-      (fun v => W (.inl v)) ≤ jointRhs (rhs I.k) (obj (restrictedDistance I F)) := by
-    intro r
-    have h1 := row r
-    have h2 := Wn (.inr r)
-    linarith
-  obtain ⟨p, n, d, gap⟩ := joint_feasible _ _ _ _ le
-  refine ⟨_, _, ?_, p, n, d, (weak_duality _ _ _ _ _ p n d).antisymm gap⟩
-  exact fun _ => Wn _
 
 /-! ## The full support is feasible, and the search returns an assignment -/
 
@@ -484,23 +346,6 @@ theorem support_univ (I : MetricInput) (F : Finset (Fin I.n)) (f : F) :
         Finset.sum_congr rfl fun c _ => by rw [fiber_average g X c (hg c)]
     _ = supportRhs I F r := h2.trans h3
 
-/-- With any test `q` that decides feasibility of supports of these data correctly, the
-search from the full support returns a nonnegative solution of the system, and the
-restricted LP has an optimal primal/dual pair (`support_sound`). -/
-theorem search_correct (I : MetricInput) (F : Finset (Fin I.n)) (f : F)
-    (q : Finset (Fin (colList I.clients F).length) → Bool)
-    (reflect : ∀ T, q T = true ↔
-      SupportFeasible (rowList I.clients F) (queryMatrix I F) (supportRhs I F) T) :
-    ∃ x, search I F q = some x ∧ (∀ j, 0 ≤ x j) ∧
-      (∀ r ∈ rowList I.clients F,
-        moment Finset.univ (queryMatrix I F r) x = supportRhs I F r) ∧
-      ∃ (z : Col I.clients F → ℚ) (y : Row I.clients F → ℚ), 0 ≤ z ∧
-        A (J:=I.clients) (I:=F) *ᵥ z ≤ rhs I.k ∧ 0 ≤ y ∧
-        (A (J:=I.clients) (I:=F)).transpose *ᵥ y = obj (restrictedDistance I F) ∧
-        obj (restrictedDistance I F) ⬝ᵥ z = rhs I.k ⬝ᵥ y := by
-  obtain ⟨x, hx, xn, -, eqs⟩ := solveWithQueries_correct _ _ _ q reflect _ (support_univ I F f)
-  exact ⟨x, hx, xn, eqs, support_sound I F _ ⟨x, fun j _ => xn j, eqs⟩⟩
-
 /-- Column sums of a vector indexed by the columns of the support query. -/
 def columnSums (I : MetricInput) (F : Finset (Fin I.n))
     (x : Fin (colList I.clients F).length → ℚ) (c : SlackCol I.clients F) : ℚ :=
@@ -563,65 +408,23 @@ def recoveredAssignment (I : MetricInput) (F : Finset (Fin I.n))
     (columnSums_optimal I F x xn eqs).2.2.1 (columnSums_optimal I F x xn eqs).2.2.2.1
     (columnSums_optimal I F x xn eqs).2.2.2.2
 
-/-- Run the support search with the test `q`, check its output against the system exactly,
-and return the recovered `Assignment`. -/
-def searchAssignment (I : MetricInput) (F : Finset (Fin I.n))
-    (q : Finset (Fin (colList I.clients F).length) → Bool) :
-    Option (Assignment (restrictedDistance I F) I.k) :=
-  match search I F q with
-  | none => none
-  | some x =>
-    if h : (∀ j, 0 ≤ x j) ∧ ∀ r ∈ rowList I.clients F,
-        moment Finset.univ (queryMatrix I F r) x = supportRhs I F r then
-      some (recoveredAssignment I F x h.1 h.2)
-    else none
-
-/-- For a nonempty restriction and any correct feasibility test, `searchAssignment` returns an
-assignment, namely the one recovered from the search output. -/
-theorem searchAssignment_some (I : MetricInput) (F : Finset (Fin I.n)) (f : F)
-    (q : Finset (Fin (colList I.clients F).length) → Bool)
-    (reflect : ∀ T, q T = true ↔
-      SupportFeasible (rowList I.clients F) (queryMatrix I F) (supportRhs I F) T) :
-    ∃ x xn eqs, search I F q = some x ∧
-      searchAssignment I F q = some (recoveredAssignment I F x xn eqs) := by
-  obtain ⟨x, hx, xn, eqs, -⟩ := search_correct I F f q reflect
-  refine ⟨x, xn, eqs, hx, ?_⟩
-  unfold searchAssignment
-  rw [hx]
-  exact dif_pos ⟨xn, eqs⟩
-
 end Semantics
 
-#print axioms supportMatrix_gap
-#print axioms supportRhs_dual
 #print axioms query_inputs
-#print axioms query_bits_arith
-#print axioms query_shape_arith
-#print axioms support_sound
 #print axioms support_univ
-#print axioms search_correct
 #print axioms columnSums_optimal
-#print axioms searchAssignment_some
 end KMeansLP.ClaudeAssignmentQuery
 
 open Lean Elab Command in
 run_cmd do
-  for n in [`KMeansLP.ClaudeAssignmentQuery.supportMatrix_gap,
-      `KMeansLP.ClaudeAssignmentQuery.supportRhs_dual,
-      `KMeansLP.ClaudeAssignmentQuery.rowList_length,
+  for n in [`KMeansLP.ClaudeAssignmentQuery.rowList_length,
       `KMeansLP.ClaudeAssignmentQuery.colList_length,
       `KMeansLP.ClaudeAssignmentQuery.supportMatrix_scaled,
       `KMeansLP.ClaudeAssignmentQuery.supportRhs_scaled,
       `KMeansLP.ClaudeAssignmentQuery.query_inputs,
-      `KMeansLP.ClaudeAssignmentQuery.query_bits_arith,
-      `KMeansLP.ClaudeAssignmentQuery.query_shape_arith,
-      `KMeansLP.ClaudeAssignmentQuery.support_sound,
       `KMeansLP.ClaudeAssignmentQuery.support_univ,
-      `KMeansLP.ClaudeAssignmentQuery.search_correct,
       `KMeansLP.ClaudeAssignmentQuery.columnSums_optimal,
-      `KMeansLP.ClaudeAssignmentQuery.recoveredAssignment,
-      `KMeansLP.ClaudeAssignmentQuery.searchAssignment,
-      `KMeansLP.ClaudeAssignmentQuery.searchAssignment_some] do
+      `KMeansLP.ClaudeAssignmentQuery.recoveredAssignment] do
     for ax in (← collectAxioms n) do
       unless [`propext, `Classical.choice, `Quot.sound].contains ax do
         throwError "Unexpected axiom {ax} in {n}"

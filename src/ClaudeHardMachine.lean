@@ -202,20 +202,6 @@ theorem kOf_restricted (T : Table) (F : Finset (Fin T.n)) :
     kOf (restrictedInput T F) = T.k.bits := by
   rw [kOf, metricOf_restricted, Table.encode_bits, discardPrefix_pairBits, extractPrefix_pairBits]
 
-private theorem bodyOf_restricted' (T : Table) (F : Finset (Fin T.n)) :
-    bodyOf (restrictedInput T F) =
-      mask T.clients ++ mask T.facilities ++ (T.matrix.map rowEncoding).flatten := by
-  rw [bodyOf, metricOf_restricted, Table.encode_bits, discardPrefix_pairBits,
-    discardPrefix_pairBits]
-
-/-- **The facility mask of the instance**, read from the restricted input. -/
-theorem facilitiesOf_restricted (T : Table) (F : Finset (Fin T.n)) :
-    facilitiesOf (restrictedInput T F) = mask T.facilities := by
-  rw [facilitiesOf, UnaryTake.takeWords, extractPrefix_pairBits, discardPrefix_pairBits, dropWords,
-    extractPrefix_pairBits, discardPrefix_pairBits, bodyOf_restricted', facMaskOf_restricted,
-    mask_length, List.append_assoc, List.drop_left' (mask_length T.clients)]
-  exact List.take_left' (mask_length T.facilities)
-
 /-! ## The hard test -/
 
 /-- The hard test read from a word: `hardMask` of the budget, the client mask, the facility mask
@@ -236,13 +222,6 @@ noncomputable def hardOf_computes : PolyComputes (fun w => [hardOf w]) := by
   have h := andB (andB s1 s2) (notB (andB s3 s4))
   exact h
 
-/-- **The hard test on the restricted input** is the same-source `hardMask` of the table's budget,
-client mask and facility mask and of the restriction mask. -/
-theorem hardOf_restricted (T : Table) (G : Finset (Fin T.n)) :
-    hardOf (restrictedInput T G) = hardMask T.k (mask T.clients) (mask T.facilities) (mask G) := by
-  rw [hardOf, kOf_restricted, value_bits, clientMaskOf_restricted, facilitiesOf_restricted,
-    facMaskOf_restricted]
-
 /-! ## The empty answer -/
 
 /-- The easy answer read from a word: the empty mask of the length of the restriction mask. -/
@@ -252,11 +231,6 @@ noncomputable def easyOf_computes : PolyComputes easyOf := by
   have h := UnaryResources.copy_computes facMaskOf_computes (const_computes [false])
   simp only [copies_false] at h
   exact h
-
-/-- **The empty answer on the restricted input**. -/
-theorem easyOf_restricted (T : Table) (G : Finset (Fin T.n)) :
-    easyOf (restrictedInput T G) = emptyMask T.n := by
-  rw [easyOf, facMaskOf_restricted, mask_length]
 
 /-! ## The sampler's hard test and easy answer, for `ctxM := id` -/
 
@@ -275,18 +249,6 @@ noncomputable def easyM_computes : PolyComputes easyM := by
   have h := discardPrefix_computes.comp easyOf_computes
   simp only [Function.comp_def] at h
   exact h
-
-/-- **The sampler's hard test on a query word** `restrictedInput T G`, for any instance word `e`. -/
-theorem hardB_query (e : List Bool) (T : Table) (G : Finset (Fin T.n)) :
-    hardB (pairBits (e, restrictedInput T G)) =
-      hardMask T.k (mask T.clients) (mask T.facilities) (mask G) := by
-  rw [hardB, discardPrefix_pairBits, hardOf_restricted]
-
-/-- **The sampler's easy answer on a query word** `restrictedInput T G`, for any instance word
-`e`. -/
-theorem easyM_query (e : List Bool) (T : Table) (G : Finset (Fin T.n)) :
-    easyM (pairBits (e, restrictedInput T G)) = emptyMask T.n := by
-  rw [easyM, discardPrefix_pairBits, easyOf_restricted]
 
 #print axioms andB
 #print axioms notB
@@ -310,19 +272,13 @@ theorem easyM_query (e : List Bool) (T : Table) (G : Finset (Fin T.n)) :
 #print axioms kOf_computes
 #print axioms facilitiesOf_computes
 #print axioms kOf_restricted
-#print axioms bodyOf_restricted'
-#print axioms facilitiesOf_restricted
 #print axioms hardOf
 #print axioms hardOf_computes
-#print axioms hardOf_restricted
 #print axioms easyOf
 #print axioms easyOf_computes
-#print axioms easyOf_restricted
 #print axioms hardB
 #print axioms easyM
 #print axioms hardB_computes
 #print axioms easyM_computes
-#print axioms hardB_query
-#print axioms easyM_query
 
 end KMeansRuntime.Hard

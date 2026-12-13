@@ -111,12 +111,6 @@ theorem extraPoint_exact {ι κ : Type*} [LinearOrder ι] [LinearOrder κ]
     initial Δ (m (.extra s)) (-1) = truePoint Δ m (signed S u o) (.extra s) := by
   rw [←initial_exact]; simp [signed,flag,targets]
 
-def initialWords (h M δ γ : ℚ) (Δ : ℕ) (w : List Bool) :=
-  enc (pointRows Δ (starsFromRaw M δ γ (WordReader.read (α:=Raw) (gridInput h w))))
-def initialMachine (h M δ γ : ℚ) (Δ : ℕ) : OAI.MetricKMedianRecovery.BitMachine.PolyComputes (initialWords h M δ γ Δ) :=
-  prepareWordProgram h (fun r => pointRows Δ (starsFromRaw M δ γ r)) ((starsFromRawProgram M δ γ).comp (pointRows_poly Δ).program)
-
-#print axioms initialMachine
 #print axioms directPoint_exact
 end
 end KMeansLP.GridEncoding

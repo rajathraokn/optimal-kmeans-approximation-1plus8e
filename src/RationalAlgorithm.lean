@@ -30,20 +30,6 @@ theorem cost_zero_of_covers [DecidableEq X] [PseudoMetricSpace X] (d : X → X �
   have := (rationalCost_eq d m C S n).trans z
   exact_mod_cast this
 
-/-- On genuine metrics the easy test characterizes every exact zero
-instance, including empty clients. -/
-theorem covers_of_cost_zero [DecidableEq X] [MetricSpace X] (d : X → X → ℚ)
-    (m : ∀ i j, (d i j:ℝ) = dist i j) (C S : Finset X) (n : S.Nonempty)
-    (z : rationalCost d C S = 0) : C ⊆ S := by
-  have zz : squaredCost C S n = 0 := by rw [← rationalCost_eq d m, z]; norm_num
-  intro j hj
-  have single := Finset.single_le_sum (s:=C) (f:=fun i => (radius S n i)^2) (fun _ _ => sq_nonneg _) hj
-  change _ ≤ squaredCost C S n at single
-  rw [zz] at single
-  have zero : radius S n j = 0 := eq_zero_of_pow_eq_zero (le_antisymm single (sq_nonneg _))
-  obtain eq : j = nearest S n j := dist_eq_zero.mp zero
-  rw [eq]; exact nearest_mem S n j
-
 theorem rational_from_selection [LinearOrder X] [PseudoMetricSpace X]
     (d : X → X → ℚ) (m : ∀ i j, (d i j:ℝ) = dist i j) (C F O : Finset X)
     (k c t : ℕ) (ε : ℝ) (he : 0 < ε)

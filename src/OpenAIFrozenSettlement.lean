@@ -112,8 +112,6 @@ theorem frozen_exact {n : ℕ} [NeZero n] (ξ c : ℚ) (ts : List (CostTerm n)) 
   rw [fees_eq,fees_eq]
   exact result_table ξ _
 
-def frozenMachine := frozen_poly.program
-#print axioms frozenMachine
 #print axioms frozen_exact
 end
 end KMeansSpecialStar.BinarySettlement

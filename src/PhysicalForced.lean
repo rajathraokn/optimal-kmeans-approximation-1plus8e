@@ -85,38 +85,6 @@ theorem forced_drop (A S : Finset (Copy F Δ)) (G : Graph F Δ) (clock : Clock �
   exact (mul_le_mul_of_nonneg_left (cf i hi) hg.le).trans (Finset.single_le_sum (s:=S)
     (fun j _ => mul_nonneg hg.le (nn j.1)) (sub hi))
 
-/-- Union bound on the actual finite batch. With clear surviving sites,
-only |S|Δ different possible actions can contribute. -/
-theorem relevant_probability [SamplingOrder F] (A S : Finset (Copy F Δ)) (G : Graph F Δ) (clock : Clock Δ)
-    (good : admissible A G) (live : S ⊆ A) (clear : ∀ i ∈ S, i.1 ∉ forcedSites A G clock.B) :
-    let L := (actionLaw A G clock good).atoms
-    mean L (fun w => flag (relevantSet S A G (chosen A G clock.B w)).Nonempty) ≤
-      ((S.card*Δ:ℕ):ℚ)*clock.p := by
-  let L := (actionLaw A G clock good).atoms
-  let Q := relevantSet S A G (possible A G clock.B)
-  have valid : IsLaw L := ⟨(actionLaw A G clock good).nonneg,(actionLaw A G clock good).total⟩
-  have charge w : flag (relevantSet S A G (chosen A G clock.B w)).Nonempty ≤
-      ∑ e ∈ Q, flag (e ∈ chosen A G clock.B w) := by
-    have nonneg e : 0 ≤ flag (e ∈ chosen A G clock.B w) := by unfold flag; split <;> norm_num
-    by_cases h : (relevantSet S A G (chosen A G clock.B w)).Nonempty
-    · obtain ⟨e,he⟩ := h
-      obtain ⟨sel,rel⟩ := Finset.mem_filter.mp he
-      have can : e ∈ Q := Finset.mem_filter.mpr ⟨chosen_possible A G clock.B w sel,rel⟩
-      have weight := Finset.single_le_sum (fun e _ => nonneg e) can
-      rw [show flag (e ∈ chosen A G clock.B w)=1 from if_pos sel] at weight
-      rw [show flag (relevantSet S A G (chosen A G clock.B w)).Nonempty=1 from if_pos ⟨e,he⟩]; exact weight
-    · rw [show flag (relevantSet S A G (chosen A G clock.B w)).Nonempty=0 from if_neg h]; exact Finset.sum_nonneg fun e _ => nonneg e
-  have cmp := mean_mono L valid charge
-  rw [mean_sum] at cmp
-  have up (e) (he : e ∈ Q) := ((actual_action_moments A G clock good).1 e (Finset.mem_filter.mp he).1).2
-  have total := Finset.sum_le_sum up
-  simp only [Finset.sum_const,nsmul_eq_mul] at total
-  have count : (Q.card:ℚ) ≤ ((S.card*Δ:ℕ):ℚ) := by exact_mod_cast relevant_count A S G clock.B live good clear
-  have rate : clock.p*(1+clock.φ)/2 ≤ clock.p := by
-    linarith only [mul_le_mul_of_nonneg_left clock.boost.2 clock.nonnegative]
-  exact cmp.trans (total.trans (mul_le_mul count rate (by nlinarith only [clock.nonnegative,mul_nonneg clock.nonnegative clock.boost.1]) (Nat.cast_nonneg _)))
-
 #print axioms forced_drop
-#print axioms relevant_probability
 end
 end KMeansPhysicalCopies

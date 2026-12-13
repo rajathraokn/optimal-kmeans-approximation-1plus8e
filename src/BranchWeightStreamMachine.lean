@@ -133,19 +133,4 @@ theorem streamOfRows_spec (atoms : List (ℚ × Word)) :
     List.map_map, Function.comp_def, extractPrefix_pairBits, discardPrefix_pairBits,
     streamRat_encode, Ticket.weightStreamWord]
 
-/-- For a fixed graph, build the ordered stream of transition weights and successors. -/
-noncomputable def branchStream (d p q : ℕ) (x : Word) := streamOfRows (branchRows d p q x)
-
-noncomputable def branchStream_computes (d p q : ℕ) : PolyComputes (branchStream d p q) :=
-  by
-    unfold branchStream
-    exact apB streamOfRows_computes (branchRows_computes d p q)
-
-theorem branchStream_spec (m d p q : ℕ) (w gw : Word) (b u : List (ℚ × Word)) :
-    branchStream d p q (branchInput m w gw b u) =
-      Ticket.weightStreamWord (branchAtoms m d (capWord d p q (w.take (m*d)) gw) w gw b u) := by
-  rw [branchStream, branchRows_spec, streamOfRows_spec]
-
-#print axioms branchStream_computes
-#print axioms branchStream_spec
 end KMeansRuntime.Branch

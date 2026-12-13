@@ -139,33 +139,7 @@ theorem survival_of_proposal_moments (A : Finset (Copy F Δ)) (G : Graph F Δ) (
   change ℓ/2 ≤ (mean b (fun s => flag (EB s))+mean u (fun s => flag (EU s)))/2 at erase
   linarith only [eB,eU,erase]
 
-/-- For each realized graph, a polynomial-size rational law for the actual
-balanced/unbalanced physical transition. Every original target survives
-a round with probability at most 1-ℓ/2. -/
-theorem compressed_transition (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ ℓ : ℚ)
-    (hΔ : 0 < Δ) (p0 : 0 ≤ p) (φ0 : 0 ≤ φ) (φ1 : φ ≤ 1)
-    (legal : p*(1+φ) ≤ 1) (clock : p*(Δ:ℚ)=2*ℓ) (ℓ0 : 0 ≤ ℓ)
-    (small : 4*(Δ:ℚ)^2*p ≤ 1/2)
-    (degree : ∀ i ∈ A, (inbound A G i).card=Δ) :
-    ∃ b : Law (Finset (Copy F Δ)), ∃ u : Law (Finset (Action F Δ)),
-      IsLaw (mixBranches b u) ∧ b.length ≤ (1+(balanced A G).card)^4+1 ∧
-      u.length ≤ (1+(unbalanced A G B).card)^4+1 ∧
-      (∀ H ⊆ unbalanced A G B, H.card ≤ 4 → mean u (hit H)= ∏ e ∈ H, triggerProb A G p φ e) ∧
-      IsLaw b ∧ IsLaw u ∧
-      (∀ H ⊆ balanced A G, H.card ≤ 4 → mean b (hit H)= ∏ _e ∈ H, p) ∧
-      ∀ orig ⊆ A, ∀ i ∈ orig, mean (mixBranches b u) (fun w => flag (i ∈ remain A orig G B w)) ≤ 1-ℓ/2 := by
-  have boostLow : p ≤ p*(1+φ) := by nlinarith only [mul_nonneg p0 φ0]
-  have pr e : p ≤ triggerProb A G p φ e ∧ triggerProb A G p φ e ≤ p*(1+φ) := by
-    unfold triggerProb; split_ifs <;> simp [boostLow]
-  obtain ⟨b,szB,vB,_,momB⟩ := conditional_proposals (balanced A G) (fun _ => p)
-    (fun _ _ => ⟨p0,boostLow.trans legal⟩)
-  obtain ⟨u,szU,vU,_,momU⟩ := conditional_proposals (unbalanced A G B) (triggerProb A G p φ)
-    (fun e _ => ⟨p0.trans (pr e).1,(pr e).2.trans legal⟩)
-  refine ⟨b,u,mix_valid b u vB vU,szB,szU,momU,vB,vU,momB,?_⟩
-  exact survival_of_proposal_moments A G B p φ ℓ hΔ p0 φ0 φ1 clock ℓ0 small degree b u vB vU momB momU
-
 #print axioms survival_of_proposal_moments
 #print axioms transition_valid
-#print axioms compressed_transition
 end
 end KMeansPhysicalCopies

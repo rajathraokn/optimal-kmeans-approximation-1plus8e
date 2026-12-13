@@ -255,71 +255,9 @@ theorem passWord_plan {k : ℕ} [iF : DecidableEq (Fin k)] {σ : Type*}
 
 /-! ## The clauses of `SamplerRun` -/
 
-/-- The pass word function of the program on a grid family: `passWord` of the pass context of the
-restriction (bound `A.threshold * Ld`, `Ld` the dual value of its LP) on `centersWord` of the
-context of the prepared run, on hard restrictions, and `false` elsewhere. It does not depend on
-the proof of `HardRestriction`. -/
-noncomputable def programPass {ε : ℝ} (I : KMeansHistory.MetricInput) (A : RandomAccuracy ε)
-    (grids : I.BudgetedGrids A.plan) (G : Finset (Fin I.n)) (w : List Bool) : Bool := by
-  classical
-  letI : MetricSpace (Fin I.n) := I.space
-  letI : DecidableEq (Fin I.n) := fun a b => LinearOrder.toDecidableEq a b
-  exact if hg : HardRestriction I.clients I.facilities I.k G then
-    passWord (passCtxOf G (grids.build G hg).run.clients I.d
-        (I.k + A.plan.schedule.allowance A.plan.error)
-        (A.threshold * KMeansHistory.dualValue (grids.build G hg).run.clients G I.k
-          (KMeansLP.extendZero (grids.build G hg).run.clients (grids.build G hg).lp.α)
-          (KMeansLP.extendZero G (grids.build G hg).lp.μ) (grids.build G hg).lp.rent))
-      (centersWord (ctxOf (grids.build G hg).run I.d) w)
-  else false
-
 section SamplerClauses
 open KMeansLP
 open scoped Classical
-
-/-- **The pass clause of `SamplerRun`.** In the context of `SamplerRun`, for every grid family and
-hard restriction `G`, `programPass I A grids G` maps the state word of every state to the project's
-`trialPass` of the plan with the dual value `Ld` of the restricted LP. -/
-theorem samplerRun_pass_clause {ε : ℝ} (I : KMeansHistory.MetricInput) (A : RandomAccuracy ε)
-    (grids : I.BudgetedGrids A.plan) (G : Finset (Fin I.n))
-    (hg : HardRestriction I.clients I.facilities I.k G) :
-    letI : MetricSpace (Fin I.n) := I.space
-    letI : DecidableEq (Fin I.n) := fun a b => LinearOrder.toDecidableEq a b
-    let D := grids.build G hg
-    let U := D.run
-    let P := U.orderedPlan I.d (U.geometry I.d (fun _ _ => rfl)) A.plan.schedule
-      (A.plan.schedule.threshold A.plan.error)
-    let Ld := KMeansHistory.dualValue U.clients G I.k (extendZero U.clients D.lp.α)
-      (extendZero G D.lp.μ) D.lp.rent
-    ∀ x : State (Fin (grids.count G)) (Fin I.n) (2^A.plan.exponent),
-      programPass I A grids G (stateWord x) =
-        KMeansHistory.trialPass P I.d U.clients G I.k (A.plan.schedule.allowance A.plan.error)
-          A.threshold Ld x := by
-  intro D U P Ld x
-  unfold programPass
-  rw [dif_pos hg]
-  exact (congrArg (passWord _) (centersWord_stateWord
-      (iN := fun a b => LinearOrder.toDecidableEq a b) U I.d x)).trans
-    (passWord_plan (iF := fun a b => LinearOrder.toDecidableEq a b) P I.d U.clients G I.k
-      (A.plan.schedule.allowance A.plan.error) A.threshold Ld x)
-
-/-- **The centers clause of `SamplerRun`**, in its context: `programCenters I A grids G` maps the
-state word of every state to the mask of its centers. -/
-theorem samplerRun_centers_clause {ε : ℝ} (I : KMeansHistory.MetricInput)
-    (A : RandomAccuracy ε) (grids : I.BudgetedGrids A.plan) (G : Finset (Fin I.n))
-    (hg : HardRestriction I.clients I.facilities I.k G) :
-    letI : MetricSpace (Fin I.n) := I.space
-    letI : DecidableEq (Fin I.n) := fun a b => LinearOrder.toDecidableEq a b
-    let D := grids.build G hg
-    let U := D.run
-    let P := U.orderedPlan I.d (U.geometry I.d (fun _ _ => rfl)) A.plan.schedule
-      (A.plan.schedule.threshold A.plan.error)
-    ∀ x : State (Fin (grids.count G)) (Fin I.n) (2^A.plan.exponent),
-      programCenters I A grids G (stateWord x) = KMeansHistory.mask (P.centers x) := by
-  intro D U P x
-  unfold programCenters
-  rw [dif_pos hg]
-  exact centersWord_stateWord (iN := fun a b => LinearOrder.toDecidableEq a b) U I.d x
 
 end SamplerClauses
 
@@ -340,8 +278,5 @@ end SamplerClauses
 #print axioms passCtxOf
 #print axioms passWord_eq
 #print axioms passWord_plan
-#print axioms programPass
-#print axioms samplerRun_pass_clause
-#print axioms samplerRun_centers_clause
 
 end KMeansRuntime.Centers

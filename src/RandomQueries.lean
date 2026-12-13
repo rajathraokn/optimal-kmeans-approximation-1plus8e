@@ -1,5 +1,5 @@
 import RandomizedExact
-import SearchSize
+import RationalAlgorithm
 namespace KMeansHistory
 open KMeansBudget
 open scoped BigOperators
@@ -48,8 +48,6 @@ theorem collectLaw_cons (draw : G → Law (Option A)) (g : G) (gs : List G) :
     collectLaw draw (g::gs) = bind (draw g) (fun u => match u with
       | none => start none
       | some x => bind (collectLaw draw gs) (fun xs => start (xs.map (fun l => (g,x)::l)))) := rfl
-
-private theorem exp_start_dec (a : A) (f : A → ℝ) : expect (start a) f = f a := exp_start _ _
 
 /-- A union bound for actual sequential calls, with explicit timeout as a
 possible output. Each successful answer is independent of later retries. -/

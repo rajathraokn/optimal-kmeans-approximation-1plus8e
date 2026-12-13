@@ -5,11 +5,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 def clientData (M δ γ T g ν : ℚ) (z : GeometryData) (j : ℕ) : RawCode :=
   (fixedTerm M δ T g ν z j, if nearBit M δ T z j then
     (nearLinear δ γ g z j,nearSquares δ γ g (1-1/(δ*M)) (lossScale M δ T z j) ν z j)

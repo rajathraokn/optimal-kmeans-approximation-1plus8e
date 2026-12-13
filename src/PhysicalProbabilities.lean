@@ -183,27 +183,6 @@ theorem selected_pair (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ)
       positivity
   linarith only [bnd,ubnd]
 
-/-- The probability statements apply to the very rational law used by
-the state-transition function, including after any reached history. -/
-theorem actual_action_moments [SamplingOrder F] (A : Finset (Copy F Δ)) (G : Graph F Δ)
-    (clock : Clock Δ) (good : admissible A G) :
-    let L := (actionLaw A G clock good).atoms
-    (∀ e ∈ possible A G clock.B,
-      clock.p/2-(Δ:ℚ)^2*clock.p^2/2 ≤ mean L (fun w => flag (e ∈ chosen A G clock.B w)) ∧
-      mean L (fun w => flag (e ∈ chosen A G clock.B w)) ≤ clock.p*(1+clock.φ)/2) ∧
-    ∀ e f, e ≠ f → mean L (fun w => flag (e ∈ chosen A G clock.B w ∧ f ∈ chosen A G clock.B w)) ≤
-      (5/2:ℚ)*clock.p^2 := by
-  let z := orderedBranches A G clock
-  have vb := z.property.1
-  have vu := z.property.2.1
-  have mb := z.property.2.2.2.2.1
-  have mu := z.property.2.2.2.2.2
-  exact ⟨selected_marginal A G clock.B clock.p clock.φ clock.nonnegative clock.boost.1
-      (fun i hi => (good i hi).1) z.val.1 z.val.2 vb mb mu,
-    selected_pair A G clock.B clock.p clock.φ clock.nonnegative clock.boost.1 clock.boost.2
-      z.val.1 z.val.2 vb mb mu⟩
-
-#print axioms actual_action_moments
 
 #print axioms selected_marginal
 end

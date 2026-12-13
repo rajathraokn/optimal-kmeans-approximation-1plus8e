@@ -3,8 +3,6 @@ namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansStarPlan KMeansConcreteBundles
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
-local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-
 abbrev DirectRow := PieceRow × ℚ × List ℕ
 abbrev TransportRow := (ℕ × ℕ) × ℚ
 abbrev ExtraRow := ℕ × ℚ
@@ -64,37 +62,6 @@ def starTables (δ γ : ℚ) (z : GeometryData) : StarTables := (directRows δ z
     · fun_prop (disch := assumption)
   · exact Poly.comp idsTrue_poly (g := fun z : GeometryData => z.2) (by fun_prop)
 
-def starTablesProgram (h M δ γ : ℚ) : PolyProgram Instance.query enc
-    (fun x => starTables δ γ (encodedGeometry x h M)) :=
-  fromQuery ((geometryProgram h M).comp
-    (Poly.pair (directRows_poly δ) (Poly.pair (pairRows_poly δ) (extraRows_poly δ γ))).program)
-
-theorem directPieces_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (p : OrdPiece x) :
-    packPiece x p ∈ directPieces δ (encodedGeometry x h M) ↔
-      origPiece x p ∈ pieces (x.setup h M δ).facilities (x.setup h M δ).owner none := by
-  rcases p with ⟨i,lo,hi⟩
-  let B := x.setup h M δ
-  let pp := ((enum x.F i : Fin x.I.n),lo,hi)
-  change (i.val,lo,hi) ∈ (pieceList (x.view h)).filter _ ↔ pp ∈ _
-  rw [List.mem_filter,pieces,Finset.mem_filter]
-  have mem := mem_piece x h M δ i lo hi
-  constructor
-  · rintro ⟨hm,free⟩
-    obtain ⟨o,how,ho⟩ := owner_exact x h M δ hδ i lo hi hm
-    refine ⟨mem.mp hm,?_⟩
-    rw [how] at free
-    exact ho.trans (by cases o <;> simp_all)
-  · rintro ⟨hm,free⟩
-    have row := mem.mpr hm
-    obtain ⟨o,how,ho⟩ := owner_exact x h M δ hδ i lo hi row
-    refine ⟨row,?_⟩
-    rw [how]
-    change B.owner pp = _ at ho
-    rw [free] at ho
-    cases o with
-    | none => rfl
-    | some t => cases ho
-
 theorem targets_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (p : OrdPiece x) (hp : p ∈ ordPieces x)
     (s : Fin x.I.clients.card) :
     s.val ∈ directTargets δ (encodedGeometry x h M) (packPiece x p) ↔ (enum x.I.clients s : Fin x.I.n) ∈
@@ -135,8 +102,6 @@ theorem extraRows_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) :
   intro s _
   exact congrArg (fun q => (s.val,γ*q)) (deficitData_exact x h M δ hδ s)
 
-#print axioms starTablesProgram
-#print axioms directPieces_exact
 #print axioms targets_exact
 #print axioms pairRows_exact
 #print axioms extraRows_exact

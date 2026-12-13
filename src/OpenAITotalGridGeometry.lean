@@ -85,9 +85,6 @@ theorem geometryOf_exact (x : Instance) (h M : ℚ) : geometryOf M (x.view h) = 
   rw [RepWord.restore_exact]
   rfl
 
-def starContext (h M δ γ : ℚ) (w : List Bool) :=
-  enc (starTables δ γ (geometryOf M (WordReader.read (α:=GridEncoding.Raw) (gridInput h w))))
-
 def prepareWordProgram {β : Type} [Coding β] (h : ℚ) (f : GridEncoding.Raw → β)
     (pf : Binary.PolyProgram enc enc f) :
     PolyComputes (fun w => enc (f (WordReader.read (α:=GridEncoding.Raw) (gridInput h w)))) := by
@@ -97,20 +94,5 @@ def prepareWordProgram {β : Type} [Coding β] (h : ℚ) (f : GridEncoding.Raw �
 theorem starsPolynomial (δ γ : ℚ) : Poly (starTables δ γ) :=
   Poly.pair (directRows_poly δ) (Poly.pair (pairRows_poly δ) (extraRows_poly δ γ))
 
-def starsFromRaw (M δ γ : ℚ) : GridEncoding.Raw → StarTables := fun v => starTables δ γ (geometryOf M v)
-
-def starsFromRawProgram (M δ γ : ℚ) : Binary.PolyProgram enc enc (starsFromRaw M δ γ) :=
-  (Poly.comp (starsPolynomial δ γ) (geometryOf_poly M)).program
-
-def starContextMachine (h M δ γ : ℚ) : PolyComputes (starContext h M δ γ) :=
-  prepareWordProgram h (starsFromRaw M δ γ) (starsFromRawProgram M δ γ)
-
-theorem starContext_exact (x : Instance) (h M δ γ : ℚ) : starContext h M δ γ x.query =
-    enc (starTables δ γ (encodedGeometry x h M)) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  rw [starContext,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact]
-
-#print axioms starContextMachine
-#print axioms starContext_exact
 end
 end KMeansLP.GridEncoding

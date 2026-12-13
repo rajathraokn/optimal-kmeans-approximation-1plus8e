@@ -42,37 +42,4 @@ theorem opening_data (cn : C.Nonempty) :
   refine ⟨fun i hi => ?_,(W.unit ⟨j,hj⟩).trans (Finset.sum_le_sum (fun i _ => (W.linked ⟨j,hj⟩ i).2)),W.cap⟩
   simpa only [extendZero,dif_pos hi] using W.boxed ⟨i,hi⟩
 
-/-- On a hard restriction the LP output itself supplies each hypothesis
-of the finite star construction, including positive normalization. -/
-theorem lp_star_data (h : ℚ) (hp : 0<h) (P : Parameters Δ h)
-    (separated : ∀ i j, d i j=0 → i=j) (hard : ¬(C ⊆ G ∧ C.card≤k))
-    (diag : ∀ i,d i i=0) (sym : ∀ i j,d i j=d j i) (nn : ∀ i j,0≤d i j)
-    (tri : ∀ i j k,d i j≤d i k+d j k) :
-    let floor := lpFloor d C G k W h
-    let B := prepare C G d (extendZero G W.opening) floor P.M P.δ
-    let size := fun p : Label X => heft p.2
-    0<floor ∧ 0<∑ j ∈ C,B.floorCost j ∧ B.facilities.card≤G.card*(C.card+1) ∧
-      (∑ p ∈ B.facilities,size p)≤k ∧
-      (∀ j ∈ C,(∑ p ∈ B.unit j,size p)=1 ∧ (∑ p ∈ B.unit j,(d j p.1)^2*size p)=fraction d C G k W j ∧
-        ∃ s ∈ B.reps,B.floorCost s≤B.floorCost j ∧ (d s j)^2≤4*P.M^2*B.floorCost j) ∧
-      (∀ s ∈ B.reps,0≤deficit B.unit B.owner size s ∧ (1+P.γ)*deficit B.unit B.owner size s≤1/4) := by
-  let floor := lpFloor d C G k W h
-  let y := extendZero G W.opening
-  let B := prepare C G d y floor P.M P.δ
-  have cn := hard_nonempty C G k hard
-  have fpos := (floor_init d C G k W h hp separated hard).1
-  obtain ⟨opened,one,cap⟩ := opening_data d C G k W cn
-  have pm : 0<P.M := lt_of_lt_of_le (div_pos (by norm_num) P.delta.1) P.length.1
-  obtain ⟨card,mass,_,client,rep,_,_⟩ := construct_stars C G d y floor P.M P.δ P.γ
-    (fun i hi => (opened i hi).1) one fpos.le diag sym nn tri P.delta.1 (by linarith only [P.delta.2]) pm
-  have row (j : X) : 0<B.floorCost j := fpos.trans_le (le_max_right _ _)
-  have total : 0<∑ j ∈ C,B.floorCost j := by
-    obtain ⟨a,ha⟩ := cn
-    exact (row a).trans_le (Finset.single_le_sum (fun i _ => (row i).le) ha)
-  refine ⟨fpos,total,card,mass.le.trans cap,client,?_⟩
-  intro s hs
-  obtain ⟨_,_,lo,hi⟩ := rep s hs
-  exact ⟨lo,(mul_le_mul_of_nonneg_left hi (by linarith only [P.boost.1])).trans P.deficit⟩
-
-#print axioms lp_star_data
 end KMeansLP

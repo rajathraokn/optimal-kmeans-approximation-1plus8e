@@ -350,40 +350,6 @@ theorem closed_block (P : Quadratic ι) (S : Finset ι) (u x : Point ι) (M : �
   rw [total] at dist
   exact ⟨hz,cost'.trans cost,none,fun k hk => (out' k hk).trans (out k hk),dist⟩
 
-/-- The unit-weight closing blocks of Stage B have integral initial total.
-Strict total error below one, integrality at every endpoint, and the initial
-integer total force exact preservation. -/
-theorem closing_unit_total (P : Quadratic ι) (S : Finset ι) (x : Point ι)
-    (ok : P.admissible S) (hx : fits S (fun _ => 1) x)
-    (n : ℤ) (total : (∑ i ∈ S, x i) = (n:ℚ)) :
-    let y := closeBlock P S (fun _ => 1) x
-    (∀ i ∈ S, y i = 0 ∨ y i = 1) ∧ (∑ i ∈ S, y i) = (n:ℚ) ∧ P.eval y ≤ P.eval x := by
-  let y := closeBlock P S (fun _ => 1) x
-  obtain ⟨hy,cost,none,_,changeTotal⟩ := closed_block P S (fun _ => 1) x 1 ok hx
-    (by norm_num) (fun _ _ => le_rfl)
-  have binary (i : ι) (hi : i ∈ S) : y i = 0 ∨ y i = 1 := by
-    obtain ⟨lo,up⟩ := hy i hi
-    by_contra! h
-    have mem : i ∈ movable S (fun _ => 1) y :=
-      Finset.mem_filter.mpr ⟨hi,lt_of_le_of_ne lo h.1.symm,lt_of_le_of_ne up h.2⟩
-    rw [show movable S (fun _ => 1) y = ∅ from none] at mem
-    exact Finset.notMem_empty _ mem
-  have asCard : (∑ i ∈ S, y i) = ((S.filter (fun i => y i = 1)).card : ℚ) := by
-    classical
-    have unit (i : ι) (hi : i ∈ S) : y i = if y i = 1 then (1:ℚ) else 0 := by
-      rcases binary i hi with h|h <;> simp [h]
-    calc
-      (∑ i ∈ S, y i) = ∑ i ∈ S, if y i = 1 then (1:ℚ) else 0 := Finset.sum_congr rfl unit
-      _ = ((S.filter (fun i => y i = 1)).card : ℚ) := by simp [← Finset.sum_filter]
-  change |(∑ k ∈ S,y k) - ∑ k ∈ S,x k| < 1 at changeTotal
-  rw [total,asCard,abs_lt] at changeTotal
-  obtain ⟨l,r⟩ := changeTotal
-  have il : (-1:ℤ) < ((S.filter (fun i => y i = 1)).card : ℤ) - n := by exact_mod_cast l
-  have ir : ((S.filter (fun i => y i = 1)).card : ℤ) - n < 1 := by exact_mod_cast r
-  have eq : ((S.filter (fun i => y i = 1)).card : ℤ) = n := by omega
-  exact ⟨binary,asCard.trans (by exact_mod_cast eq),cost⟩
-
-#print axioms closing_unit_total
 #print axioms closed_block
 #print axioms open_block
 end KMeansLinkedGrid

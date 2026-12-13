@@ -76,35 +76,7 @@ theorem expected_client_cost (F Y : ℕ → ℝ) (T : ℕ)
   have hw := mul_le_mul_of_nonneg_left radius hweight
   nlinarith only [completion, hf, hT, htail, hw]
 
-/-- Passing from a finite rounding law to an actual positive-weight leaf
-meeting the count bound. Zero-weight leaves cannot be used as witnesses. -/
-theorem exists_successful_leaf {ι : Type*} (all good : Finset ι) (wt cost : ι → ℝ)
-    (hsub : good ⊆ all) (hw : ∀ i ∈ all, 0 ≤ wt i) (hc : ∀ i ∈ all, 0 ≤ cost i)
-    (p budget : ℝ) (hp : 0 < p) (hbudget : 0 ≤ budget)
-    (hmass : p ≤ ∑ i ∈ good, wt i) (hexp : (∑ i ∈ all, wt i*cost i) ≤ budget) :
-    ∃ i ∈ good, 0 < wt i ∧ cost i ≤ budget/p := by
-  classical
-  by_contra! hbad
-  have hpos : ∃ i ∈ good, 0 < wt i := by
-    by_contra! hn
-    have hz : (∑ i ∈ good, wt i) ≤ 0 := Finset.sum_nonpos hn
-    linarith
-  obtain ⟨i, hi, hwi⟩ := hpos
-  have hall (j) (hj : j ∈ good) : wt j*(budget/p) ≤ wt j*cost j := by
-    rcases eq_or_lt_of_le (hw j (hsub hj)) with hz | hplus
-    · simp [← hz]
-    · exact mul_le_mul_of_nonneg_left (hbad j hj hplus).le hplus.le
-  have hstrict : (∑ j ∈ good, wt j*(budget/p)) < ∑ j ∈ good, wt j*cost j :=
-    Finset.sum_lt_sum hall ⟨i, hi, mul_lt_mul_of_pos_left (hbad i hi hwi) hwi⟩
-  have htotal := Finset.sum_le_sum_of_subset_of_nonneg hsub
-    (fun j hj _ => mul_nonneg (hw j hj) (hc j hj))
-  rw [← Finset.sum_mul] at hstrict
-  have hlo := mul_le_mul_of_nonneg_right hmass (div_nonneg hbudget hp.le)
-  have heq : p*(budget/p) = budget := by field_simp
-  linarith
-
 #print axioms initial_coefficient
 #print axioms survival_tail
 #print axioms expected_client_cost
-#print axioms exists_successful_leaf
 end KMeansAccumulation

@@ -4,11 +4,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 open KMeansLinkedGrid KMeansStageA KMeansSignedGrid KMeansChordObjective KMeansGridPrecision
 
 theorem settled_off {ι : Type} [LinearOrder ι] {n} (E : Finset (Id ι (Fin n))) (S : Finset (Fin n))

@@ -55,20 +55,4 @@ theorem retry_accepted (law : Law σ) (pass : σ → Bool) (t : ℕ) (u : σ)
       apply ih
       exact ⟨q.1,by simpa only [←same] using hq⟩
 
-/-- The expected number of draws made before truncation is the sum of
-the probabilities of reaching each draw. The same 1/s bound works for
-every truncation and hence for the nonnegative infinite expectation. -/
-theorem retry_expected_draws (law : Law σ) (pass : σ → Bool) (s : ℝ)
-    (sp : 0 < s) (mass : s ≤ eventMass law pass) (N : ℕ) :
-    ∑ i ∈ Finset.range N, eventMass (retryLaw law pass i) Option.isNone ≤ 1/s := by
-  simp_rw [retry_miss]
-  exact random_retry_work s _ sp (sub_nonneg.mpr (eventMass_bounds law pass).2)
-    (sub_le_sub_left mass _) N
-
-theorem retry_eventually (law : Law σ) (pass : σ → Bool) (pos : 0 < eventMass law pass) :
-    Filter.Tendsto (fun n => eventMass (retryLaw law pass n) Option.isNone) Filter.atTop (nhds 0) := by
-  simp_rw [retry_miss]
-  exact tendsto_pow_atTop_nhds_zero_of_lt_one (sub_nonneg.mpr (eventMass_bounds law pass).2) (by linarith)
-
-#print axioms retry_expected_draws
 end KMeansHistory

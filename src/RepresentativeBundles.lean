@@ -82,26 +82,6 @@ theorem representatives_spec (C : List X) (V : X → ℚ) (d : X → X → ℚ) 
 
 variable [LinearOrder X]
 
-/-- Can be evaluated with ℚ distances. Tie choices only affect ownership. -/
-def representativeFor (S : List X) (V : X → ℚ) (d : X → X → ℚ) (M : ℚ) (j : X) :=
-  S.find? (fun s => decide (V s ≤ V j ∧ (d s j)^2 ≤ 4*M^2*V j))
-
-omit [LinearOrder X] in
-theorem representative_for (C : List X) (V : X → ℚ) (d : X → X → ℚ) (M : ℚ) (j : X)
-    (hj : j ∈ C) (diag : ∀ x, d x x=0) (hn : ∀ x, 0 ≤ V x) :
-    let S := representatives C V d M
-    ∃ s ∈ S, representativeFor S V d M j=some s ∧ V s ≤ V j ∧ (d s j)^2 ≤ 4*M^2*V j := by
-  let S := representatives C V d M
-  obtain ⟨_,_,cov⟩ := representatives_spec C V d M diag hn
-  obtain ⟨w,hm,prop⟩ := cov j hj
-  cases h : representativeFor S V d M j with
-  | none =>
-    have hn' := List.find?_eq_none.mp h w hm
-    simp [prop] at hn'
-  | some s =>
-    refine ⟨s,List.mem_of_find?_eq_some h,h,?_⟩
-    simpa using List.find?_some h
-
 /-- Truncating a unit at radius R incurs mass deficit whose product with
 R² is controlled by its original squared assignment cost. This includes
 ties at the radius in the retained bundle. -/
@@ -126,21 +106,5 @@ theorem missing_mass (F : Finset X) (y d : X → ℚ) (R : ℚ)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr far.le 2) (hy i inF)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.sdiff_subset) fun i hi _ => mul_nonneg (hy i hi) (sq_nonneg _)
 
-omit [LinearOrder X] in
-/-- Bundles from distinct representatives are disjoint in the common
-facility metric, with their own nearest-other-representative radii. -/
-theorem disjoint_bundles (Fs Ft : Finset X) (d : X → X → ℚ) (s t : X) (L S δ : ℚ)
-    (ht : 0 < d s t) (hL : L ≤ d s t) (hS : S ≤ d s t) (hδ : 0 ≤ δ)
-    (hsmall : 2*δ < 1) (tri : ∀ i, d s t ≤ d s i+d t i) :
-    Disjoint (Fs.filter (fun i => d s i ≤ δ*L)) (Ft.filter (fun i => d t i ≤ δ*S)) := by
-  apply Finset.disjoint_left.mpr
-  intro i hi hj
-  have one := (Finset.mem_filter.mp hi).2
-  have two := (Finset.mem_filter.mp hj).2
-  nlinarith only [one,two,tri i,mul_le_mul_of_nonneg_left hL hδ,
-    mul_le_mul_of_nonneg_left hS hδ,mul_lt_mul_of_pos_right hsmall ht]
-
-#print axioms representative_for
 #print axioms missing_mass
-#print axioms disjoint_bundles
 end KMeansGridBundles

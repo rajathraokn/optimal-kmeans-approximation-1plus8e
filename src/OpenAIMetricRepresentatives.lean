@@ -85,14 +85,6 @@ theorem setup_reps (x : Instance) (h M δ : ℚ) :
   rw [map,image,representatives_all d V M diag]
   rfl
 
-def representativeProgram (h M : ℚ) :
-    PolyProgram Instance.word enc (fun x => SparseGraph.ListOperation.setView (x.repSet h M)) := by
-  let data := (preparationProgram h).comp (repRaw_poly M).program
-  let input : PolyProgram Instance.word RationalRepresentatives.Program.Input.encode (fun x => x.repInput h M) :=
-    data.recode id (fun _ => rfl) (fun x => congrArg enc (repRaw_exact x h M))
-  exact input.comp RationalRepresentatives.Program.program
-
 #print axioms setup_reps
-#print axioms representativeProgram
 end
 end KMeansLP.GridEncoding

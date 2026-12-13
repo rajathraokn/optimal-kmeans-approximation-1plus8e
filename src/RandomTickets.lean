@@ -24,9 +24,6 @@ theorem ticketDen_pos (l : Law σ) : 0 < ticketDen l := by
     | cons q qs ih => exact Nat.mul_pos q.pos ih
   exact pos _
 
-theorem ticketDen_bits (l : Law σ) :
-    ticketDen l ≤ 2^((l.atoms.map Prod.fst).map ratWord).flatten.length := den_product_fits _
-
 private theorem scale_ticket (D : ℕ) (q : ℚ) (nn : 0 ≤ q) (divides : q.den ∣ D) :
     (ticketCount D q:ℚ) = D*q := by
   have de : ((D/q.den:ℕ):ℚ)*q.den = D := by exact_mod_cast Nat.div_mul_cancel divides

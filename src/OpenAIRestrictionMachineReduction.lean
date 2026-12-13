@@ -1,6 +1,7 @@
 import OpenAIFinishingMachineBridge
 import ClaudeGuessBridge
-import ClaudeHardShape
+import ClaudeFieldLib
+import OAI.Combinatorics.KMedianRecovery.Sampling.SeedTensor
 import ClaudeGuessMachine
 import ClaudeFinishMachine
 import ClaudeSamplerMachine

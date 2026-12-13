@@ -46,18 +46,4 @@ theorem no_farkas {R C : Type*} [Fintype R] [Fintype C]
   rw [Matrix.dotProduct_mulVec,← Matrix.mulVec_transpose,kernel,zero_dotProduct,dotProduct_comm w b] at bound
   exact not_lt_of_ge bound
 
-/-- The other two outputs in a generic exact rational LP solver's
-trichotomy are impossible for a feasible positive clustering budget. -/
-theorem assignment_of_optimizer (d : J → I → ℚ) (k : ℕ) (hk : 0<k) (f : I)
-    (solver :
-      (∃ w : Row J I → ℚ, 0 ≤ w ∧ A.transpose *ᵥ w = 0 ∧ rhs k ⬝ᵥ w < 0) ∨
-      (∃ (z : Col J I → ℚ) (w : Row J I → ℚ), A *ᵥ z ≤ rhs k ∧ 0 ≤ w ∧
-        A.transpose *ᵥ w = obj d ∧ obj d ⬝ᵥ z = rhs k ⬝ᵥ w) ∨
-      (∃ v : Col J I → ℚ, A *ᵥ v ≤ 0 ∧ obj d ⬝ᵥ v = 1)) : Nonempty (Assignment d k) := by
-  rcases solver with ⟨w,wn,ker,neg⟩ | ⟨z,w,p,n,dual,eq⟩ | ⟨v,ray,one⟩
-  · exact (no_farkas (oneSite_feasible f k hk) wn ker neg).elim
-  · exact ⟨from_matrix d k z w p n dual eq⟩
-  · exact (no_ray d v ray one).elim
-
-#print axioms assignment_of_optimizer
 end KMeansLP

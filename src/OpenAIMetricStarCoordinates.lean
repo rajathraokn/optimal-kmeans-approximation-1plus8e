@@ -8,8 +8,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansStarPlan 
 open OAI.MetricKMedian Binary Binary.Automatic
 open scoped BigOperators
 noncomputable section
-local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-
 def outsideBit (δ : ℚ) (z : GeometryData) (c : ℕ) (p : PieceRow) :=
   isAssigned (allocationRows z.1) c p && !Poly.natMember (ownerList δ z p,c)
 

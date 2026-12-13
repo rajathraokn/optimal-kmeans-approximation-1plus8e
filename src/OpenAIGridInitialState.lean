@@ -95,13 +95,9 @@ open OAI.MetricKMedianRecovery OAI.MetricKMedianRecovery.BitMachine BinaryArithm
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
 local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
 local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
 local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
 
 open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansGridHandoff
-local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
-  (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq
-
 
 def pointIds (v : Raw) := (pieceList v).map fun p => v.1.1.2[p.1]?.getD 0
 @[fun_prop] theorem pointIds_poly : Poly pointIds := by
@@ -178,11 +174,6 @@ open KMeansLP.FieldMachines KMeansLP.MetricSolver KMeansLP.QueryBridge KMeansBox
 open OAI.MetricKMedianRecovery OAI.MetricKMedianRecovery.BitMachine BinaryArithmetic WordOperations
 
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansGridHandoff
 local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
   (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq

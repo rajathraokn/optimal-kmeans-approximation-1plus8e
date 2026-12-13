@@ -18,15 +18,6 @@ def nearBit (M δ T : ℚ) (z : GeometryData) (c : ℕ) :=
   unfold nearBit atRat
   fun_prop (disch := assumption)
 
-def clientModes (M δ T : ℚ) (z : GeometryData) :=
-  (List.range z.2.length).map (fun c => (repOf M z c,nearBit M δ T z c))
-
-@[fun_prop] theorem clientModes_poly (M δ T : ℚ) : Poly (clientModes M δ T) := by
-  unfold clientModes
-  apply Poly.list_map
-  · exact Poly.pair (repOf_poly M) (nearBit_poly M δ T)
-  · exact Poly.comp Poly.list_indices (g:=fun z : GeometryData => z.2) (by fun_prop)
-
 theorem atFloor (x : Instance) (h M δ : ℚ) (c : Fin x.I.clients.card) :
     atRat (floored (x.view h)) c = (x.setup h M δ).floorCost (enum x.I.clients c) := by
   rw [floored_exact]
@@ -102,23 +93,6 @@ theorem normalization_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) :
   simp only [totalDeficit_exact x h M δ hδ,decide_eq_true_eq]
   exact Prod.ext (congrArg (fun q : ℚ => 1/q) (floorSum_exact x h M δ)) rfl
 
-def objectiveInput (M δ T γ : ℚ) (z : GeometryData) :=
-  (clientModes M δ T z,normalization δ γ z,starTables δ γ z)
-
-def objectiveInput_poly (M δ T γ : ℚ) : Binary.PolyProgram enc enc (fun raw => objectiveInput M δ T γ (geometryOf M raw)) :=
-  (Poly.comp (Poly.pair (clientModes_poly M δ T) (Poly.pair (normalization_poly δ γ) (starsPolynomial δ γ))) (geometryOf_poly M)).program
-
-def objectiveWord (h M δ T γ : ℚ) (w : List Bool) :=
-  enc (objectiveInput M δ T γ (geometryOf M (WordReader.read (α:=Raw) (gridInput h w))))
-def objectiveWordMachine (h M δ T γ : ℚ) : PolyComputes (objectiveWord h M δ T γ) :=
-  prepareWordProgram h (fun r : Raw => objectiveInput M δ T γ (geometryOf M r)) (objectiveInput_poly M δ T γ)
-
-theorem objectiveWord_exact (x : Instance) (h M δ T γ : ℚ) : objectiveWord h M δ T γ x.query =
-    enc (objectiveInput M δ T γ (encodedGeometry x h M)) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  rw [objectiveWord,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact]
-
-#print axioms objectiveWordMachine
 #print axioms nearBit_exact
 #print axioms normalization_exact
 end

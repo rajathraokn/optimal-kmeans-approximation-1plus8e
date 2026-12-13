@@ -5,11 +5,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 def groupEntry (δ γ : ℚ) (z : GeometryData) (s : ℕ) := (siteTag z s,groupIndices δ γ z s)
 def groupTable (δ γ : ℚ) (z : GeometryData) := (idsTrue z.2).map (groupEntry δ γ z)
 def fillMass (v : List (MarkCode × List ℕ) × List SquareParams) : List MassCode :=

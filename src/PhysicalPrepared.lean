@@ -181,23 +181,6 @@ theorem charge_bounds (F : Finset ι) (cap price : ι → ℚ) (b : ClientCharge
       exact Finset.sum_le_sum enough
     · exact far_estimator F G owner own cap price need ceil maps hc hp nn enough one priced
 
-/-- Two disjoint half-units at distances at most D+K from the client
-form the required near-client backup. The radii may be arbitrary
-rational bounds, so this applies with K = (1+δ)L_s in GP.29. -/
-theorem backup_pair (H K F : Finset ι) (cap d : ι → ℚ) (D r L : ℚ)
-    (hH : H ⊆ F) (hK : K ⊆ F) (disj : Disjoint H K)
-    (one : 1/2 ≤ ∑ i ∈ H,cap i) (two : 1/2 ≤ ∑ i ∈ K,cap i)
-    (nn : ∀ i ∈ F, 0 ≤ d i) (nearH : ∀ i ∈ H, d i ≤ D+r)
-    (nearK : ∀ i ∈ K, d i ≤ D+r) (budget : (D+r)^2 ≤ L) :
-    H ∪ K ⊆ F ∧ (∀ i ∈ H ∪ K, (d i)^2 ≤ L) ∧ 1 ≤ ∑ i ∈ H ∪ K, cap i := by
-  have sub := Finset.union_subset hH hK
-  refine ⟨sub,?_,?_⟩
-  · intro i hi
-    have le := (Finset.mem_union.mp hi).elim (nearH i) (nearK i)
-    exact (pow_le_pow_left₀ (nn i (sub hi)) le 2).trans budget
-  · rw [Finset.sum_union disj]
-    linarith
-
 /-- In a prepared grid the clients may share copies. This theorem
 constructs every selected physical set, derives total availability from
 the per-client supplies, and charges their aggregate physical cost to the
@@ -229,26 +212,6 @@ theorem physical_output {J : Type*} (C : Finset J) (F : Finset ι) (d : ℕ) (hd
     intro j hj
     exact (selected_spec F copies (price j) d hd (count j hj)).2.2.le.trans (aux j hj).2
 
-/-- Interface to equation (32). Only the bound on the aggregate Stage B
-estimator is used. Physical per-client input costs are computed by this
-module. -/
-theorem prepared_output_total {J : Type*} (C : Finset J) (F : Finset ι)
-    (d : ℕ) (hd : 0 < d) (copies : ι → ℕ) (price : J → ι → ℚ)
-    (b : J → ClientCharge ι κ) (fractional : J → ℝ) (L floor η : ℝ)
-    (hp : ∀ j ∈ C, ∀ i ∈ F, 0 ≤ price j i)
-    (valid : ∀ j ∈ C, (b j).valid F (fun i => (1/(d : ℚ))*(copies i : ℚ)) (price j))
-    (nonneg : ∀ i ∈ C, 0 ≤ fractional i) (hη : 0 ≤ η) (hfloor : 0 ≤ floor)
-    (lp : ∑ i ∈ C, fractional i ≤ L) (floorBudget : C.card*floor ≤ η*L)
-    (stageB : ((∑ j ∈ C, (b j).value F (fun i => (1/(d : ℚ))*(copies i : ℚ)) (price j) : ℚ) : ℝ)
-      ≤ (1+η)*∑ j ∈ C, max (fractional j) floor) :
-    ∑ j ∈ C, (((1/(d : ℚ))*(∑ p ∈ selected F copies (price j) d, price j p.1) : ℚ) : ℝ) ≤
-      (1+η)^2*L := by
-  refine KMeansAccuracy.prepared_total C _ fractional L floor η nonneg hη hfloor lp floorBudget
-    (le_trans ?_ stageB)
-  exact_mod_cast (physical_output C F d hd copies price b hp valid).2
-
 #print axioms selected_spec
-#print axioms backup_pair
 #print axioms physical_output
-#print axioms prepared_output_total
 end KMeansPhysicalGrid

@@ -553,12 +553,6 @@ theorem passFullB_ctx (c : Ctx) (p : PassCtx) (w : List Bool) (hc : c.clients.le
   rw [passFullB, centersFullM_ctx c p w hc, fullCtxWord, extractPrefix_pairBits,
     discardPrefix_pairBits, passB_ctx]
 
-/-- The pass machine on the centers and the pass context, as a polynomial-time Turing machine. -/
-noncomputable def passFullB_tm2 := passFullB_computes.toTM2
-
-/-- The centers machine on the full context, as a polynomial-time Turing machine. -/
-noncomputable def centersFullM_tm2 := centersFullM_computes.toTM2
-
 #print axioms passCtxWord_eq
 #print axioms pCm_ctx
 #print axioms pRestr_ctx
@@ -609,7 +603,5 @@ noncomputable def centersFullM_tm2 := centersFullM_computes.toTM2
 #print axioms centersFullM_ctx
 #print axioms passFullB_computes
 #print axioms passFullB_ctx
-#print axioms passFullB_tm2
-#print axioms centersFullM_tm2
 
 end KMeansRuntime.Centers

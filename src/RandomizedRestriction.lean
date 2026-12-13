@@ -24,19 +24,6 @@ theorem eventMass_bounds (l : Law σ) (e : σ → Bool) : 0 ≤ eventMass l e �
   · rw [← exp_const l 1]
     exact exp_mono _ _ _ (fun a _ => by cases e a.2 <;> norm_num)
 
-/-- A rational certificate makes each successful restricted solve verifiable,
-uniformly for every reference solution. -/
-theorem trialPass_sound [DecidableEq X] (P : Plan X σ) (d : X → X → ℚ) (C G O : Finset X)
-    (k c : ℕ) (β : ℚ) (bn : 0 ≤ β) (W : RestrictionWitness P d C G k c h) (u : σ)
-    (pass : trialPass P d C G k c β (dualValue C G k W.α W.μ W.rent) u)
-    (oG : O ⊆ G) (ko : O.card = k) (ne : O.Nonempty) :
-    (P.centers u).Nonempty ∧ P.centers u ⊆ G ∧ (P.centers u).card ≤ k+c ∧
-    rationalCost d C (P.centers u) ≤ β*rationalCost d C O := by
-  obtain ⟨eligible,cost⟩ := Bool.and_eq_true_iff.mp pass
-  obtain ⟨a,b,c⟩ := of_decide_eq_true eligible
-  exact ⟨a,b,c,(of_decide_eq_true cost).trans (mul_le_mul_of_nonneg_left
-    (dual_correct d C G O k W.α W.μ W.rent W.checked oG ko.le ne) bn)⟩
-
 /-- One draw from the reached law passes both rational tests with a fixed
 positive margin as soon as the threshold β exceeds the conditional bound b. -/
 theorem trialPass_mass [DecidableEq X] (P : Plan X σ) (d : X → X → ℚ) (C G : Finset X)
@@ -114,11 +101,5 @@ def samplePath {M : Type u → Type v} [Monad M] {σ : Type u} (draw : Law σ �
 def lawMonad : Monad Law where
   pure := start
   bind := bind
-
-theorem samplePath_law (s : σ) (step : ℕ → σ → Law σ) (N : ℕ) :
-    @samplePath Law lawMonad σ id s step N = run s step N := by
-  induction N with
-  | zero => rfl
-  | succ N ih => change bind (@samplePath Law lawMonad σ id s step N) (step N) = _; rw [ih]; rfl
 
 end KMeansHistory

@@ -1061,10 +1061,6 @@ theorem subB_spec (a b : List Bool) : subB a b = mSubset a b := by
   · intro h x hx hb
     exact h x ⟨hx, hb⟩
 
-/-- A natural number word as a binary rational. -/
-theorem nat_cast_le (a b : ℕ) : decide ((a : ℚ) ≤ (b : ℚ)) = decide (a ≤ b) := by
-  simp only [Nat.cast_le]
-
 /-- On `pairBits (pairBits (f, kw), s)`: `validW f (value kw) s`. -/
 noncomputable def validB (y : List Bool) : Bool :=
   !decide (maskIndices (discardPrefix y) = []) &&
@@ -1684,26 +1680,7 @@ theorem normM_spec (x : List Bool) : normM x = WordList.encode (itemsW x) := by
     simp only [pairBits_length, List.length_nil]
     omega
 
-/-- The finishing word depends on its input only through the decoded word list. -/
-theorem finishWord_items (t c : ℕ) (x : List Bool) :
-    finishWord t c x = finishWord t c (listWord (itemsW x)) := by
-  unfold finishWord
-  rw [itemsW_listWord]
-
-/-- **The finishing word is polynomial-time computable**, on every input word. -/
-noncomputable def finishWord_computes (t c : ℕ) : PolyComputes (finishWord t c) := by
-  have h := after (finM_computes t c) normM_computes
-  convert h using 1
-  funext x
-  rw [normM_spec, finM_spec, finishWord_items]
-
-/-- The machine `finM` after the decoder is the finishing word. -/
-theorem finM_normM (t c : ℕ) (x : List Bool) : finM t c (normM x) = finishWord t c x := by
-  rw [normM_spec, finM_spec, ← finishWord_items]
-
 #print axioms readStep_iterate
 #print axioms normM_spec
-#print axioms finishWord_computes
-#print axioms finM_normM
 
 end KMeansRuntime.Finish

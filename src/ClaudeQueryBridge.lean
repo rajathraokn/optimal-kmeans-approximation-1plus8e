@@ -54,11 +54,6 @@ theorem encode_tableOf (I : MetricInput) : (tableOf I).encode = I.encode := by
   rw [metric_encoding, QueryInput.Table.encode, frame_eq, rowEncoding_eq]
   rfl
 
-theorem decodeTable_metric (I : MetricInput) :
-    QueryInput.decodeTable I.encode = some (tableOf I) := by
-  rw [← encode_tableOf]
-  exact QueryInput.decodeTable_encode _ (tableOf_square I)
-
 theorem distance_tableOf (I : MetricInput) : (tableOf I).distance = I.d := by
   funext i j
   have hi : (i : ℕ) < I.n := i.isLt
@@ -66,18 +61,7 @@ theorem distance_tableOf (I : MetricInput) : (tableOf I).distance = I.d := by
   simp [QueryInput.Table.distance, tableOf, MetricInput.matrix, List.getElem?_ofFn, hi, hj]
   rfl
 
-theorem commonDen_tableOf (I : MetricInput) : (tableOf I).commonDen = I.commonDen :=
-  rfl
-
 /-! ## The LP data are the project's -/
-
-theorem rowList_eq {n : ℕ} (C F : Finset (Fin n)) :
-    QueryInput.rowList C F = ClaudeAssignmentQuery.rowList C F :=
-  rfl
-
-theorem colList_eq {n : ℕ} (C F : Finset (Fin n)) :
-    QueryInput.colList C F = ClaudeAssignmentQuery.colList C F :=
-  rfl
 
 /-- The two copies elaborate different but equal `DecidableEq` instances on the joint rows;
 `congr` identifies them by subsingleton elimination. -/
@@ -85,10 +69,6 @@ theorem supportMatrix_eq (I : MetricInput) (F : Finset (Fin I.n)) :
     QueryInput.supportMatrix I.d I.clients F I.k = ClaudeAssignmentQuery.supportMatrix I F := by
   funext r c
   cases c <;> simp only [QueryInput.supportMatrix, ClaudeAssignmentQuery.supportMatrix] <;> congr
-
-theorem supportRhs_eq (I : MetricInput) (F : Finset (Fin I.n)) :
-    QueryInput.supportRhs I.d I.clients F I.k = ClaudeAssignmentQuery.supportRhs I F :=
-  rfl
 
 theorem queryMatrix_eq (I : MetricInput) (F : Finset (Fin I.n)) :
     QueryInput.queryMatrix I.d I.clients F I.k = ClaudeAssignmentQuery.queryMatrix I F := by
@@ -108,12 +88,6 @@ theorem question_tableOf (I : MetricInput) (F : Finset (Fin I.n)) :
     (I.commonDen^2) (2^(4*I.encode.length+1)) Finset.univ = _
   rw [queryMatrix_eq]
   rfl
-
-/-- The coefficient-row constructor lists the rows of `assignmentBox`. -/
-theorem rows_assignmentBox (I : MetricInput) (F : Finset (Fin I.n)) :
-    QueryInput.questionRows (ClaudeAssignmentQuery.assignmentBox I F) = (tableOf I).rows F := by
-  rw [← question_tableOf]
-  exact QueryInput.Table.rows_eq _ _ _
 
 /-- The feasibility premise of `restricted_query_machine` for a nonempty restriction. -/
 theorem tableOf_feasible (I : MetricInput) (F : Finset (Fin I.n)) (f : F) :
@@ -135,9 +109,7 @@ def assignmentOfTableVector (I : MetricInput) (F : Finset (Fin I.n))
   exact ClaudeAssignmentQuery.assignmentOfBoxVector I F
 
 #print axioms encode_tableOf
-#print axioms decodeTable_metric
 #print axioms question_tableOf
-#print axioms rows_assignmentBox
 #print axioms tableOf_feasible
 #print axioms assignmentOfTableVector
 end KMeansLP.QueryBridge

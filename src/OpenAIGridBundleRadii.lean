@@ -5,8 +5,6 @@ namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput KMeansStarPlan KMeansConcreteBundles
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
-local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-
 def bundleRadius (δ : ℚ) (z : GeometryData) (j s : ℕ) :=
   MaskProgram.maximum (0::(((pieceList z.1).filter (memberBit δ z s)).map (fun p => atPair z.1.2.1.1 j p.1)))
 
@@ -60,21 +58,6 @@ theorem bundleRadius_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (j s :
     exact List.mem_map.mpr ⟨packPiece x v,List.mem_filter.mpr
       ⟨List.mem_map.mpr ⟨v,vm,rfl⟩,(good v vm).mpr hu⟩,(distCF x h j v.1).trans eq⟩
 
-def bundlePrices (δ : ℚ) (z : GeometryData) :=
-  (List.range z.2.length).map (fun j => (idsTrue z.2).map (fun s =>
-    let r := bundleRadius δ z j s
-    r*r))
-
-@[fun_prop] theorem bundlePrices_poly (δ : ℚ) : Poly (bundlePrices δ) := by
-  unfold bundlePrices
-  apply Poly.list_map
-  · apply Poly.list_map
-    · have h := Poly.comp (bundleRadius_poly δ) (g:=fun v : (GeometryData × ℕ) × ℕ => (v.1.1,v.1.2,v.2)) (by fun_prop)
-      fun_prop (disch := assumption)
-    · exact Poly.comp idsTrue_poly (g:=fun v : GeometryData × ℕ => v.1.2) (by fun_prop)
-  · exact Poly.comp Poly.list_indices (g:=fun v : GeometryData => v.2) (by fun_prop)
-
 #print axioms bundleRadius_exact
-#print axioms bundlePrices_poly
 end
 end KMeansLP.GridEncoding

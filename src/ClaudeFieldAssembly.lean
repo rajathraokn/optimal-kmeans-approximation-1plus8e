@@ -143,40 +143,7 @@ noncomputable def queryMachine :=
   (assembleBoxWord_computes colsM_computes rowsM_computes boundM_computes
     rowWordsM_computes).comp BinaryExactSolve.run_computes
 
-/-- On every square table, restriction and feasible query, the query machine outputs the encoded
-vector that satisfies every query row within the box, in polynomial time and with polynomial
-output length. -/
-theorem queryMachine_solves (T : Table) (sq : T.Square) (F : Finset (Fin T.n))
-    (feasible : (T.question F T.encode.length).HasWitness) :
-    let q := T.question F T.encode.length
-    let w := restrictedInput T F
-    ∃ x : Fin q.cols → ℚ,
-      Nonempty (Turing.TM2OutputsInTime queryMachine.program.machine w
-        (some (true :: RationalMatrix.rowEncode x)) (queryMachine.time.eval w.length)) ∧
-      (true :: RationalMatrix.rowEncode x).length ≤ queryMachine.lengthPolynomial.eval w.length ∧
-      (∀ i, (∑ j, (q.coeff i j : ℚ) * x j) ≤ (q.rhs i : ℚ)) ∧ ∀ j, |x j| ≤ (q.bound : ℚ) := by
-  exact restricted_query_machine_of_fields colsM_computes rowsM_computes boundM_computes
-    rowWordsM_computes T sq F (colsM_restricted T sq F) (rowsM_restricted T sq F)
-    (boundM_restricted T sq F) (rowWordsM_restricted T sq F) feasible
-
-/-- `queryMachine_solves` with both bounds evaluated at `3N+1`, `N` the length of the metric
-word. -/
-theorem queryMachine_solves_metric (T : Table) (sq : T.Square) (F : Finset (Fin T.n))
-    (feasible : (T.question F T.encode.length).HasWitness) :
-    let q := T.question F T.encode.length
-    ∃ x : Fin q.cols → ℚ,
-      Nonempty (Turing.TM2OutputsInTime queryMachine.program.machine (restrictedInput T F)
-        (some (true :: RationalMatrix.rowEncode x)) (queryMachine.time.eval (3*T.encode.length+1))) ∧
-      (true :: RationalMatrix.rowEncode x).length ≤
-        queryMachine.lengthPolynomial.eval (3*T.encode.length+1) ∧
-      (∀ i, (∑ j, (q.coeff i j : ℚ) * x j) ≤ (q.rhs i : ℚ)) ∧ ∀ j, |x j| ≤ (q.bound : ℚ) := by
-  exact restricted_query_machine_of_fields_metric colsM_computes rowsM_computes boundM_computes
-    rowWordsM_computes T sq F (colsM_restricted T sq F) (rowsM_restricted T sq F)
-    (boundM_restricted T sq F) (rowWordsM_restricted T sq F) feasible
-
 #print axioms queryMachine
-#print axioms queryMachine_solves
-#print axioms queryMachine_solves_metric
 #print axioms colsM_restricted
 #print axioms rowsM_restricted
 #print axioms boundM_restricted
@@ -186,8 +153,6 @@ end KMeansLP.FieldMachines
 open Lean Elab Command in
 run_cmd do
   for decl in [`KMeansLP.FieldMachines.queryMachine,
-      `KMeansLP.FieldMachines.queryMachine_solves,
-      `KMeansLP.FieldMachines.queryMachine_solves_metric,
       `KMeansLP.FieldMachines.colsM_computes,
       `KMeansLP.FieldMachines.rowsM_computes,
       `KMeansLP.FieldMachines.boundM_computes,

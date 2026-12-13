@@ -137,23 +137,6 @@ theorem incident_sum [Fintype E] {X : Type*} [DecidableEq X]
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum pointwise) hg
     _ = _ := by simp; ring
 
-/-- Chebyshev on an explicit finite support. Its application only requires
-the mean and the variance, so a branchwise degree-four compression suffices. -/
-theorem positive_mass {Ω : Type*} [DecidableEq Ω] (states : Finset Ω)
-    (w z : Ω → ℝ) (mean r : ℝ) (hw : ∀ s ∈ states, 0 ≤ w s)
-    (hr : 0 < r) (hmean : mean ≤ -r) :
-    (∑ s ∈ states.filter (fun s => 0 < z s), w s) * r^2 ≤
-      ∑ s ∈ states, w s*(z s-mean)^2 := by
-  classical
-  rw [Finset.sum_mul, Finset.sum_filter]
-  apply Finset.sum_le_sum
-  intro s hs
-  by_cases h : 0 < z s
-  · rw [if_pos h]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le (by linarith) 2) (hw s hs)
-  · rw [if_neg h]
-    exact mul_nonneg (hw s hs) (sq_nonneg _)
-
 omit [DecidableEq E] in
 theorem allowance_bound (p a m : E → ℝ) (es : List E) (base Δ B : ℝ)
     (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1) (hbase : ∀ i, p i ≤ 2*base)
@@ -238,7 +221,6 @@ theorem count_tail_constant (Δ l φ A b : ℝ) (hd : 0 < Δ) (hl : 0 < l)
 
 #print axioms rare_trigger_variance
 #print axioms incident_sum
-#print axioms positive_mass
 #print axioms count_variance
 #print axioms count_tail_constant
 end KMeansOpeningCount

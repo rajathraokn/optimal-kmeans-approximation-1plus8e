@@ -1,5 +1,6 @@
 import RandomBitPath
-import OrderedRound
+import PivotCount
+import PhysicalSelection
 import PreparedExact
 
 namespace KMeansPhysicalCopies
@@ -56,41 +57,6 @@ theorem RandomAccuracy.success_le_one (A : RandomAccuracy ε) (hp : 0 < ε) : A.
 
 variable {ε : ℝ} [LinearOrder X] [MetricSpace X] [LinearOrder Y] [Fintype Y]
 
-/-- Probability on the sampled untracked physical state, with a threshold
-expressed entirely in rational input and LP-certificate values. -/
-theorem prepared_draw_mass (A : RandomAccuracy ε) (hp : 0 < ε)
-    (d : X → X → ℚ) (metric : ∀ i j, (d i j:ℝ)=dist i j)
-    (C G : Finset X) (k : ℕ) (D : RestrictedGrid Y X d C G k (2^A.plan.exponent) A.plan.error)
-    (hard : ¬(C ⊆ G ∧ C.card ≤ k)) (boxes : KMeansKernel.remaining) :
-    let U := D.run
-    let S := A.plan.schedule
-    let g := A.plan.error
-    let b := S.threshold g
-    let L := dualValue U.clients G k (extendZero U.clients D.lp.α) (extendZero G D.lp.μ) D.lp.rent
-    let physical := U.physicalPlan d metric S b
-    A.idealMass ≤ eventMass (orderedRun U.initial (U.geometry d metric) S.clock b S.rounds)
-      (trialPass physical d U.clients G k (S.allowance g) A.threshold L) := by
-  intro U S g b L physical
-  let w := U.restriction d metric G k D.lp S g A.plan.positive le_rfl D.inside D.start
-    D.floor D.floor_nonneg D.floor_bound D.grid boxes
-  have sep (i j : X) (e : d i j = 0) : i=j := dist_eq_zero.mp (by rw [←metric,e]; simp)
-  have val := assignment_positive d U.clients G k D.lp sep (by change ¬(D.run.clients ⊆ G ∧ D.run.clients.card ≤ k); rw [D.clients]; exact hard)
-  have objective : dualValue U.clients G k w.α w.μ w.rent = L := rfl
-  have base : 0 < baseRatio := by unfold baseRatio; positivity
-  have bp : 0 < A.threshold := by
-    have q : 0 < (A.threshold:ℝ) := by linarith [A.above]
-    exact_mod_cast q
-  have h := trialPass_mass (U.plan d metric S b) d U.clients G k (S.allowance g) A.threshold
-    (baseRatio+ε/4) bp (by exact_mod_cast A.plan.positive.le) A.plan.small w (by rw [objective]; exact val) (by
-      have r := A.plan.tolerance
-      convert r using 1; unfold baseRatio; ring)
-  rw [objective] at h
-  apply h.trans_eq
-  rw [orderedRun_eq]
-  exact tracked_projects_run (U.geometry d metric) S.clock (fun _ u G' => heavyThreshold b u.active G')
-    U.price S.coefficient (initialTracked U.initial) S.rounds
-    (fun u => if trialPass physical d U.clients G k (S.allowance g) A.threshold L u then 1 else 0)
-
 /-- Every returned collection of accepted restriction samples gives an
 exact-k solution at the requested approximation, for every comparison set. -/
 theorem accepted_exact (A : RandomAccuracy ε) (hp : 0 < ε) (d : X → X → ℚ)
@@ -115,7 +81,6 @@ theorem accepted_exact (A : RandomAccuracy ε) (hp : 0 < ε) (d : X → X → �
     exact_mod_cast cost.trans (mul_le_mul_of_nonneg_left bound (show 0 ≤ A.threshold by exact_mod_cast bp))
   exact low.trans (mul_le_mul_of_nonneg_right A.below (by exact_mod_cast rationalCost_nonneg d C O))
 
-#print axioms prepared_draw_mass
 #print axioms accepted_exact
 end
 end KMeansPhysicalCopies

@@ -70,37 +70,6 @@ def retryBlocks {σ : Type u} (rows : List (Nat × σ)) : List (List Bool) → O
     | none => retryBlocks rows ts
     | some o => some o
 
-/-- The per-block step of `retryBlocks`: an accepted outcome is kept, otherwise the next block is
-read. -/
-def retryStep {σ : Type u} (rows : List (Nat × σ)) (acc : Option σ) (t : List Bool) : Option σ :=
-  match acc with
-  | some o => some o
-  | none => pick rows (fairValue t)
-
-theorem retryStep_some_foldl {σ : Type u} (rows : List (Nat × σ)) (o : σ) :
-    ∀ ts : List (List Bool), ts.foldl (retryStep rows) (some o) = some o
-  | [] => rfl
-  | _ :: ts => retryStep_some_foldl rows o ts
-
-theorem retryBlocks_eq_foldl {σ : Type u} (rows : List (Nat × σ)) :
-    ∀ ts : List (List Bool), retryBlocks rows ts = ts.foldl (retryStep rows) none
-  | [] => rfl
-  | t :: ts => by
-    show retryBlocks rows (t :: ts) = ts.foldl (retryStep rows) (pick rows (fairValue t))
-    cases h : pick rows (fairValue t) with
-    | none =>
-      show (match pick rows (fairValue t) with
-        | none => retryBlocks rows ts
-        | some o => some o) = _
-      rw [h]
-      exact retryBlocks_eq_foldl rows ts
-    | some o =>
-      show (match pick rows (fairValue t) with
-        | none => retryBlocks rows ts
-        | some o => some o) = _
-      rw [h]
-      exact (retryStep_some_foldl rows o ts).symm
-
 /-! ## Physical steps on a tape of rows
 
 `rowStep a rows row` is one physical step of the project's metered sampler `meteredBlock` on one
@@ -204,7 +173,5 @@ def frameWord : List Bool → List Bool
 #print axioms pathStep_foldl
 #print axioms pathWord_concat
 
-#print axioms retryStep_some_foldl
-#print axioms retryBlocks_eq_foldl
 
 end KMeansRuntime.Sampler

@@ -8,15 +8,6 @@ theorem lp_certificate_exponent_bound (m T N : ℕ) (h : m ≤ T) :
   by
     
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
     nlinarith [mul_self_nonneg (m - T), sq_nonneg (m - T), sq_nonneg (m - T), sq_nonneg (m - T)]
 #print axioms lp_certificate_exponent_bound
 end

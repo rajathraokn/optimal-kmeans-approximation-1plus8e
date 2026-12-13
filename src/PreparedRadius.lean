@@ -1,4 +1,6 @@
-import ReachedTerminal
+import CompletedPlan
+import TerminalCost
+import PhysicalTimeAdvance
 
 namespace KMeansPhysicalCopies
 open KMeansHistory

@@ -26,13 +26,6 @@ def fixedTerm (M δ T g ν : ℚ) (z : GeometryData) (j : ℕ) :=
   unfold fixedTerm nearBase farBase
   fun_prop (disch := assumption)
 
-def fixedTerms (M δ T g ν : ℚ) (z : GeometryData) := (List.range z.2.length).map (fixedTerm M δ T g ν z)
-@[fun_prop] theorem fixedTerms_poly (M δ T g ν : ℚ) : Poly (fixedTerms M δ T g ν) := by
-  unfold fixedTerms
-  apply Poly.list_map
-  · exact fixedTerm_poly M δ T g ν
-  · exact Poly.comp Poly.list_indices (g:=fun v : GeometryData => v.2) (by fun_prop)
-
 def actualFixed (x : Instance) (h M δ T g ν : ℚ) (j : Fin x.I.n) :=
   let B := x.setup h M δ
   let y := fun p : Label (Fin x.I.n) => heft p.2
@@ -65,26 +58,5 @@ theorem fixedTerm_exact (x : Instance) (h M δ T g ν : ℚ) (hδ : 0 ≤ δ) (j
     rw [ite_eq_right hn,ite_eq_right far,rep,←hr]
     exact farBase_exact x h M δ g p0 hδ j r _
 
-def fixedWord (h M δ T g ν : ℚ) (w : List Bool) :=
-  enc (fixedTerms M δ T g ν (geometryOf M (WordReader.read (α:=Raw) (gridInput h w))))
-def fixedWordMachine (h M δ T g ν : ℚ) : OAI.MetricKMedianRecovery.BitMachine.PolyComputes (fixedWord h M δ T g ν) :=
-  prepareWordProgram h (fun r : Raw => fixedTerms M δ T g ν (geometryOf M r))
-    ((Poly.comp (fixedTerms_poly M δ T g ν) (geometryOf_poly M)).program)
-
-theorem fixedWord_exact (x : Instance) (h M δ T g ν : ℚ) (hδ : 0 ≤ δ) :
-    fixedWord h M δ T g ν x.query = enc (List.ofFn (fun j => actualFixed x h M δ T g ν (enum x.I.clients j))) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  rw [fixedWord,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact]
-  apply congrArg enc
-  apply List.ext_getElem
-  · simp [fixedTerms,encodedGeometry,SparseGraph.ListOperation.setView]
-    rfl
-  · intro i h1 h2
-    have hi : i < x.I.clients.card := by simpa only [List.length_ofFn] using h2
-    simp only [fixedTerms,List.getElem_map,List.getElem_range,List.getElem_ofFn]
-    exact fixedTerm_exact x h M δ T g ν hδ ⟨i,hi⟩
-
-#print axioms fixedWordMachine
-#print axioms fixedWord_exact
 end
 end KMeansLP.GridEncoding

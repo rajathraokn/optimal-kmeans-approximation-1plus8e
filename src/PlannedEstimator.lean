@@ -81,41 +81,5 @@ theorem near_planned_upper (S : Finset κ) (w c errorZ : κ → ℚ) (g γ K err
     nlinarith only [l,variance,uBound,mul_le_mul_of_nonneg_left unit hg]
   exact (add_le_add_left (div_le_div_of_nonneg_right all (by positivity)) ν).trans (smoothing σ ν hn low high)
 
-theorem near_planned (S : Finset κ) (w c errorZ : κ → ℚ) (g γ K errU U σ ν : ℚ)
-    (hg : 0≤g) (hgma : 0≤γ) (weight : ∀ s ∈ S,0≤w s) (total : ∑ s ∈ S,w s≤K)
-    (deficit : ∀ s ∈ S,0≤c s ∧ c s≤1) (unit : U≤1) (uBound : errU≤g*U)
-    (star : ∀ s ∈ S,errorZ s ≤ γ^2*(c s)^2+g*(1+γ)*c s)
-    (variance : σ^2=2*g+2*K^2*(γ^2+g*(1+γ))+g*K)
-    (hn : 0<ν) (low : σ/2≤ν) (high : ν≤σ) :
-    (2*errU+2*K*(∑ s ∈ S,w s*errorZ s)+g*K)/(4*ν)+ν ≤ (5/4)*σ :=
-  near_planned_upper S w c errorZ g γ K errU U σ ν hg hgma weight total deficit unit uBound star
-    variance.ge hn low high
-
-theorem planned_penalty (S : Finset κ) (c errorZ : κ → ℚ) (g γ : ℚ)
-    (each : ∀ s ∈ S,errorZ s≤g*(1+γ)*c s) :
-    4*(∑ s ∈ S,errorZ s)≤4*g*(1+γ)*(∑ s ∈ S,c s) := by
-  have h := Finset.sum_le_sum each
-  rw [← Finset.mul_sum] at h
-  nlinarith only [h]
-
-/-- Joint aggregate bound in the nonzero-deficit case. The cost and the
-penalty are both evaluated after the special-star settlement. -/
-theorem actual_penalty (C : Finset J) (V charge : J → ℚ) (Ω η γ C0 Pen : ℚ)
-    (hΩ : 0<Ω) (hg : 0<γ) (hc : 0<C0) (small : η<2)
-    (cost : ∀ j ∈ C,0≤charge j) (total : Ω=∑ j ∈ C,V j)
-    (comparison : (∑ j ∈ C,charge j)/Ω+4*Pen/(γ*C0) ≤ 1+η/2) (np : 0≤Pen) :
-    Pen < γ*C0/2 ∧ (∑ j ∈ C,charge j) ≤ (1+η/2)*(∑ j ∈ C,V j) := by
-  have denom := mul_pos hg hc
-  have charges := div_nonneg (Finset.sum_nonneg cost) hΩ.le
-  have p := div_nonneg (show 0≤4*Pen by linarith) denom.le
-  constructor
-  · have h : 4*Pen/(γ*C0)<2 := by linarith
-    have bound := (div_lt_iff₀ denom).mp h
-    linarith
-  · rw [← total]
-    exact (div_le_iff₀ hΩ).mp (by linarith only [comparison,p])
-
 #print axioms planned_square
-#print axioms near_planned
-#print axioms actual_penalty
 end KMeansPlannedEstimator

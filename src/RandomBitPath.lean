@@ -1,18 +1,9 @@
-import RandomizedWork
+import RandomTicketDraw
 namespace KMeansHistory
 open scoped BigOperators
 
-/-- Each physical step reads precisely one block. An out-of-range word
-returns a predetermined state, which must pass the same final cost check. -/
-def drawBlock {M : Type → Type v} [Monad M] (bit : Unit → M Bool) (fallback : σ) (l : Law σ) : M σ := do
-  let i ← fairWord bit (Nat.log2 (ticketDen l)+1)
-  pure ((sampleBlock l i).getD fallback)
-
 def blockLaw (fallback : σ) (l : Law σ) : Law σ :=
   bind (wordLaw (Nat.log2 (ticketDen l)+1)) (fun i => start ((sampleBlock l i).getD fallback))
-
-theorem drawBlock_law (fallback : σ) (l : Law σ) :
-    @drawBlock σ Law lawMonad (fun _ => fairBit) fallback l = blockLaw fallback l := rfl
 
 theorem blockLaw_dominates (a : σ) (l : Law σ) (f : σ → ℝ) (nn : ∀ x, 0 ≤ f x) :
     (1/2:ℝ)*expect l f ≤ expect (blockLaw a l) f := by

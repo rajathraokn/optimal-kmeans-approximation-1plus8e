@@ -49,13 +49,6 @@ theorem coordinate_sum (F : Finset ι) (S : Finset κ) (owner : ι → Option κ
   simp only [Finset.sum_map,Finset.sum_product]
   rfl
 
-theorem coordinate_count (F : Finset ι) (S : Finset κ) (owner : ι → Option κ) :
-    (coordinates F S owner).card≤F.card+S.card^2+S.card := by
-  obtain ⟨left,right⟩ := pieces_disjoint (pieces F owner none) S
-  rw [coordinates,Finset.card_union_of_disjoint right,Finset.card_union_of_disjoint left]
-  simp only [Finset.card_map,Finset.card_product,pow_two]
-  exact Nat.add_le_add_right (Nat.add_le_add_right (Finset.card_le_card (Finset.filter_subset _ _)) _) _
-
 def signed (S : Finset κ) (units : κ → Finset ι) (owner : ι → Option κ) (e : Id ι κ) : ℚ :=
   flag e-((targets S units owner e).card:ℚ)
 
@@ -72,6 +65,5 @@ theorem positive_signed (S : Finset κ) (units : κ → Finset ι) (owner : ι �
   | extra s => norm_num [signed,flag,targets] at pos
 
 #print axioms coordinate_sum
-#print axioms coordinate_count
 #print axioms positive_signed
 end KMeansStarPlan

@@ -4,11 +4,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 
 def selectedIndices (flags : List Bool) :=
   (List.range flags.length).filter (fun i => flags[i]?.getD false)
@@ -47,15 +42,6 @@ theorem groupIndices_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (s 
   dsimp only
   rw [groupIndices,flags_exact x h M δ γ hδ s,selectedIndices_exact _ (Finset.sort_nodup _ _),orderedFilter]
   rfl
-
-theorem indexedRead {α : Type*} [DecidableEq α] (l : List α) (p : α → Bool) (v : α → ℚ) :
-    ((l.filter p).map (fun a => l.idxOf a)).map (fun i => (i,atRat (l.map v) i)) =
-      (l.filter p).map (fun a => (l.idxOf a,v a)) := by
-  rw [List.map_map]
-  apply List.map_congr_left
-  intro a ha
-  have b := List.idxOf_lt_length_iff.mpr (List.mem_filter.mp ha).1
-  simp [atRat,List.getElem?_map,List.getElem?_eq_getElem b,List.getElem_idxOf]
 
 #print axioms groupIndices_exact
 end

@@ -12,13 +12,6 @@ open scoped BigOperators
 namespace KMeansLocalLemmas
 
 
-/-- Qwen3.5 9B. The squared cap as a mixture of the two squared endpoints. -/
-theorem cap_mix (d n τ s : ℝ) :
-    KMeansSquared.capEnvelope d n τ s =
-      (1-s)*(d+n)^2+s*(d+(1-τ)*n)^2 := by
-  unfold KMeansSquared.capEnvelope
-  ring_nf
-
 /-- Qwen3.5 9B. An identity for the slack in the rounded taper comparison. -/
 theorem taper_slack (ζ τ τhat q : ℝ) :
     1-τhat*q-(1-2*ζ)*(1-τ*q) =
@@ -55,18 +48,6 @@ theorem taper_factor (ζ τ τhat q : ℝ)
   have : 0 ≤ 1 - τhat * q - (1 - 2 * ζ) * (1 - τ * q) := by
     simpa [hdiff] using hnonneg
   exact sub_nonneg.mp this
-
-/-- Codex. Apply the taper inequality to the physical radius and divide by a positive scale. -/
-theorem normalized_radius (ζ τ τhat q N D a b scale : ℝ)
-    (hz : 0 ≤ ζ) (ht : 0 ≤ τ) (hT : τ ≤ 1/2) (hq : 0 ≤ q) (hQ : q ≤ 1)
-    (herr : |τhat-τ| ≤ ζ) (hN : 0 ≤ N) (hscale : 0 < scale)
-    (hphys : N*(1-τhat*q) ≤ D) (htri : D ≤ a+b) :
-    ((1-2*ζ)*N/scale)*(1-τ*q) ≤ a/scale+b/scale := by
-  have h := mul_le_mul_of_nonneg_left (taper_factor ζ τ τhat q hz ht hT hq hQ herr) hN
-  calc
-    _ = N*((1-2*ζ)*(1-τ*q))/scale := by ring
-    _ ≤ (a+b)/scale := div_le_div_of_nonneg_right (h.trans (hphys.trans htri)) hscale.le
-    _ = _ := add_div _ _ _
 
 /-- Qwen3.5 9B. The physical radius is at most twice the distance on a live edge. -/
 theorem radius_twice (N d τhat q : ℝ) (hN : 0 ≤ N)
@@ -134,62 +115,17 @@ theorem averaged_radius {ι : Type*} [Fintype ι] (p q d c : ι → ℝ) (N b μ
     _ ≤ 8*(b+μ)/μ := div_le_div_of_nonneg_right h hμ.le
     _ = _ := by field_simp
 
-/-- Equations (22) and (23) for one target. The index ranges over the comparison
-population, with probabilities `p`. The two geometric inputs are the one-sided
-physical radius rule when `q i < 1` and the triangle bound on the distance.
-Codex assembled these bounds with the definitions of the normalized costs. -/
-theorem manuscript_radius_bounds {ι : Type*} [Fintype ι]
-    (p q d c : ι → ℝ) (N b μ ζ τ τhat : ℝ)
-    (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1) (hm : ∑ i, p i * c i = μ)
-    (hμ : 0 < μ) (hN : 0 ≤ N) (hb : 0 ≤ b) (hc : ∀ i, 0 ≤ c i)
-    (hd : ∀ i, 0 ≤ d i) (hq : ∀ i, 0 ≤ q i) (hQ : ∀ i, q i ≤ 1)
-    (hz : 0 ≤ ζ) (ht : 0 ≤ τ) (hT : τ ≤ 1 / 2) (hhat : τhat ≤ 1 / 2)
-    (herr : |τhat - τ| ≤ ζ)
-    (rule : ∀ i, q i < 1 → N * (1 - τhat * q i) ≤ d i)
-    (triangle : ∀ i, d i ≤ Real.sqrt b + Real.sqrt (c i)) :
-    (∀ i, q i < 1 →
-      ((1 - 2*ζ)*N/Real.sqrt μ)*(1 - τ*q i) ≤ Real.sqrt (b/μ) + Real.sqrt (c i/μ)) ∧
-    (1 - ∑ i, p i*q i)*N^2/μ ≤ 8*(b/μ + 1) := by
-  constructor
-  · intro i hi
-    rw [Real.sqrt_div hb, Real.sqrt_div (hc i)]
-    exact normalized_radius ζ τ τhat (q i) N (d i) (Real.sqrt b) (Real.sqrt (c i))
-      (Real.sqrt μ) hz ht hT (hq i) (hQ i) herr hN (Real.sqrt_pos.2 hμ) (rule i hi) (triangle i)
-  · apply averaged_radius p q d c N b μ hp hp1 hm hμ hN hd hq hQ
-    · intro i hi
-      exact radius_twice N (d i) τhat (q i) hN hhat (hq i) (hQ i) (rule i hi)
-    · intro i
-      nlinarith only [pow_le_pow_left₀ (hd i) (triangle i) 2,
-        sq_nonneg (Real.sqrt b - Real.sqrt (c i)), Real.sq_sqrt hb, Real.sq_sqrt (hc i)]
-
 /- Separate proofs by gpt-oss 20B on the same pair of identities as Qwen. -/
 namespace IndependentReplay
 
-theorem cap_mix (d n τ s : ℝ) :
-    KMeansSquared.capEnvelope d n τ s =
-      (1-s)*(d+n)^2+s*(d+(1-τ)*n)^2 := by
-  unfold KMeansSquared.capEnvelope
-  ring
-
-theorem taper_slack (ζ τ τhat q : ℝ) :
-    1-τhat*q-(1-2*ζ)*(1-τ*q) =
-      (τ+ζ-τhat)*q + ζ*(1-q) + 2*ζ*(1/2-τ*q) := by
-  ring
-
 end IndependentReplay
 
-#print axioms cap_mix
-#print axioms taper_slack
 #print axioms taper_factor
-#print axioms normalized_radius
 #print axioms radius_twice
 #print axioms radius_if_live
 #print axioms point_radius
 #print axioms survivor_sum
 #print axioms cost_sum
 #print axioms averaged_radius
-#print axioms manuscript_radius_bounds
-#print axioms IndependentReplay.cap_mix
-#print axioms IndependentReplay.taper_slack
 
 end KMeansLocalLemmas

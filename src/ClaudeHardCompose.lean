@@ -47,18 +47,6 @@ theorem easyOf_eq : easyOf = easyWord := by
   funext w
   simp only [easyOf, easyWord, facMaskOf, restrictionWord, discardPrefix_eq]
 
-/-- **A polynomial-time machine for the same-source hard test.** -/
-noncomputable def hardWord_computes : PolyComputes (fun w => [hardWord w]) := by
-  have h := hardOf_computes
-  simp only [hardOf_eq] at h
-  exact h
-
-/-- A polynomial-time machine for the same-source empty answer. -/
-noncomputable def easyWord_computes : PolyComputes easyWord := by
-  have h := easyOf_computes
-  simp only [easyOf_eq] at h
-  exact h
-
 /-- The sampler's hard test for `ctxM := id` is the same-source hard test of the second word. -/
 theorem hardB_eq (y : List Bool) : hardB y = hardWord (restWord y) := by
   rw [hardB, hardOf_eq, discardPrefix_eq]
@@ -73,8 +61,6 @@ theorem easyM_eq (y : List Bool) : easyM y = easyWord (restWord y) := by
 #print axioms dropWords_eq
 #print axioms hardOf_eq
 #print axioms easyOf_eq
-#print axioms hardWord_computes
-#print axioms easyWord_computes
 #print axioms hardB_eq
 #print axioms easyM_eq
 

@@ -83,10 +83,6 @@ theorem unitValues_exact (x : Instance) (h : ℚ) :
   simpa only [unitBill,Gaussian.ListOperation.zip_ofFn,List.map_ofFn,Function.comp_def,List.sum_ofFn,
     Instance.billAt,Instance.price,Instance.values,pow_two,j] using hb.symm
 
-def nearestProgram (h : ℚ) : PolyProgram Instance.word enc (fun x => allocationRows (x.view h)) :=
-  (preparationProgram h).comp allocationRows_poly.program
-
-#print axioms nearestProgram
 #print axioms allocationRows_exact
 #print axioms unitValues_exact
 end

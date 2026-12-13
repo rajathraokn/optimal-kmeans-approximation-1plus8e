@@ -4,11 +4,6 @@ open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
-local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
-local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
-
 open KMeansLinkedGrid KMeansStageA KMeansSignedGrid KMeansChordObjective KMeansGridPrecision
 
 def stageCounts {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) (z : GeometryData) :=
@@ -18,14 +13,6 @@ def stageCounts {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) (z : GeometryData) :=
   have machine := Poly.comp emitRows_poly (Poly.comp snapshot_poly
     (Poly.pair (groupTable_poly P.δ P.γ) (stageInputs_poly P)))
   exact machine
-
-def countWord {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) (w : List Bool) :=
-  enc (stageCounts P (geometryOf P.M (WordReader.read (α:=Raw) (gridInput h w))))
-
-def countWordMachine {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) :
-    OAI.MetricKMedianRecovery.BitMachine.PolyComputes (countWord P) :=
-  prepareWordProgram h (fun r : Raw => stageCounts P (geometryOf P.M r))
-    ((Poly.comp (stageCounts_poly P) (geometryOf_poly P.M)).program)
 
 def trueCounts (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) :=
   let B := x.setup h P.M P.δ
@@ -48,17 +35,5 @@ theorem stageCounts_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ
   exact emit_settled B.facilities B.reps B.unit B.owner q J
     (actual_supported x h P.M P.δ P.γ P.T _ P.ν)
 
-/-- Full Stage A machine on a restricted metric. The row at each coordinate carries
-    its opening, nominal count and the labelled activation counts at all its targets. -/
-theorem countWord_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) :
-    let B := x.setup h P.M P.δ
-    let E := coordinates B.facilities B.reps B.owner
-    countWord P x.query = enc (tableCode E (canonicalTargets B.reps B.unit B.owner) (trueCounts x P)) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  dsimp only
-  rw [countWord,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact,stageCounts_exact]
-
-#print axioms countWordMachine
-#print axioms countWord_exact
 end
 end KMeansLP.GridEncoding

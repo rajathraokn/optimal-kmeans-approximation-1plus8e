@@ -34,18 +34,5 @@ theorem count_step (geom : Geometry (Fin m)) (clock : Clock d) (S : State (Fin m
   exact graph_count_of_moments S G b bp c rfl pp fp lp small good (FullBranches.blaw x)
     (FullBranches.ulaw x) mom.1 mom.2.1 mom.2.2.2.2.2
 
-theorem count_horizon (geom : Geometry (Fin m)) (clocks : ℕ → Clock d) (S : State (Fin m) C d)
-    (b : ℚ) (bp : 0<b) (T : ℕ) (δ : ℝ) (δn : 0 ≤ δ)
-    (par : ∀ r<T, 0<(clocks r).p ∧ 0<(clocks r).φ ∧ 0<(clocks r).ℓ ∧
-      8*(clocks r).p*(d:ℚ)^2 ≤ (clocks r).φ ∧ countRisk d b (clocks r).ℓ (clocks r).φ / 2 ≤ δ) :
-    let k := fun r => step geom (clocks r) (fun s G => heavyThreshold b s.active G)
-    let size := fun s : State (Fin m) C d => s.active.card
-    expect (run S k T) (fun s => if badAt size (size S) (copyAllowance d b) T s then 1 else 0) ≤ T*δ := by
-  apply history_count _ _ _ _ _ _ δn
-  intro r hr entry _
-  obtain ⟨pp,fp,lp,small,limit⟩ := par r hr
-  exact (count_step geom (clocks r) entry.2 b bp pp fp lp small).trans limit
-
-#print axioms count_horizon
 end
 end KMeansPhysicalCopies.GeneratedHistory

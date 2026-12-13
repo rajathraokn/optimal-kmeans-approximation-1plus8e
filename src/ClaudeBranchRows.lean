@@ -58,43 +58,6 @@ theorem balRowM_eq (Δ : ℕ) (a : List Bool) (recs : List (List Bool)) :
     hdB_single, ones_eq, eqB_replicate]
   exact flatten_zipWith_single _ a recs
 
-/-- One entry of `bigRow`, as called by `mapWith`: on `pairBits (C, pairBits ([ah], r))`. -/
-noncomputable def bigOp (y : List Bool) : List Bool :=
-  [hdB (extractPrefix (discardPrefix y)) &&
-    hdB [decide (dropWords (pairBits (ones (discardPrefix (discardPrefix y)),
-      extractPrefix y)) = [])]]
-
-noncomputable def bigOp_computes : PolyComputes bigOp := by
-  have h := bit2_computes (fun a b => a && b) (apB extractPrefix_computes discardPrefix_computes)
-    (apB isEmpty_computes (dropWords_computes
-      (apB ones_computes (apB discardPrefix_computes discardPrefix_computes))
-      extractPrefix_computes))
-  exact h
-
-/-- `bigRow C.length a recs`, on `pairBits (C, pairBits (a, WordList.encode recs))`. -/
-noncomputable def bigRowM (x : List Bool) : List Bool :=
-  concatWords (WordList.mapWith bigOp (pairBits (extractPrefix x,
-    WordList.Zip.run (pairBits (explode (extractPrefix (discardPrefix x)),
-      discardPrefix (discardPrefix x))))))
-
-noncomputable def bigRowM_computes : PolyComputes bigRowM := by
-  have h := concatWords_computes (apB (WordList.mapWith_computes bigOp_computes)
-    (extractPrefix_computes.pair (apB WordList.Zip.run_computes
-      ((explode_computes (apB extractPrefix_computes discardPrefix_computes)).pair
-        (apB discardPrefix_computes discardPrefix_computes)))))
-  exact h
-
-theorem bigRowM_eq (cap : ℕ) (a : List Bool) (recs : List (List Bool)) :
-    bigRowM (pairBits (List.replicate cap true, pairBits (a, WordList.encode recs))) =
-      bigRow cap a recs := by
-  rw [bigRowM]
-  simp only [extractPrefix_pairBits, discardPrefix_pairBits]
-  rw [explode_eq, WordList.Zip.run_encode, WordList.mapWith_encode, concatWords_encode,
-    zip_map_fst, List.map_map, map_zip_eq_zipWith]
-  simp only [Function.comp_apply, bigOp, extractPrefix_pairBits, discardPrefix_pairBits,
-    hdB_single, ones_eq, dropWords_replicate]
-  exact flatten_zipWith_single _ a recs
-
 /-! ## Selection of balanced candidates -/
 
 /-- The encoding of an item `(i, c, r)` of `selBal`. -/
@@ -418,8 +381,6 @@ end KMeansRuntime.Branch
 
 #print axioms KMeansRuntime.Branch.balRowM_computes
 #print axioms KMeansRuntime.Branch.balRowM_eq
-#print axioms KMeansRuntime.Branch.bigRowM_computes
-#print axioms KMeansRuntime.Branch.bigRowM_eq
 #print axioms KMeansRuntime.Branch.itemsM_eq
 #print axioms KMeansRuntime.Branch.conflictOp_eq
 #print axioms KMeansRuntime.Branch.selOp_eq

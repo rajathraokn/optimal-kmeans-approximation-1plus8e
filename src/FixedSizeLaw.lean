@@ -36,8 +36,6 @@ def decomposeWith (F : Finset X) (pick : ℕ → (X → ℕ) → Finset X) : ℕ
     let w := weight F H L m
     (w,H) :: (if w=L then [] else decomposeWith F pick n (L-w) (residue H w m))
 
-def decompose (F : Finset X) (k : ℕ) := decomposeWith F (chosen F k)
-
 private theorem sum_indicator {F H : Finset X} (sub : H ⊆ F) (w : ℕ) :
     (∑ i ∈ F, if i ∈ H then w else 0) = H.card*w := by
   rw [← Finset.sum_filter,show F.filter (· ∈ H) = H by ext i; simp; exact fun h => sub h]
@@ -187,22 +185,10 @@ theorem target_support_with (F : Finset X) (k : ℕ) (pick : ℕ → (X → ℕ)
   have h : (fractional F L m).card ≤ F.card := Finset.card_le_card (Finset.filter_subset _ _)
   exact decomposition F k pick shape (F.card+1) L m pos bound total (by omega)
 
-theorem target_support (F : Finset X) (k L : ℕ) (m : X → ℕ) (pos : 0<L)
-    (bound : ∀ i ∈ F, m i ≤ L) (total : ∑ i ∈ F, m i=k*L) :
-    let law := decompose F k (F.card+1) L m
-    law.length ≤ F.card+1 ∧ (law.map Prod.fst).sum=L ∧
-    (∀ p ∈ law, 0<p.1 ∧ p.2 ⊆ F ∧ p.2.card=k) ∧
-    ∀ i ∈ F, (law.map (fun p => if i ∈ p.2 then p.1 else 0)).sum=m i := by
-  exact target_support_with F k (chosen F k) (chosen_spec F k) L m pos bound total
-
 private def denominator (F : Finset X) (q : X → ℚ) := ∏ i ∈ F, (q i).den
 
 private def counts (F : Finset X) (q : X → ℚ) (i : X) :=
   (q i).num.toNat*(denominator F q/(q i).den)
-
-def targetLaw (F : Finset X) (k : ℕ) (q : X → ℚ) : List (ℚ × Finset X) :=
-  let L := denominator F q
-  (decompose F k (F.card+1) L (counts F q)).map (fun p => ((p.1:ℚ)/L,p.2))
 
 private theorem omitted_zero (xs : List (ℚ × Finset X)) (i : X)
     (pos : ∀ p ∈ xs, 0<p.1) (eq : (xs.map (fun p => if i ∈ p.2 then p.1 else 0)).sum=(xs.map Prod.fst).sum) :
@@ -294,16 +280,6 @@ theorem normalized_target_law (F : Finset X) (k : ℕ) (q : X → ℚ)
   obtain ⟨s,hm,rfl⟩ := List.mem_map.mp hp
   exact ⟨lawpos _ hp,(ok s hm).2.1,(ok s hm).2.2,certain⟩
 
-theorem rational_target_law (F : Finset X) (k : ℕ) (q : X → ℚ)
-    (range : ∀ i ∈ F, 0 ≤ q i ∧ q i ≤ 1) (total : ∑ i ∈ F, q i=k) :
-    let law := targetLaw F k q
-    law.length ≤ F.card+1 ∧ (law.map Prod.fst).sum=1 ∧
-    (∀ p ∈ law, 0<p.1 ∧ p.2 ⊆ F ∧ p.2.card=k ∧ ∀ i ∈ F, q i=1 → i ∈ p.2) ∧
-    ∀ i ∈ F, (law.map (fun p => if i ∈ p.2 then p.1 else 0)).sum=q i := by
-  exact normalized_target_law F k q (decompose F k (F.card+1)) (target_support F k) range total
 
-#print axioms rational_target_law
-
-#print axioms target_support
 end
 end KMeansTargetLaw

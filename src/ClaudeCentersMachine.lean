@@ -114,13 +114,6 @@ theorem bits_inj (a b : ℕ) : a.bits = b.bits ↔ a = b := by
   · rintro rfl
     rfl
 
-theorem range_map' {k : ℕ} {α : Type*} (g : ℕ → α) :
-    (List.range k).map g = List.ofFn (fun i : Fin k => g i) := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp
-
 theorem foldl_const' {α β : Type*} (g : α → α) : ∀ (l : List β) (s : α),
     l.foldl (fun st _ => g st) s = g^[l.length] s
   | [], _ => rfl
@@ -1124,16 +1117,12 @@ theorem centersM_ctx (c : Ctx) (w : List Bool) (hc : c.clients.length = c.n) :
   rw [memB_pair, List.any_map]
   rfl
 
-/-- The centers machine as a polynomial-time Turing machine with stacks. -/
-noncomputable def centersM_tm2 := centersM_computes.toTM2
-
 #print axioms value_eq_zero_iff
 #print axioms flatten_singletons
 #print axioms concat_bits
 #print axioms encode_append
 #print axioms encode_eq_nil
 #print axioms bits_inj
-#print axioms range_map'
 #print axioms foldl_const'
 #print axioms copies_false
 #print axioms maskIndices_members
@@ -1203,6 +1192,5 @@ noncomputable def centersM_tm2 := centersM_computes.toTM2
 #print axioms centersM
 #print axioms centersM_computes
 #print axioms centersM_ctx
-#print axioms centersM_tm2
 
 end KMeansRuntime.Centers

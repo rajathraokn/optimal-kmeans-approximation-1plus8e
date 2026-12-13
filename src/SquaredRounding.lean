@@ -105,16 +105,6 @@ theorem forced_copy_contraction {ι : Type*} [DecidableEq ι]
   exact ⟨hk, hfrac.trans (forced_opening_gain alive forced c g m B b b' hg hm
     (hBmin.le.trans hB) hcost hsub ⟨i, hi⟩ hcap)⟩
 
-/-- Exact bookkeeping for absorbing the ordinary actions and the signed
-generator in the forced branch of (19). Both allowances use the same Q. -/
-theorem absorb_forced_drift (before after expected generator κ Q step K₁ K₂ : ℝ)
-    (hQ : 0 ≤ Q) (hstep : 0 ≤ step)
-    (drop : κ*Q ≤ before-after) (ordinary : expected-after ≤ step*K₁*Q)
-    (signedGenerator : -(K₂*Q) ≤ generator) (hsmall : step*(K₁+K₂) ≤ κ) :
-    expected-before ≤ step*generator := by
-  nlinarith only [drop, ordinary, mul_le_mul_of_nonneg_left signedGenerator hstep,
-    mul_le_mul_of_nonneg_right hsmall hQ]
-
 /-- The geometric upper bound used for external sources in (16). -/
 def capEnvelope (d n τ s : ℝ) : ℝ :=
   (d+n)^2-s*(2*τ*n*(d+n)-τ^2*n^2)
@@ -171,6 +161,5 @@ theorem quadratic_external_cap {ι X : Type*} [PseudoMetricSpace X]
 #print axioms forced_opening_gain
 #print axioms forced_fraction
 #print axioms forced_copy_contraction
-#print axioms absorb_forced_drift
 #print axioms quadratic_external_cap
 end KMeansSquared

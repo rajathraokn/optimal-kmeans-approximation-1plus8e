@@ -6,8 +6,6 @@ namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput KMeansConcreteBundles
 open OAI.MetricKMedian Binary Binary.Automatic
 noncomputable section
-local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
-
 def radiusRows (z : GeometryData) (s : ℕ) :=
   ((pieceList z.1).filter (isAssigned (allocationRows z.1) s)).map (fun p => atPair z.1.2.1.1 s p.1)
 

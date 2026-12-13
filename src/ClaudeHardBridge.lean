@@ -90,11 +90,6 @@ theorem hardMask_tableOf (I : MetricInput) (G : Finset (Fin I.n))
       decide (HardRestriction I.clients I.facilities I.k G) :=
   hardMask_mask I.k I.clients I.facilities G
 
-/-- The empty answer on the table of an instance. -/
-theorem emptyMask_tableOf (I : MetricInput) :
-    emptyMask (KMeansLP.QueryBridge.tableOf I).n = mask (∅ : Finset (Fin I.n)) :=
-  emptyMask_eq I.n
-
 #print axioms subsetMask_ofFn
 #print axioms countMask_ofFn
 #print axioms subsetMask_mask
@@ -103,6 +98,5 @@ theorem emptyMask_tableOf (I : MetricInput) :
 #print axioms hardMask_mask
 #print axioms emptyMask_eq
 #print axioms hardMask_tableOf
-#print axioms emptyMask_tableOf
 
 end KMeansRuntime.Hard

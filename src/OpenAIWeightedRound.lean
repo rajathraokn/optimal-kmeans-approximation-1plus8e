@@ -1,7 +1,9 @@
 import OpenAIGraphFromState
 import OpenAIGraphRows
 import OpenAIRoundPayload
-import OpenAIPhysicalRoundDraw
+import PhysicalRoundWeightMachine
+import ClaudeTicketMachine
+import ClaudeSamplerMachine
 
 namespace KMeansPhysicalCopies.GraphFromState
 open KMeansRounding OAI.MetricKMedian Binary Binary.Automatic SparseIntegerLaw.BinarySparse

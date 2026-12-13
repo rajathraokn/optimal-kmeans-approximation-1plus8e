@@ -54,25 +54,6 @@ theorem round_caps (A : Finset (Copy F Δ)) (G : Graph F Δ) (B : ℚ) (w : Samp
   intro i hi
   exact (mem_next ..).mpr (.inr ((mem_slots _ _).mp hi ▸ hs))
 
-/-- Own-group edges imply that resetting h's site in a full update
-removes no additional old identities outside its outgoing set. -/
-theorem single_remaining (A S : Finset (Copy F Δ)) (G : Graph F Δ) (h : Copy F Δ)
-    (live : S ⊆ A) (source : h ∈ A)
-    (ownEdge : ∀ i ∈ A, own A i ⊆ inbound A G i) :
-    oldSurvivors S (outgoing A G h) {h.1} = S \ outgoing A G h := by
-  ext i
-  constructor
-  · intro hi; exact Finset.mem_sdiff.mpr ((mem_old ..).mp hi).1
-  · intro hi
-    have mem := Finset.mem_sdiff.mp hi
-    apply (mem_old ..).mpr
-    refine ⟨mem,?_⟩
-    intro same
-    have eq := Finset.mem_singleton.mp same
-    have orig : h ∈ own A i := Finset.mem_inter.mpr ⟨source,(mem_slots ..).mpr eq.symm⟩
-    have edge := ((in_inbound ..).mp (ownEdge i (live mem.1) orig)).2
-    exact mem.2 (Finset.mem_filter.mpr ⟨live mem.1,edge⟩)
-
 def oldMass {T : Type*} (g : ℝ) (S : Finset T) := g*(S.card:ℝ)
 def oldCost {T : Type*} (g : ℝ) (price : T → ℝ) (S : Finset T) := ∑ i ∈ S, g*price i
 
@@ -147,7 +128,6 @@ theorem internal_action {T : Type*} [DecidableEq T] (S E : Finset T) (price : T 
   linarith only [term,cap]
 
 #print axioms round_caps
-#print axioms single_remaining
 #print axioms external_action
 #print axioms internal_action
 end

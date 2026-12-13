@@ -1,6 +1,7 @@
 import ClaudeStateLayoutBridge
 import ClaudeBranchSource
-import OrderedRound
+import PivotCount
+import PhysicalSelection
 
 /-!
 # The successor state word of one executed branch of `orderedRound`
@@ -391,11 +392,6 @@ def balWord (raw : Finset (Copy (Fin m) Δ)) : List Bool :=
 def actWord (raw : Finset (Action (Fin m) Δ)) : List Bool :=
   actionLayout m Δ (fun f j => decide (((f, j), none) ∈ raw))
     (fun f j f' j' => decide (((f, j), some (f', j')) ∈ raw))
-
-/-- The tagged word of a sample: `false` for the balanced branch, `true` for the unbalanced. -/
-def sampleWord : Sample (Fin m) Δ → List Bool
-  | .inl raw => false :: balWord raw
-  | .inr raw => true :: actWord raw
 
 theorem graphRows (G : Graph (Fin m) Δ) :
     chunks (m * Δ) (graphWord G) =
@@ -811,19 +807,6 @@ theorem stateWord_applyDraw_inr [instF : DecidableEq (Fin m)] [LinearOrder (Copy
   obtain rfl : instF = instDecidableEqFin m := Subsingleton.elim _ _
   exact stateWord_applyDraw_inr_def S B G raw
 
-/-- **The successor state word of one executed draw.** For every state `S`, threshold `B`, realized
-graph `G` and sample `w` of either branch, the word of `applyDraw S B (G, w)` is computed by the
-same-source word function `succWord` from the word of `S`, the graph word, the integer threshold
-`capOf B Δ` and the sample word. No hypothesis; the fallback of `applyDraw` (fewer than `Δ`
-copies would stay active) is the `else` branch of `succCore`. -/
-theorem stateWord_applyDraw [DecidableEq (Fin m)] [LinearOrder (Copy (Fin m) Δ)]
-    (S : State (Fin m) (Fin n) Δ) (B : ℚ) (G : Graph (Fin m) Δ) (w : Sample (Fin m) Δ) :
-    stateWord (applyDraw S B (G, w)) =
-      succWord m Δ (capOf B Δ) (stateWord S) (graphWord G) (sampleWord w) := by
-  cases w with
-  | inl raw => exact stateWord_applyDraw_inl S B G raw
-  | inr raw => exact stateWord_applyDraw_inr S B G raw
-
 end Branch
 
 /-! ## The atoms of the branch law -/
@@ -861,7 +844,6 @@ end Atoms
 
 end KMeansRuntime.Branch
 
-#print axioms KMeansRuntime.Branch.stateWord_applyDraw
 #print axioms KMeansRuntime.Branch.stateWord_applyDraw_inl
 #print axioms KMeansRuntime.Branch.stateWord_applyDraw_inr
 #print axioms KMeansRuntime.Branch.succCore_eq
@@ -870,5 +852,4 @@ end KMeansRuntime.Branch
 #print axioms KMeansRuntime.Branch.branchAtoms_eq
 #print axioms KMeansRuntime.Branch.capOf_spec
 #print axioms KMeansRuntime.Branch.graphWord
-#print axioms KMeansRuntime.Branch.sampleWord
 #print axioms KMeansRuntime.Branch.capOf

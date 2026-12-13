@@ -8,7 +8,6 @@ noncomputable section
 local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelOrder
 local instance (priority := high) {n : ℕ} : Preorder (Label (Fin n)) := KMeansGridInput.labelOrder.toPreorder
 local instance (priority := high) {n : ℕ} : PartialOrder (Label (Fin n)) := KMeansGridInput.labelOrder.toPartialOrder
-local instance (priority := high) {n : ℕ} : LT (Label (Fin n)) := KMeansGridInput.labelOrder.toLT
 local instance (priority := high) {n : ℕ} : LE (Label (Fin n)) := KMeansGridInput.labelOrder.toLE
 
 theorem projectedFilter {α β γ η : Type*} (l : List α) (f : α → β) (g : α → γ) (p : β → Bool) (q : γ → Bool)
@@ -90,15 +89,5 @@ theorem pointRows_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (Δ : 
     intro s _
     exact extraPoint_exact Δ B.reps B.unit B.owner m _
 
-theorem initialWords_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (Δ : ℕ) :
-    let B := x.setup h M δ
-    initialWords h M δ γ Δ x.query =
-      enc ((coordinates B.facilities B.reps B.owner).sort.map
-        (truePoint Δ (wt B.unit B.owner (fun p => heft p.2) γ) (signed B.reps B.unit B.owner))) := by
-  have eq : x.query = x.word := (word_queryCode x).symm
-  dsimp only
-  rw [initialWords,eq,gridInput_exact,WordReader.read_enc,starsFromRaw,geometryOf_exact,pointRows_exact x h M δ γ hδ Δ]
-
-#print axioms initialWords_exact
 end
 end KMeansLP.GridEncoding

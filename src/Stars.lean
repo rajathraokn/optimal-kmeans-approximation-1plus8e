@@ -42,11 +42,6 @@ def flag : Id ι κ → ℚ
   | .direct _ => 1
   | _ => 0
 
-def supplier (nearest : κ → κ) : Id ι κ → ι ⊕ κ
-  | .direct i => .inl i
-  | .transport _ t => .inr t
-  | .extra s => .inr (nearest s)
-
 omit [DecidableEq ι] in
 theorem split (F : Finset ι) (S : Finset κ) (owner : ι → Option κ) (y : ι → ℚ)
     (maps : ∀ i ∈ F,owner i ∈ S.insertNone) :

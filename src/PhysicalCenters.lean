@@ -1,6 +1,7 @@
 import TerminalCenters
-import TrackedBudget
-import Projection
+import CountHistories
+import PhysicalTracked
+import RestrictedRun
 
 namespace KMeansPhysicalCopies
 open KMeansHistory KMeansCountLaw

@@ -1,4 +1,5 @@
-import RandomizedInput
+import RandomizedAlgorithm
+import RandomBitPath
 import Lean.Util.CollectAxioms
 
 /-!
@@ -158,35 +159,6 @@ def countedRun {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) 
       let r := countedRun P S u n (pairMove P u x i j)
       (r.1, selectOps S + moveOps P + r.2)
 
-theorem countedRun_fst {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι)
-    (n : ℕ) (x : Point ι) : (countedRun P S u n x).1 = run P S u n x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    cases h : choosePair (movable S u x) with
-    | none => simp only [countedRun, run, h]
-    | some ij =>
-      obtain ⟨i, j⟩ := ij
-      simp only [countedRun, run, h, ih]
-
-/-- RAM-model bound (array implementation); not a bound on the compiled `run`, whose work is
-exponential in the block size (module docstring). -/
-theorem countedRun_snd {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι)
-    (n : ℕ) (x : Point ι) : (countedRun P S u n x).2 ≤ n * (selectOps S + moveOps P) := by
-  induction n generalizing x with
-  | zero => simp [countedRun]
-  | succ n ih =>
-    rw [Nat.add_mul, Nat.one_mul]
-    cases h : choosePair (movable S u x) with
-    | none =>
-      simp only [countedRun, h]
-      omega
-    | some ij =>
-      obtain ⟨i, j⟩ := ij
-      simp only [countedRun, h]
-      have step := ih (pairMove P u x i j)
-      omega
-
 /-- `openBlock` with its RAM-model counter (array implementation). -/
 def countedOpenBlock {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) :
     Point ι × ℕ :=
@@ -197,38 +169,6 @@ def countedCloseBlock {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Fins
     Point ι × ℕ :=
   let r := countedOpenBlock P S u x
   (finish P S u r.1, r.2 + finishOps P S)
-
-theorem countedOpenBlock_fst {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) :
-    (countedOpenBlock P S u x).1 = openBlock P S u x :=
-  countedRun_fst P S u S.card x
-
-theorem countedCloseBlock_fst {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) :
-    (countedCloseBlock P S u x).1 = closeBlock P S u x := by
-  simp only [countedCloseBlock, closeBlock, countedOpenBlock_fst]
-
-theorem countedOpenBlock_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (F S : Finset ι) (sub : S ⊆ F)
-    (u x : Point ι) : (countedOpenBlock P S u x).2 ≤ blockOps P F := by
-  have h := countedRun_snd P S u S.card x
-  have hS : S.card ≤ F.card := Finset.card_le_card sub
-  unfold selectOps moveOps at h
-  unfold countedOpenBlock blockOps
-  calc (countedRun P S u S.card x).2 ≤ S.card * (5 * S.card + 2 + (2 * evalOps P + 10)) := h
-    _ ≤ F.card * (2 * evalOps P + 5 * F.card + 12) := Nat.mul_le_mul hS (by omega)
-    _ ≤ (F.card + 1) * (2 * evalOps P + 5 * F.card + 12) := Nat.mul_le_mul_right _ (Nat.le_succ _)
-
-theorem countedCloseBlock_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (F S : Finset ι) (sub : S ⊆ F)
-    (u x : Point ι) : (countedCloseBlock P S u x).2 ≤ blockOps P F := by
-  have h := countedRun_snd P S u S.card x
-  have hS : S.card ≤ F.card := Finset.card_le_card sub
-  unfold selectOps moveOps at h
-  unfold countedCloseBlock countedOpenBlock blockOps finishOps
-  try dsimp only
-  calc (countedRun P S u S.card x).2 + (2 * evalOps P + 3 * S.card + 6)
-        ≤ S.card * (5 * S.card + 2 + (2 * evalOps P + 10)) + (2 * evalOps P + 3 * S.card + 6) :=
-          Nat.add_le_add_right h _
-    _ ≤ F.card * (2 * evalOps P + 5 * F.card + 12) + (2 * evalOps P + 5 * F.card + 12) :=
-          Nat.add_le_add (Nat.mul_le_mul hS (by omega)) (by omega)
-    _ = (F.card + 1) * (2 * evalOps P + 5 * F.card + 12) := by ring
 
 /-- `closeAll` (the Stage B rounding over a list of blocks) with its RAM-model counter for an
 array implementation.  This is not the work of the compiled `closeAll`, which is exponential
@@ -241,29 +181,6 @@ def countedCloseAll {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point 
     let t := countedCloseAll P u tail r.1
     (t.1, r.2 + t.2)
 
-theorem countedCloseAll_fst {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι)
-    (blocks : List (Finset ι)) (x : Point ι) :
-    (countedCloseAll P u blocks x).1 = closeAll P u blocks x := by
-  induction blocks generalizing x with
-  | nil => rfl
-  | cons S tail ih => simp only [countedCloseAll, closeAll, ih, countedCloseBlock_fst]
-
-/-- RAM-model bound (array implementation); not a bound on the compiled `closeAll` (module
-docstring).  `countedCloseAllA_le` is the bound for the materializing implementation. -/
-theorem countedCloseAll_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (F : Finset ι) (u : Point ι)
-    (blocks : List (Finset ι)) (inside : ∀ S ∈ blocks, S ⊆ F) (x : Point ι) :
-    (countedCloseAll P u blocks x).2 ≤ blocks.length * blockOps P F := by
-  revert x
-  induction blocks with
-  | nil => intro x; simp [countedCloseAll]
-  | cons S tail ih =>
-    intro x
-    have h1 := countedCloseBlock_le P F S (inside S (by simp)) u x
-    have h2 := ih (fun T hT => inside T (List.mem_cons_of_mem _ hT)) (countedCloseBlock P S u x).1
-    simp only [countedCloseAll, List.length_cons]
-    rw [Nat.add_mul, Nat.one_mul]
-    omega
-
 /-- The three-block Stage A rounding `rounded` with its RAM-model counter (array implementation). -/
 def countedRounded {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Finset ι) (u x : Point ι) :
     Point ι × ℕ :=
@@ -272,19 +189,6 @@ def countedRounded {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Fin
   let c := countedOpenBlock P N u b.1
   (c.1, a.2 + b.2 + c.2)
 
-theorem countedRounded_fst {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Finset ι) (u x : Point ι) :
-    (countedRounded P A B N u x).1 = rounded P A B N u x := by
-  simp only [countedRounded, rounded, countedOpenBlock_fst, countedCloseBlock_fst]
-
-theorem countedRounded_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Finset ι) (u x : Point ι)
-    (E : Finset ι) (hA : A ⊆ E) (hB : B ⊆ E) (hN : N ⊆ E) :
-    (countedRounded P A B N u x).2 ≤ 3 * blockOps P E := by
-  have h1 := countedCloseBlock_le P E A hA u x
-  have h2 := countedCloseBlock_le P E B hB u (countedCloseBlock P A u x).1
-  have h3 := countedOpenBlock_le P E N hN u (countedCloseBlock P B u (countedCloseBlock P A u x).1).1
-  simp only [countedRounded]
-  omega
-
 /-- The Stage A linked rounding `normalizedPlan` of the signed star coordinates, with its RAM-model
 counter (array implementation; not the work of the compiled function-valued code). -/
 def countedPlan {ι : Type*} [LinearOrder ι] (E : Finset ι) (u q : Point ι) (b : Quadratic ι)
@@ -292,142 +196,7 @@ def countedPlan {ι : Type*} [LinearOrder ι] (E : Finset ι) (u q : Point ι) (
   countedRounded (aggregate (width (weight u) q) b ts) (plusSet E u) (freeSet E u) (minusSet E u)
     (width (weight u) q) (start (weight u) q)
 
-theorem countedPlan_fst {ι : Type*} [LinearOrder ι] (E : Finset ι) (u q : Point ι) (b : Quadratic ι)
-    (ts : List (Term ι)) : (countedPlan E u q b ts).1 = normalizedPlan E u q b ts := by
-  unfold countedPlan normalizedPlan
-  exact countedRounded_fst _ _ _ _ _ _
-
-/-- RAM-model bound (array implementation) for the Stage A rounding. -/
-theorem countedPlan_le {ι : Type*} [LinearOrder ι] (E : Finset ι) (u q : Point ι) (b : Quadratic ι)
-    (ts : List (Term ι)) :
-    (countedPlan E u q b ts).2 ≤ 3 * blockOps (aggregate (width (weight u) q) b ts) E :=
-  countedRounded_le (aggregate (width (weight u) q) b ts) (plusSet E u) (freeSet E u) (minusSet E u)
-    (width (weight u) q) (start (weight u) q) E (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-    (Finset.filter_subset _ _)
-
 /-! ### Sizes of the objectives that are evaluated -/
-
-theorem square_linear_length {ι : Type*} (u a : Point ι) (c : ℚ) (l : List ι) :
-    (square u a c l).linear.length = l.length := by
-  induction l with
-  | nil => rfl
-  | cons i l ih => simp [square, ih]
-
-theorem square_cross_length {ι : Type*} (u a : Point ι) (c : ℚ) (l : List ι) :
-    (square u a c l).cross.length ≤ l.length ^ 2 := by
-  induction l with
-  | nil => simp [square]
-  | cons i l ih =>
-    simp only [square, List.length_append, List.length_map, List.length_cons]
-    have e : (l.length + 1) ^ 2 = l.length ^ 2 + 2 * l.length + 1 := by ring
-    omega
-
-theorem aggregate_linear_length {ι : Type*} (u : Point ι) (base : Quadratic ι) (ts : List (Term ι)) :
-    (aggregate u base ts).linear.length = base.linear.length + (ts.map (fun t => t.indices.length)).sum := by
-  induction ts with
-  | nil => simp [aggregate]
-  | cons t ts ih =>
-    simp only [aggregate, plus, scale, List.length_append, List.length_map, square_linear_length, ih,
-      List.map_cons, List.sum_cons]
-    omega
-
-theorem aggregate_cross_length {ι : Type*} (u : Point ι) (base : Quadratic ι) (ts : List (Term ι)) :
-    (aggregate u base ts).cross.length ≤
-      base.cross.length + (ts.map (fun t => t.indices.length ^ 2)).sum := by
-  induction ts with
-  | nil => simp [aggregate]
-  | cons t ts ih =>
-    have hs := square_cross_length u t.coeff t.shift t.indices
-    simp only [aggregate, plus, scale, List.length_append, List.length_map, List.map_cons, List.sum_cons]
-    omega
-
-/-- Evaluation cost of the Stage A chord objective in terms of the objective's own size. -/
-theorem evalOps_aggregate {ι : Type*} (u : Point ι) (base : Quadratic ι) (ts : List (Term ι)) :
-    evalOps (aggregate u base ts) ≤
-      2 * (base.linear.length + (ts.map (fun t => t.indices.length)).sum) +
-        3 * (base.cross.length + (ts.map (fun t => t.indices.length ^ 2)).sum) + 2 := by
-  have h1 := aggregate_linear_length u base ts
-  have h2 := aggregate_cross_length u base ts
-  unfold evalOps
-  omega
-
-theorem model_sizes {ι κ : Type*} [LinearOrder ι] [DecidableEq κ] (F : Finset ι) (g : ℚ)
-    (q price : Point ι) (p : Plan ι κ) :
-    (model F g q price p).base.linear.length ≤ F.card ∧ (model F g q price p).base.cross.length ≤ 0 ∧
-    ((model F g q price p).terms.map (fun t => t.indices.length)).sum ≤ F.card ∧
-    ((model F g q price p).terms.map (fun t => t.indices.length ^ 2)).sum ≤ F.card ^ 2 := by
-  cases p with
-  | near H T v L ν =>
-    have hA : (F.filter (· ∈ T)).card ≤ F.card := Finset.card_filter_le _ _
-    have e1 : (model F g q price (Plan.near H T v L ν : Plan ι κ)).base.linear.length = (F.filter (· ∈ T)).card := by
-      simp [model, affine, Finset.length_sort]
-    have e2 : (model F g q price (Plan.near H T v L ν : Plan ι κ)).base.cross.length = 0 := by
-      simp [model, affine]
-    have e3 : ((model F g q price (Plan.near H T v L ν : Plan ι κ)).terms.map (fun t => t.indices.length)).sum =
-        (F.filter (· ∈ T)).card := by
-      simp [model, Finset.length_sort]
-    have e4 : ((model F g q price (Plan.near H T v L ν : Plan ι κ)).terms.map (fun t => t.indices.length ^ 2)).sum =
-        (F.filter (· ∈ T)).card ^ 2 := by
-      simp [model, Finset.length_sort]
-    rw [e1, e2, e3, e4]
-    exact ⟨hA, le_refl 0, hA, Nat.pow_le_pow_left hA 2⟩
-  | far G owner own need ceil =>
-    have e2 : (model F g q price (Plan.far G owner own need ceil)).base.cross.length = 0 := by
-      simp [model, affine]
-    have e3 : ((model F g q price (Plan.far G owner own need ceil)).terms.map
-        (fun t => t.indices.length)).sum = 0 := by
-      simp [model]
-    have e4 : ((model F g q price (Plan.far G owner own need ceil)).terms.map
-        (fun t => t.indices.length ^ 2)).sum = 0 := by
-      simp [model]
-    have e1 : (model F g q price (Plan.far G owner own need ceil)).base.linear.length ≤ F.card := by
-      by_cases h : own ∈ G
-      · have e : (model F g q price (Plan.far G owner own need ceil)).base.linear.length =
-            (F.filter (fun i => owner i = own)).card := by
-          simp [model, affine, h, Finset.length_sort]
-        rw [e]
-        exact Finset.card_filter_le _ _
-      · have e : (model F g q price (Plan.far G owner own need ceil)).base.linear.length = 0 := by
-          simp [model, affine, h, Finset.length_sort]
-        rw [e]
-        exact Nat.zero_le _
-    rw [e2, e3, e4]
-    exact ⟨e1, le_refl 0, Nat.zero_le _, Nat.zero_le _⟩
-
-theorem combine_sizes {ι J : Type*} [LinearOrder ι] [LinearOrder J] (m : J → Model ι) (l : List J)
-    (bl bc bs bq : ℕ)
-    (hm : ∀ j ∈ l, (m j).base.linear.length ≤ bl ∧ (m j).base.cross.length ≤ bc ∧
-      ((m j).terms.map (fun t => t.indices.length)).sum ≤ bs ∧
-      ((m j).terms.map (fun t => t.indices.length ^ 2)).sum ≤ bq) :
-    (combine m l).base.linear.length ≤ l.length * bl ∧ (combine m l).base.cross.length ≤ l.length * bc ∧
-    ((combine m l).terms.map (fun t => t.indices.length)).sum ≤ l.length * bs ∧
-    ((combine m l).terms.map (fun t => t.indices.length ^ 2)).sum ≤ l.length * bq := by
-  induction l with
-  | nil => simp [combine]
-  | cons j l ih =>
-    obtain ⟨a1, a2, a3, a4⟩ := hm j (by simp)
-    obtain ⟨b1, b2, b3, b4⟩ := ih (fun i hi => hm i (List.mem_cons_of_mem _ hi))
-    simp only [combine, join, plus, List.length_append, List.map_append, List.sum_append, List.length_cons,
-      Nat.add_mul, Nat.one_mul]
-    exact ⟨by omega, by omega, by omega, by omega⟩
-
-/-- The Stage B objective has at most `2|C||F|` linear and `|C||F|²` cross entries. -/
-theorem stagePolynomial_sizes {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ) :
-    (stagePolynomial C F d q price p).linear.length ≤ C.card * (2 * F.card) ∧
-    (stagePolynomial C F d q price p).cross.length ≤ C.card * F.card ^ 2 := by
-  obtain ⟨h1, h2, h3, h4⟩ := combine_sizes (fun j => model F (1/(d:ℚ)) q (price j) (p j))
-    (C.sort (· ≤ ·)) F.card 0 F.card (F.card ^ 2)
-    (fun j _ => model_sizes F (1/(d:ℚ)) q (price j) (p j))
-  rw [Finset.length_sort] at h1 h2 h3 h4
-  constructor
-  · simp only [stagePolynomial, stageModel, combined, aggregate_linear_length]
-    calc _ ≤ C.card * F.card + C.card * F.card := Nat.add_le_add h1 h3
-      _ = C.card * (2 * F.card) := by ring
-  · simp only [stagePolynomial, stageModel, combined]
-    refine (aggregate_cross_length _ _ _).trans ?_
-    calc _ ≤ C.card * 0 + C.card * F.card ^ 2 := Nat.add_le_add h2 h4
-      _ = C.card * F.card ^ 2 := by ring
 
 /-- `outputCounts` (Stage B) with the RAM-model counter of its rounding for an array
 implementation (not the work of the compiled function-valued code; see
@@ -438,156 +207,7 @@ def countedOutputCounts {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [Deci
   let r := countedCloseAll (stagePolynomial C F d q price p) (intervalWidth q) blocks (remainder q)
   (fun i => ⌊q i⌋₊ + if r.1 i = 1 then 1 else 0, r.2)
 
-theorem countedOutputCounts_fst {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ)
-    (blocks : List (Finset ι)) :
-    (countedOutputCounts C F d q price p blocks).1 = outputCounts C F d q price p blocks := by
-  simp only [countedOutputCounts, outputCounts, roundedCounts, countedCloseAll_fst]
-
-/-- Explicit polynomial bound on the RAM-model Stage B rounding count for an array
-implementation: `c` clients, `f` coordinates, `b` blocks.  `stageBOpsA` is the bound for the
-materializing executable implementation. -/
-def stageBOps (c f b : ℕ) : ℕ :=
-  b * ((f + 1) * (2 * (2 * (c * (2 * f)) + 3 * (c * f ^ 2) + 2) + 5 * f + 12))
-
-theorem stageBOps_mono {c c' f f' b b' : ℕ} (hc : c ≤ c') (hf : f ≤ f') (hb : b ≤ b') :
-    stageBOps c f b ≤ stageBOps c' f' b' := by
-  unfold stageBOps
-  have h2 : c * (2 * f) ≤ c' * (2 * f') := Nat.mul_le_mul hc (by omega)
-  have h3 : c * f ^ 2 ≤ c' * f' ^ 2 := Nat.mul_le_mul hc (Nat.pow_le_pow_left hf 2)
-  exact Nat.mul_le_mul hb (Nat.mul_le_mul (by omega) (by omega))
-
-/-- RAM-model bound (array implementation); `countedOutputCountsA_le` is the bound for the
-materializing implementation. -/
-theorem countedOutputCounts_le {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ)
-    (blocks : List (Finset ι)) (inside : ∀ S ∈ blocks, S ⊆ F) :
-    (countedOutputCounts C F d q price p blocks).2 ≤ stageBOps C.card F.card blocks.length := by
-  obtain ⟨hl, hc⟩ := stagePolynomial_sizes C F d q price p
-  have he : evalOps (stagePolynomial C F d q price p) ≤
-      2 * (C.card * (2 * F.card)) + 3 * (C.card * F.card ^ 2) + 2 := by
-    unfold evalOps
-    omega
-  have hw := countedCloseAll_le (stagePolynomial C F d q price p) F (intervalWidth q) blocks inside
-    (remainder q)
-  unfold blockOps at hw
-  simp only [countedOutputCounts]
-  unfold stageBOps
-  calc _ ≤ blocks.length * ((F.card + 1) *
-        (2 * evalOps (stagePolynomial C F d q price p) + 5 * F.card + 12)) := hw
-    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
-
 /-! ### Bit sizes: the rounding never leaves the grid `(1/D)ℤ` of its input -/
-
-/-- `v` is an integer multiple of `1/D`. -/
-def OnGrid (D : ℕ) (v : ℚ) : Prop := ∃ z : ℤ, v * D = z
-
-theorem onGrid_zero (D : ℕ) : OnGrid D 0 := ⟨0, by simp⟩
-
-theorem onGrid_one (D : ℕ) : OnGrid D 1 := ⟨D, by rw [one_mul, Int.cast_natCast]⟩
-
-theorem onGrid_nat (D n : ℕ) : OnGrid D (n : ℚ) :=
-  ⟨(n : ℤ) * (D : ℤ), by rw [Int.cast_mul, Int.cast_natCast, Int.cast_natCast]⟩
-
-theorem onGrid_add {D : ℕ} {a b : ℚ} (ha : OnGrid D a) (hb : OnGrid D b) : OnGrid D (a + b) := by
-  obtain ⟨za, ea⟩ := ha
-  obtain ⟨zb, eb⟩ := hb
-  exact ⟨za + zb, by rw [add_mul, ea, eb, Int.cast_add]⟩
-
-theorem onGrid_neg {D : ℕ} {a : ℚ} (ha : OnGrid D a) : OnGrid D (-a) := by
-  obtain ⟨za, ea⟩ := ha
-  exact ⟨-za, by rw [neg_mul, ea, Int.cast_neg]⟩
-
-theorem onGrid_sub {D : ℕ} {a b : ℚ} (ha : OnGrid D a) (hb : OnGrid D b) : OnGrid D (a - b) := by
-  rw [sub_eq_add_neg]
-  exact onGrid_add ha (onGrid_neg hb)
-
-theorem onGrid_min {D : ℕ} {a b : ℚ} (ha : OnGrid D a) (hb : OnGrid D b) : OnGrid D (min a b) := by
-  rcases min_choice a b with h | h <;> rw [h] <;> assumption
-
-theorem pairMove_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u x : Point ι) (i j : ι) {D : ℕ}
-    (hx : ∀ k, OnGrid D (x k)) (hu : ∀ k, OnGrid D (u k)) (k : ι) : OnGrid D (pairMove P u x i j k) := by
-  have hl : OnGrid D (left u x i j) := onGrid_neg (onGrid_min (hx i) (onGrid_sub (hu j) (hx j)))
-  have hr : OnGrid D (right u x i j) := onGrid_min (onGrid_sub (hu i) (hx i)) (hx j)
-  have step : ∀ t, OnGrid D t → OnGrid D (shift x (dir i j) t k) := by
-    intro t ht
-    show OnGrid D (x k + t * dir i j k)
-    unfold dir
-    split_ifs
-    · rw [mul_one]
-      exact onGrid_add (hx k) ht
-    · rw [mul_neg_one]
-      exact onGrid_add (hx k) (onGrid_neg ht)
-    · rw [mul_zero, add_zero]
-      exact hx k
-  unfold pairMove better
-  split_ifs
-  · exact step _ hl
-  · exact step _ hr
-
-theorem finish_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) {D : ℕ}
-    (hx : ∀ k, OnGrid D (x k)) (hu : ∀ k, OnGrid D (u k)) (k : ι) : OnGrid D (finish P S u x k) := by
-  have step : ∀ (a : ι) (t : ℚ), OnGrid D t → OnGrid D (shift x (axis a) t k) := by
-    intro a t ht
-    show OnGrid D (x k + t * axis a k)
-    unfold axis
-    split_ifs
-    · rw [mul_one]
-      exact onGrid_add (hx k) ht
-    · rw [mul_zero, add_zero]
-      exact hx k
-  unfold finish
-  split
-  · try dsimp only
-    unfold better
-    split_ifs
-    · exact step _ _ (onGrid_neg (hx _))
-    · exact step _ _ (onGrid_sub (hu _) (hx _))
-  · exact hx k
-
-theorem run_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι) {D : ℕ}
-    (hu : ∀ k, OnGrid D (u k)) (n : ℕ) (x : Point ι) (hx : ∀ k, OnGrid D (x k)) :
-    ∀ k, OnGrid D (run P S u n x k) := by
-  induction n generalizing x with
-  | zero => exact hx
-  | succ n ih =>
-    cases h : choosePair (movable S u x) with
-    | none => simpa only [run, h] using hx
-    | some ij =>
-      obtain ⟨i, j⟩ := ij
-      simp only [run, h]
-      exact ih _ (pairMove_onGrid P u x i j hx hu)
-
-theorem closeBlock_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι)
-    {D : ℕ} (hu : ∀ k, OnGrid D (u k)) (x : Point ι) (hx : ∀ k, OnGrid D (x k)) :
-    ∀ k, OnGrid D (closeBlock P S u x k) :=
-  finish_onGrid P S u (openBlock P S u x) (run_onGrid P S u hu S.card x hx) hu
-
-theorem closeAll_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι) {D : ℕ}
-    (hu : ∀ k, OnGrid D (u k)) (blocks : List (Finset ι)) (x : Point ι) (hx : ∀ k, OnGrid D (x k)) :
-    ∀ k, OnGrid D (closeAll P u blocks x k) := by
-  induction blocks generalizing x with
-  | nil => exact hx
-  | cons S tail ih => exact ih _ (closeBlock_onGrid P S u hu x hx)
-
-theorem rounded_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Finset ι) (u : Point ι)
-    {D : ℕ} (hu : ∀ k, OnGrid D (u k)) (x : Point ι) (hx : ∀ k, OnGrid D (x k)) :
-    ∀ k, OnGrid D (rounded P A B N u x k) :=
-  run_onGrid P N u hu N.card _ (closeBlock_onGrid P B u hu _ (closeBlock_onGrid P A u hu x hx))
-
-/-- Stage B: if every handed-off count lies on `(1/D)ℤ`, so does every coordinate produced by
-the rounding, at every step (`closeAll` of any prefix of the blocks, `run` with any fuel). -/
-theorem stageB_onGrid {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (blocks : List (Finset ι))
-    (q : Point ι) {D : ℕ} (hq : ∀ i, OnGrid D (q i)) :
-    ∀ k, OnGrid D (closeAll P (intervalWidth q) blocks (remainder q) k) := by
-  apply closeAll_onGrid
-  · intro k
-    simp only [intervalWidth]
-    split_ifs
-    · exact onGrid_zero D
-    · exact onGrid_one D
-  · intro k
-    exact onGrid_sub (hq k) (onGrid_nat D _)
 
 end KMeansGridWork
 
@@ -777,29 +397,6 @@ theorem runA_spec {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset �
       rw [e1, e2, ← moveTab_read P u L x₀ T i j hiL hjL hT]
       exact ih (moveTab P u L x₀ T i j) (moveTab_out P u L x₀ T i j)
 
-theorem runA_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι)
-    (L : List ι) (x₀ : Point ι) (n : ℕ) (T : List (ι × ℚ)) :
-    (runA P S u L x₀ n T).2 ≤ n * stepOpsA P L := by
-  induction n generalizing T with
-  | zero => simp [runA]
-  | succ n ih =>
-    rw [Nat.add_mul, Nat.one_mul]
-    cases h : choosePair (movable S u (readTab x₀ T)) with
-    | none =>
-      have e1 : runA P S u L x₀ (n+1) T = (T, stepOpsA P L) := by simp only [runA, h]
-      rw [e1]
-      show stepOpsA P L ≤ n * stepOpsA P L + stepOpsA P L
-      omega
-    | some ij =>
-      obtain ⟨i, j⟩ := ij
-      have e1 : runA P S u L x₀ (n+1) T = ((runA P S u L x₀ n (moveTab P u L x₀ T i j)).1,
-          stepOpsA P L + (runA P S u L x₀ n (moveTab P u L x₀ T i j)).2) := by
-        simp only [runA, h]
-      rw [e1]
-      have step := ih (moveTab P u L x₀ T i j)
-      show stepOpsA P L + (runA P S u L x₀ n (moveTab P u L x₀ T i j)).2 ≤ n * stepOpsA P L + stepOpsA P L
-      omega
-
 /-- `closeBlock` on tabulated points, with its operation count. -/
 def closeBlockA {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι) (L : List ι)
     (x₀ : Point ι) (T : List (ι × ℚ)) : List (ι × ℚ) × ℕ :=
@@ -815,15 +412,6 @@ theorem closeBlockA_spec {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : F
   refine ⟨?_, fun k hk => finishTab_out P S u L x₀ _ e2 k hk⟩
   show readTab x₀ (finishTab P S u L x₀ (runA P S u L x₀ S.card T).1) = finish P S u (run P S u S.card (readTab x₀ T))
   rw [finishTab_read P S u L x₀ _ hS e2, e1]
-
-theorem closeBlockA_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u : Point ι)
-    (L : List ι) (x₀ : Point ι) (hS : S.card ≤ L.length) (T : List (ι × ℚ)) :
-    (closeBlockA P S u L x₀ T).2 ≤ (L.length + 1) * stepOpsA P L := by
-  have h := runA_le P S u L x₀ S.card T
-  have h2 : S.card * stepOpsA P L ≤ L.length * stepOpsA P L := Nat.mul_le_mul_right _ hS
-  show (runA P S u L x₀ S.card T).2 + stepOpsA P L ≤ (L.length + 1) * stepOpsA P L
-  rw [Nat.add_mul, Nat.one_mul]
-  omega
 
 /-- `closeAll` on tabulated points, with its operation count. -/
 def closeAllTab {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι) (L : List ι) (x₀ : Point ι) :
@@ -846,20 +434,6 @@ theorem closeAllTab_spec {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : P
     simp only [closeAllTab, closeAll]
     rw [← e1]
     exact rest
-
-theorem closeAllTab_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι) (L : List ι)
-    (x₀ : Point ι) (blocks : List (Finset ι)) (inside : ∀ S ∈ blocks, S.card ≤ L.length)
-    (T : List (ι × ℚ)) :
-    (closeAllTab P u L x₀ blocks T).2 ≤ blocks.length * ((L.length + 1) * stepOpsA P L) := by
-  induction blocks generalizing T with
-  | nil => simp [closeAllTab]
-  | cons S tail ih =>
-    have h1 := closeBlockA_le P S u L x₀ (inside S (List.mem_cons.mpr (Or.inl rfl))) T
-    have h2 := ih (fun S' hS' => inside S' (List.mem_cons.mpr (Or.inr hS'))) (closeBlockA P S u L x₀ T).1
-    show (closeBlockA P S u L x₀ T).2 + (closeAllTab P u L x₀ tail (closeBlockA P S u L x₀ T).1).2 ≤
-      (tail.length + 1) * ((L.length + 1) * stepOpsA P L)
-    rw [Nat.add_mul, Nat.one_mul]
-    omega
 
 /-- One block on keys `L`: `|L|+1` steps, each charged `stepOpsA P L`. -/
 def blockOpsA {ι : Type*} (P : Quadratic ι) (L : List ι) : ℕ := (L.length + 1) * stepOpsA P L
@@ -894,19 +468,6 @@ theorem closeAllA_eq {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point
     _ = closeAll P (readTab u (tabulate L u)) blocks (readTab x (tabulate L x)) := spec
     _ = closeAll P u blocks x := by rw [hu, hx]
 
-theorem card_le_length_of_sub {ι : Type*} [LinearOrder ι] (S : Finset ι) (L : List ι)
-    (h : ∀ k ∈ S, k ∈ L) : S.card ≤ L.length :=
-  (Finset.card_le_card (fun k hk => List.mem_toFinset.mpr (h k hk))).trans (List.toFinset_card_le L)
-
-theorem countedCloseAllA_le {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι) (L : List ι)
-    (blocks : List (Finset ι)) (x : Point ι) (inside : ∀ S ∈ blocks, ∀ k ∈ S, k ∈ L) :
-    (countedCloseAllA P u L blocks x).2 ≤ 2 * L.length + blocks.length * blockOpsA P L := by
-  have h := closeAllTab_le P (readTab u (tabulate L u)) L x blocks
-    (fun S hS => card_le_length_of_sub S L (inside S hS)) (tabulate L x)
-  show 2 * L.length + (closeAllTab P (readTab u (tabulate L u)) L x blocks (tabulate L x)).2 ≤ _
-  unfold blockOpsA
-  omega
-
 /-! ### Stage B on tables -/
 
 /-- `outputCounts` computed by the materializing rounding on the keys `F.sort`, with the count. -/
@@ -933,54 +494,10 @@ theorem outputCountsA_eq {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [Dec
   unfold outputCountsA outputCounts roundedCounts
   rw [e']
 
-/-- Explicit polynomial bound on the materializing Stage B rounding: `c` clients, `f`
-coordinates, `b` blocks. -/
-def stageBOpsA (c f b : ℕ) : ℕ :=
-  2 * f + b * ((f + 1) * (2 * (2 * (c * (2 * f)) + 3 * (c * f ^ 2) + 2 +
-    (c * (2 * f) + 2 * (c * f ^ 2)) * (f + 5)) + f * (4 * (f + 1) + 10) + 6 * (f + 1) + 10))
-
-theorem stageBOpsA_mono {c c' f f' b b' : ℕ} (hc : c ≤ c') (hf : f ≤ f') (hb : b ≤ b') :
-    stageBOpsA c f b ≤ stageBOpsA c' f' b' := by
-  unfold stageBOpsA
-  have h2 : c * (2 * f) ≤ c' * (2 * f') := Nat.mul_le_mul hc (by omega)
-  have h3 : c * f ^ 2 ≤ c' * f' ^ 2 := Nat.mul_le_mul hc (Nat.pow_le_pow_left hf 2)
-  have h4 : (c * (2 * f) + 2 * (c * f ^ 2)) * (f + 5) ≤ (c' * (2 * f') + 2 * (c' * f' ^ 2)) * (f' + 5) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  have h5 : f * (4 * (f + 1) + 10) ≤ f' * (4 * (f' + 1) + 10) := Nat.mul_le_mul hf (by omega)
-  exact Nat.add_le_add (by omega) (Nat.mul_le_mul hb (Nat.mul_le_mul (by omega) (by omega)))
-
-theorem countedOutputCountsA_le {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ)
-    (blocks : List (Finset ι)) (inside : ∀ S ∈ blocks, S ⊆ F) :
-    (countedOutputCountsA C F d q price p blocks).2 ≤ stageBOpsA C.card F.card blocks.length := by
-  obtain ⟨hl, hc⟩ := stagePolynomial_sizes C F d q price p
-  have h := countedCloseAllA_le (stagePolynomial C F d q price p) (intervalWidth q) (F.sort (· ≤ ·)) blocks
-    (remainder q) (fun S hS k hk => (Finset.mem_sort _).mpr (inside S hS hk))
-  rw [Finset.length_sort] at h
-  unfold blockOpsA stepOpsA evalOpsA readOps at h
-  rw [Finset.length_sort] at h
-  have he : evalOps (stagePolynomial C F d q price p) ≤
-      2 * (C.card * (2 * F.card)) + 3 * (C.card * F.card ^ 2) + 2 := by
-    unfold evalOps
-    omega
-  have hr : ((stagePolynomial C F d q price p).linear.length + 2 * (stagePolynomial C F d q price p).cross.length) *
-      (F.card + 1 + 4) ≤ (C.card * (2 * F.card) + 2 * (C.card * F.card ^ 2)) * (F.card + 5) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  unfold countedOutputCountsA
-  unfold stageBOpsA
-  refine h.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ ?_)) _)
-  omega
-
 /-- Stage B counts read from a materialized table `T` of the rounded residuals (computable;
 `T` is an argument, so a caller that binds it once reads every count from the same table). -/
 def countsFromTable {ι : Type*} [LinearOrder ι] (q : Point ι) (T : List (ι × ℚ)) : ι → ℕ :=
   fun i => ⌊q i⌋₊ + if readTab (remainder q) T i = 1 then 1 else 0
-
-theorem outputCountsA_table {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ)
-    (blocks : List (Finset ι)) :
-    outputCountsA C F d q price p blocks = countsFromTable q (countedOutputCountsA C F d q price p blocks).1 :=
-  rfl
 
 end KMeansGridWork
 
@@ -1027,17 +544,6 @@ structure GridStageData {X : Type} [LinearOrder X] (d : X → X → ℚ) (C G : 
   p : X → KMeansStageB.Plan (KMeansNearestPieces.Label X) (X ⊕ KMeansNearestPieces.Label X)
   facts : GridStageFacts d C G k Δ h P W n p
 
-/-- Stage data exist for **every** LP assignment, in particular for one decoded from a
-certificate word.  This is `claude_stage_data`. -/
-theorem grid_stage_data_exists {X : Type} [LinearOrder X] (d : X → X → ℚ) (C G : Finset X) (k Δ : ℕ)
-    (dp : 0<Δ) (even : Even Δ) (W : Assignment (fun (j:C) (i:G) => d j i) k) (h : ℚ) (hp : 0<h)
-    (h1 : h<1) (P : Parameters Δ h) (separated : ∀ i j,d i j=0 → i=j) (hard : ¬(C ⊆ G ∧ C.card≤k))
-    (diag : ∀ i,d i i=0) (sym : ∀ i j,d i j=d j i) (nn : ∀ i j,0≤d i j)
-    (tri : ∀ i j k,d i j≤d i k+d j k) :
-    ∃ D : GridStageData d C G k Δ h P, D.W = W := by
-  obtain ⟨n, p, facts⟩ := claude_stage_data d C G k Δ dp even W h hp h1 P separated hard diag sym nn tri
-  exact ⟨⟨W, n, p, facts⟩, rfl⟩
-
 end ExplicitStage
 end KMeansLP
 
@@ -1053,11 +559,6 @@ open scoped BigOperators
 `PreparedRun.usedLabels`, with an explicit decidable equality instead of the classical one. -/
 def PreparedRun.usedLabelsC {F X : Type*} {Δ : ℕ} [DecidableEq F] (U : PreparedRun F X Δ) : Finset F :=
   insert U.fallback (U.initial.active.image Prod.fst)
-
-theorem PreparedRun.usedLabelsC_eq {F X : Type*} {Δ : ℕ} [DecidableEq F] (U : PreparedRun F X Δ) :
-    U.usedLabelsC = U.usedLabels := by
-  ext a
-  simp [PreparedRun.usedLabelsC, PreparedRun.usedLabels]
 
 theorem PreparedRun.usedLabelsC_card {F X : Type*} {Δ : ℕ} [DecidableEq F] (U : PreparedRun F X Δ) :
     U.usedLabelsC.card ≤ U.initial.active.card + 1 :=
@@ -1397,13 +898,6 @@ noncomputable def explicitGrid {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [Lin
     simp only [Rat.cast_sum, Rat.cast_mul, Rat.cast_add, Rat.cast_one, Rat.cast_max] at c2 ⊢
     exact c2
 
-theorem explicitGrid_run {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [LinearOrder X] [PseudoMetricSpace X]
-    (d : X → X → ℚ) (metric : ∀ i j, (d i j:ℝ)=dist i j) (hd : RationalMetric d)
-    (C G : Finset X) (k : ℕ) (hard : ¬(C ⊆ G ∧ C.card ≤ k))
-    (D : GridStageData d C G k (2^E.exponent) E.error E.grid) :
-    (explicitGrid E d metric hd C G k hard D).run = explicitRun E d hd C G k hard D ∧
-      (explicitGrid E d metric hd C G k hard D).lp = D.W := ⟨rfl, rfl⟩
-
 /-- The Stage B rounding of the explicit grid together with its RAM-model operation counter
 for an array implementation (computable); its first component is `explicitCounts`.  The
 counter is not the work of the compiled function-valued code, which is exponential in the
@@ -1420,35 +914,6 @@ def explicitStageBCounted {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [LinearOr
     (fun j i => (d j i.1)^2) D.p
     (blocks (explicitStars E d C G k D.W).facilities (explicitStars E d C G k D.W).reps
       (explicitStars E d C G k D.W).owner)
-
-/-- Work of the Stage B rounding inside the explicit grid: the counted operation computes the
-very counts `explicitCounts`, and its RAM-model operation count (array implementation) is an
-explicit polynomial in `|C|` and `|G|`, independent of the accuracy.  For the executable,
-materializing implementation see `explicit_stageB_workA`. -/
-theorem explicit_stageB_work {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [LinearOrder X] (d : X → X → ℚ)
-    (hd : RationalMetric d) (C G : Finset X) (k : ℕ) (hard : ¬(C ⊆ G ∧ C.card ≤ k))
-    (D : GridStageData d C G k (2^E.exponent) E.error E.grid) :
-    (explicitStageBCounted E d C G k D).1 = explicitCounts E d C G k D ∧
-      (explicitStageBCounted E d C G k D).2 ≤
-        KMeansGridWork.stageBOps C.card (G.card * (C.card + 1)) (C.card + G.card * (C.card + 1)) := by
-  obtain ⟨maps, _, _, _, _, _, _, _, card, reps⟩ := explicit_input_facts E d hd C G k hard D.W
-  unfold explicitStageBCounted
-  set B := explicitStars E d C G k D.W with hB
-  obtain ⟨inside, _⟩ := block_cover B.facilities B.reps B.owner maps
-  refine ⟨KMeansGridWork.countedOutputCounts_fst _ _ _ _ _ _ _, ?_⟩
-  have hlen : (blocks B.facilities B.reps B.owner).length =
-      B.reps.card + (KMeansStarPlan.pieces B.facilities B.owner none).card := by
-    simp [blocks, Finset.length_sort]
-  have hrep : B.reps.card ≤ C.card := Finset.card_le_card reps
-  have hpiece : (KMeansStarPlan.pieces B.facilities B.owner none).card ≤ B.facilities.card :=
-    Finset.card_filter_le _ _
-  have hb : (blocks B.facilities B.reps B.owner).length ≤ C.card + G.card * (C.card + 1) := by omega
-  exact (KMeansGridWork.countedOutputCounts_le C B.facilities (2^E.exponent)
-    (handoff B.facilities B.owner (fun p : KMeansNearestPieces.Label X => KMeansPieces.heft p.2) (2^E.exponent)
-      (fun i => D.n.opening (KMeansStarPlan.Id.direct i))
-      (incomingCount (coordinates B.facilities B.reps B.owner) D.n.activation))
-    (fun j i => (d j i.1)^2) D.p (blocks B.facilities B.reps B.owner) inside).trans
-    (KMeansGridWork.stageBOps_mono le_rfl card hb)
 
 end Explicit
 end KMeansPhysicalCopies
@@ -1512,197 +977,15 @@ noncomputable def MetricInput.explicitGrids {ε : ℝ} (I : MetricInput) (E : Fi
     exact explicitGrid E I.d (fun _ _ => rfl) I.rationalMetric I.clients G I.k (hardRestriction_hard hg)
       (data G hg)
 
-/-- Stage data with a prescribed LP assignment `W` (for example the one decoded by
-`assignmentFromWord`). -/
-theorem MetricInput.stageData_exists {ε : ℝ} (I : MetricInput) (E : FixedAccuracy ε) (G : Finset (Fin I.n))
-    (hg : HardRestriction I.clients I.facilities I.k G)
-    (W : Assignment (fun (j : I.clients) (i : G) => I.d j i) I.k) :
-    ∃ D : GridStageData I.d I.clients G I.k (2^E.exponent) E.error E.grid, D.W = W := by
-  have hd := I.rationalMetric
-  exact grid_stage_data_exists I.d I.clients G I.k (2^E.exponent) (by positivity) E.even_grid W E.error
-    E.positive (by exact_mod_cast E.small) E.grid hd.separated (hardRestriction_hard hg) hd.diag hd.sym
-    hd.nn hd.tri
-
-theorem MetricInput.stageInputs_nonempty {ε : ℝ} (I : MetricInput) (E : FixedAccuracy ε) :
-    Nonempty (I.StageInputs E) := by
-  refine ⟨fun G hg => Classical.choice ?_⟩
-  obtain ⟨f, hf⟩ := Finset.card_pos.mp (lt_trans I.positive (hardRestriction_big hg))
-  obtain ⟨W⟩ := assignment_exists_rat (fun (j : I.clients) (i : G) => I.d j i) I.k I.positive (⟨f,hf⟩ : G)
-  obtain ⟨D, _⟩ := I.stageData_exists E G hg W
-  exact ⟨D⟩
-
-/-- The RAM-model Stage B rounding count (array implementation) of the explicit grid of a hard
-restriction is bounded by an explicit polynomial in the length `N` of the binary input,
-independent of the accuracy.  For the executable, materializing implementation see
-`MetricInput.explicit_stageB_workA_encoded`. -/
-theorem MetricInput.explicit_stageB_work_encoded {ε : ℝ} (I : MetricInput) (E : FixedAccuracy ε)
-    (G : Finset (Fin I.n)) (hg : HardRestriction I.clients I.facilities I.k G)
-    (D : GridStageData I.d I.clients G I.k (2^E.exponent) E.error E.grid) :
-    (explicitStageBCounted E I.d I.clients G I.k D).2 ≤
-      KMeansGridWork.stageBOps I.encode.length (I.encode.length * (I.encode.length + 1))
-        (I.encode.length + I.encode.length * (I.encode.length + 1)) := by
-  obtain ⟨_, w⟩ := explicit_stageB_work E I.d I.rationalMetric I.clients G I.k (hardRestriction_hard hg) D
-  have hC : I.clients.card ≤ I.encode.length :=
-    (show I.clients.card ≤ I.n by simpa using Finset.card_le_univ I.clients).trans I.dimension_length
-  have hG : G.card ≤ I.encode.length :=
-    (show G.card ≤ I.n by simpa using Finset.card_le_univ G).trans I.dimension_length
-  have hGC : G.card * (I.clients.card + 1) ≤ I.encode.length * (I.encode.length + 1) :=
-    Nat.mul_le_mul hG (by omega)
-  have hb : I.clients.card + G.card * (I.clients.card + 1) ≤
-      I.encode.length + I.encode.length * (I.encode.length + 1) := by omega
-  exact w.trans (KMeansGridWork.stageBOps_mono hC hGC hb)
-
-/-- The grid family with classical choice confined to one `GridStageData` per hard restriction. -/
-noncomputable def MetricInput.stagedGrids {ε : ℝ} (I : MetricInput) (E : FixedAccuracy ε) :
-    I.BudgetedGrids E :=
-  I.explicitGrids E (I.stageInputs_nonempty E).some
-
 end Explicit
 
 /-! ### The program with a grid family as a parameter -/
 
-/-- The finite law of the randomized program run with the grid family `grids`. -/
-noncomputable def MetricInput.gridLaw {ε : ℝ} (I : MetricInput) (A : RandomAccuracy ε) (K : ℕ)
-    (grids : I.BudgetedGrids A.plan) : Law (Option (Finset (Fin I.n))) :=
-  letI : MetricSpace (Fin I.n) := I.space
-  exactLaw A I.d (fun _ _ => rfl) I.clients I.facilities I.k (fun G => Fin (grids.count G)) grids.build
-    (K * (queryList I.d I.facilities A.depth).length)
-
-/-- The guarantee of `verified_randomized_kmeans` holds for **every** grid family meeting the
-specification, given the numerical kernel certificate (`KReplay.verified_kernel`). -/
-theorem MetricInput.gridLaw_guarantee (I : MetricInput) {ε : ℝ} (hp : 0 < ε)
-    (boxes : KMeansKernel.remaining) (A : RandomAccuracy ε) (K : ℕ) (pay : 3 ≤ K * A.success)
-    (grids : I.BudgetedGrids A.plan) :
-    eventMass (I.gridLaw A K grids) Option.isNone ≤ 1/3 ∧
-    ∀ w S, (w, some S) ∈ (I.gridLaw A K grids).atoms → S ⊆ I.facilities ∧ S.card = I.k ∧
-      ∀ O ⊆ I.facilities, O.card = I.k → (rationalCost I.d I.clients S:ℝ) ≤
-        (1+8/Real.exp 1+ε)*(rationalCost I.d I.clients O:ℝ) := by
-  letI : MetricSpace (Fin I.n) := I.space
-  refine ⟨exact_timeout A I.d (fun _ _ => rfl) I.clients I.facilities I.k (fun G => Fin (grids.count G))
-    grids.build hp boxes K pay, ?_⟩
-  intro w S hit
-  have guarantee O (sub : O ⊆ I.facilities) (card : O.card = I.k) :=
-    exact_sound A I.d (fun _ _ => rfl) I.clients I.facilities I.k (fun G => Fin (grids.count G)) grids.build
-      hp boxes _ w S hit O sub (Finset.card_pos.mp (card ▸ I.positive)) card
-  obtain ⟨O, sub, card⟩ := Finset.exists_subset_card_eq I.capacity
-  exact ⟨(guarantee O sub card).1, (guarantee O sub card).2.1, fun O sub card => (guarantee O sub card).2.2.2⟩
-
-/-- The actual program (fair bits) is `gridLaw` at the classically chosen family. -/
-theorem MetricInput.program_eq_gridLaw {ε : ℝ} (I : MetricInput) (A : RandomAccuracy ε) (K : ℕ) :
-    @MetricInput.runWithBlocks _ Law lawMonad I (fun σ => @drawBlock σ Law lawMonad (fun _ => fairBit)) A K =
-      I.gridLaw A K (I.budgetedGrids A.plan) :=
-  I.fair_program A K
-
-open scoped Classical in
-/-- `restrictedWithBlocks` with the grid family as a parameter (same text). -/
-noncomputable def MetricInput.restrictedWithGrids {ε : ℝ} {M : Type → Type v} [Monad M] (I : MetricInput)
-    (draw : (σ : Type) → σ → Law σ → M σ) (A : RandomAccuracy ε) (grids : I.BudgetedGrids A.plan) (fuel : ℕ)
-    (G : Finset (Fin I.n)) : M (Option (Finset (Fin I.n))) :=
-  letI : MetricSpace (Fin I.n) := I.space
-  letI : DecidableEq (Fin I.n) := fun a b => LinearOrder.toDecidableEq a b
-  if hg : HardRestriction I.clients I.facilities I.k G then
-    let D := grids.build G hg
-    let U := D.run
-    let S := A.plan.schedule
-    let b := S.threshold A.plan.error
-    let P := U.orderedPlan I.d (U.geometry I.d (fun _ _ => rfl)) S b
-    let L := dualValue U.clients G I.k (extendZero U.clients D.lp.α) (extendZero G D.lp.μ) D.lp.rent
-    drawPlan (draw _ U.initial) P I.d U.clients G I.k (S.allowance A.plan.error) fuel A.threshold L
-  else pure (some ∅)
-
-/-- `runWithBlocks` with the grid family as a parameter (same text). -/
-noncomputable def MetricInput.runWithGrids {ε : ℝ} {M : Type → Type v} [Monad M] (I : MetricInput)
-    (draw : (σ : Type) → σ → Law σ → M σ) (A : RandomAccuracy ε) (K : ℕ) (grids : I.BudgetedGrids A.plan) :=
-  let m := (queryList I.d I.facilities A.depth).length
-  drawExact (I.restrictedWithGrids draw A grids (K*m)) I.d I.clients I.facilities I.k A.depth
-    (A.plan.schedule.allowance A.plan.error)
-
-/-- The program is literally `runWithGrids` at `budgetedGrids`. -/
-theorem MetricInput.runWithBlocks_eq_runWithGrids {ε : ℝ} {M : Type → Type v} [Monad M] (I : MetricInput)
-    (draw : (σ : Type) → σ → Law σ → M σ) (A : RandomAccuracy ε) (K : ℕ) :
-    I.runWithBlocks draw A K = I.runWithGrids draw A K (I.budgetedGrids A.plan) := rfl
-
-/-- With fair bits, `runWithGrids` is `gridLaw` for every grid family. -/
-theorem MetricInput.fair_program_grids {ε : ℝ} (I : MetricInput) (A : RandomAccuracy ε) (K : ℕ)
-    (grids : I.BudgetedGrids A.plan) :
-    @MetricInput.runWithGrids _ Law lawMonad I (fun σ => @drawBlock σ Law lawMonad (fun _ => fairBit)) A K grids =
-      I.gridLaw A K grids := by
-  letI : MetricSpace (Fin I.n) := I.space
-  let m := (queryList I.d I.facilities A.depth).length
-  let funDraw := fun σ => @drawBlock σ Law lawMonad (fun _ => fairBit)
-  have eq G : @MetricInput.restrictedWithGrids _ Law lawMonad I funDraw A grids (K*m) G =
-      sampleRestriction A I.d (fun _ _ => rfl) I.clients I.facilities I.k (fun G => Fin (grids.count G))
-        grids.build (K*m) G := by
-    by_cases hg : HardRestriction I.clients I.facilities I.k G
-    · rw [show funDraw = (fun σ => @blockLaw σ) from rfl]
-      simp only [MetricInput.restrictedWithGrids, dif_pos hg]
-      have witness := sampleRestriction_is_drawPlan A I.d (fun _ _ => rfl) I.clients I.facilities I.k
-        (fun H => Fin (grids.count H)) grids.build G hg (K*m)
-      dsimp only at witness
-      simpa only using witness
-    · simp only [MetricInput.restrictedWithGrids, sampleRestriction, dif_neg hg]
-      rfl
-  exact congrArg (fun draw => @drawExact Law lawMonad _ _ draw I.d I.clients I.facilities I.k
-    A.depth (A.plan.schedule.allowance A.plan.error)) (funext eq)
-
-/-- The block meter of the program holds for every grid family. -/
-theorem MetricInput.tape_blocks_grids {ε : ℝ} (I : MetricInput) (A : RandomAccuracy ε) (K : ℕ)
-    (grids : I.BudgetedGrids A.plan) (tape : ℕ → ℕ → Bool) :
-    let m := (queryList I.d I.facilities A.depth).length
-    usesAtMost (I.runWithGrids (fun _ => meteredBlock tape) A K grids) (m*((K*m)*A.plan.schedule.rounds)) := by
-  letI : MetricSpace (Fin I.n) := I.space
-  intro m
-  apply drawExact_blocks
-  intro G _
-  by_cases hg : HardRestriction I.clients I.facilities I.k G
-  · simp only [MetricInput.restrictedWithGrids, dif_pos hg]
-    letI : DecidableEq (Fin I.n) := fun a b => LinearOrder.toDecidableEq a b
-    apply drawPlan_blocks
-  · simp only [MetricInput.restrictedWithGrids, dif_neg hg]
-    intro c
-    change c ≤ c+_
-    omega
-
-/-- Main statement: replacing the classically chosen family `budgetedGrids` by the explicit
-family built from stage data keeps the program's guarantee.  With `stagedGrids`, classical
-choice is used only to pick the stage data. -/
-theorem MetricInput.staged_program_guarantee (I : MetricInput) {ε : ℝ} (hp : 0 < ε)
-    (boxes : KMeansKernel.remaining) (A : RandomAccuracy ε) (K : ℕ) (pay : 3 ≤ K * A.success) :
-    let out := @MetricInput.runWithGrids _ Law lawMonad I (fun σ => @drawBlock σ Law lawMonad (fun _ => fairBit))
-      A K (I.stagedGrids A.plan)
-    eventMass out Option.isNone ≤ 1/3 ∧
-    ∀ w S, (w, some S) ∈ out.atoms → S ⊆ I.facilities ∧ S.card = I.k ∧
-      ∀ O ⊆ I.facilities, O.card = I.k → (rationalCost I.d I.clients S:ℝ) ≤
-        (1+8/Real.exp 1+ε)*(rationalCost I.d I.clients O:ℝ) := by
-  intro out
-  rw [show out = I.gridLaw A K (I.stagedGrids A.plan) from I.fair_program_grids A K _]
-  exact I.gridLaw_guarantee hp boxes A K pay _
-
-#print axioms KMeansGridWork.countedRun_fst
-#print axioms KMeansGridWork.countedRun_snd
-#print axioms KMeansGridWork.countedCloseAll_fst
-#print axioms KMeansGridWork.countedCloseAll_le
-#print axioms KMeansGridWork.countedPlan_fst
-#print axioms KMeansGridWork.countedPlan_le
-#print axioms KMeansGridWork.countedOutputCounts_fst
-#print axioms KMeansGridWork.countedOutputCounts_le
-#print axioms KMeansGridWork.stageB_onGrid
-#print axioms KMeansGridWork.rounded_onGrid
-#print axioms KMeansLP.grid_stage_data_exists
 #print axioms KMeansPhysicalCopies.explicitRun
 #print axioms KMeansPhysicalCopies.explicitStageBCounted
 #print axioms KMeansPhysicalCopies.explicitGrid
-#print axioms KMeansPhysicalCopies.explicitGrid_run
 #print axioms KMeansPhysicalCopies.explicit_count_bound
-#print axioms KMeansPhysicalCopies.explicit_stageB_work
 #print axioms MetricInput.explicitGrids
-#print axioms MetricInput.stageData_exists
-#print axioms MetricInput.explicit_stageB_work_encoded
-#print axioms MetricInput.gridLaw_guarantee
-#print axioms MetricInput.runWithBlocks_eq_runWithGrids
-#print axioms MetricInput.fair_program_grids
-#print axioms MetricInput.tape_blocks_grids
-#print axioms MetricInput.staged_program_guarantee
 end KMeansHistory
 
 /-! ## Part 3. An explicit Stage A table (first link of the stage-data chain)
@@ -1945,31 +1228,6 @@ section ExplicitTabulated
 attribute [local instance] KMeansLP.claudeLabelOrder
 attribute [local instance high] KMeansLP.claudeLabelDecEq
 
-/-- Work of the Stage B rounding that `explicitSlotRun` executes: the materializing rounding's
-count is an explicit polynomial in `|C|` and `|G|`, independent of the accuracy. -/
-theorem explicit_stageB_workA {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [LinearOrder X] (d : X → X → ℚ)
-    (hd : RationalMetric d) (C G : Finset X) (k : ℕ) (hard : ¬(C ⊆ G ∧ C.card ≤ k))
-    (D : GridStageData d C G k (2^E.exponent) E.error E.grid) :
-    (explicitStageBCountedA E d C G k D).2 ≤
-      KMeansGridWork.stageBOpsA C.card (G.card * (C.card + 1)) (C.card + G.card * (C.card + 1)) := by
-  obtain ⟨maps, _, _, _, _, _, _, _, card, reps⟩ := explicit_input_facts E d hd C G k hard D.W
-  unfold explicitStageBCountedA
-  set B := explicitStars E d C G k D.W with hB
-  obtain ⟨inside, _⟩ := block_cover B.facilities B.reps B.owner maps
-  have hlen : (blocks B.facilities B.reps B.owner).length =
-      B.reps.card + (KMeansStarPlan.pieces B.facilities B.owner none).card := by
-    simp [blocks, Finset.length_sort]
-  have hrep : B.reps.card ≤ C.card := Finset.card_le_card reps
-  have hpiece : (KMeansStarPlan.pieces B.facilities B.owner none).card ≤ B.facilities.card :=
-    Finset.card_filter_le _ _
-  have hb : (blocks B.facilities B.reps B.owner).length ≤ C.card + G.card * (C.card + 1) := by omega
-  exact (KMeansGridWork.countedOutputCountsA_le C B.facilities (2^E.exponent)
-    (handoff B.facilities B.owner (fun p : KMeansNearestPieces.Label X => KMeansPieces.heft p.2) (2^E.exponent)
-      (fun i => D.n.opening (KMeansStarPlan.Id.direct i))
-      (incomingCount (coordinates B.facilities B.reps B.owner) D.n.activation))
-    (fun j i => (d j i.1)^2) D.p (blocks B.facilities B.reps B.owner) inside).trans
-    (KMeansGridWork.stageBOpsA_mono le_rfl card hb)
-
 end ExplicitTabulated
 end KMeansPhysicalCopies
 
@@ -1979,26 +1237,6 @@ open KMeansBudget KMeansPhysicalCopies KMeansLP
 section ExplicitTabulated
 attribute [local instance] KMeansLP.claudeLabelOrder
 attribute [local instance high] KMeansLP.claudeLabelDecEq
-
-/-- The count of the materializing Stage B rounding of the explicit grid of a hard restriction is
-bounded by an explicit polynomial in the length `N` of the binary input, independent of the
-accuracy. -/
-theorem MetricInput.explicit_stageB_workA_encoded {ε : ℝ} (I : MetricInput) (E : FixedAccuracy ε)
-    (G : Finset (Fin I.n)) (hg : HardRestriction I.clients I.facilities I.k G)
-    (D : GridStageData I.d I.clients G I.k (2^E.exponent) E.error E.grid) :
-    (explicitStageBCountedA E I.d I.clients G I.k D).2 ≤
-      KMeansGridWork.stageBOpsA I.encode.length (I.encode.length * (I.encode.length + 1))
-        (I.encode.length + I.encode.length * (I.encode.length + 1)) := by
-  have w := explicit_stageB_workA E I.d I.rationalMetric I.clients G I.k (hardRestriction_hard hg) D
-  have hC : I.clients.card ≤ I.encode.length :=
-    (show I.clients.card ≤ I.n by simpa using Finset.card_le_univ I.clients).trans I.dimension_length
-  have hG : G.card ≤ I.encode.length :=
-    (show G.card ≤ I.n by simpa using Finset.card_le_univ G).trans I.dimension_length
-  have hGC : G.card * (I.clients.card + 1) ≤ I.encode.length * (I.encode.length + 1) :=
-    Nat.mul_le_mul hG (by omega)
-  have hb : I.clients.card + G.card * (I.clients.card + 1) ≤
-      I.encode.length + I.encode.length * (I.encode.length + 1) := by omega
-  exact w.trans (KMeansGridWork.stageBOpsA_mono hC hGC hb)
 
 end ExplicitTabulated
 end KMeansHistory
@@ -2028,36 +1266,25 @@ def tabulatedRun (m : ℕ) : List ℚ × ℕ :=
 end KMeansGridWork
 
 #print axioms KMeansGridWork.closeAllA_eq
-#print axioms KMeansGridWork.countedCloseAllA_le
 #print axioms KMeansGridWork.outputCountsA_eq
-#print axioms KMeansGridWork.countedOutputCountsA_le
 #print axioms KMeansPhysicalCopies.explicitStageBCountedA
 #print axioms KMeansPhysicalCopies.explicitCountsA_eq
-#print axioms KMeansPhysicalCopies.explicit_stageB_workA
-#print axioms KMeansHistory.MetricInput.explicit_stageB_workA_encoded
 
 
 open Lean Elab Command in
 run_cmd do
-  for n in [`KMeansGridWork.countedRun_fst, `KMeansGridWork.countedRun_snd,
-      `KMeansGridWork.countedCloseAll_fst, `KMeansGridWork.countedCloseAll_le,
-      `KMeansGridWork.countedPlan_fst, `KMeansGridWork.countedPlan_le,
-      `KMeansGridWork.countedOutputCounts_fst, `KMeansGridWork.countedOutputCounts_le,
-      `KMeansGridWork.stageB_onGrid, `KMeansGridWork.rounded_onGrid, `KMeansLP.grid_stage_data_exists,
-      `KMeansPhysicalCopies.explicitRun, `KMeansPhysicalCopies.explicitGrid,
-      `KMeansPhysicalCopies.explicitGrid_run, `KMeansPhysicalCopies.explicit_count_bound,
-      `KMeansPhysicalCopies.explicit_stageB_work, `KMeansHistory.MetricInput.explicitGrids,
-      `KMeansHistory.MetricInput.stageData_exists, `KMeansHistory.MetricInput.explicit_stageB_work_encoded,
-      `KMeansHistory.MetricInput.gridLaw_guarantee,
-      `KMeansHistory.MetricInput.runWithBlocks_eq_runWithGrids, `KMeansHistory.MetricInput.fair_program_grids,
-      `KMeansHistory.MetricInput.tape_blocks_grids, `KMeansHistory.MetricInput.staged_program_guarantee,
-      `KMeansPhysicalCopies.explicitStageBCounted, `KMeansSignedGrid.classify_explicit,
-      `KMeansStarPlan.settledTable, `KMeansStarPlan.settled_spec,
-      `KMeansGridWork.closeAllA_eq, `KMeansGridWork.countedCloseAllA_le,
-      `KMeansGridWork.outputCountsA_eq, `KMeansGridWork.countedOutputCountsA_le,
-      `KMeansPhysicalCopies.explicitStageBCountedA, `KMeansPhysicalCopies.explicitCountsA_eq,
-      `KMeansPhysicalCopies.explicit_stageB_workA,
-      `KMeansHistory.MetricInput.explicit_stageB_workA_encoded] do
+  for n in [`KMeansPhysicalCopies.explicitRun,
+      `KMeansPhysicalCopies.explicitGrid,
+      `KMeansPhysicalCopies.explicit_count_bound,
+      `KMeansHistory.MetricInput.explicitGrids,
+      `KMeansPhysicalCopies.explicitStageBCounted,
+      `KMeansSignedGrid.classify_explicit,
+      `KMeansStarPlan.settledTable,
+      `KMeansStarPlan.settled_spec,
+      `KMeansGridWork.closeAllA_eq,
+      `KMeansGridWork.outputCountsA_eq,
+      `KMeansPhysicalCopies.explicitStageBCountedA,
+      `KMeansPhysicalCopies.explicitCountsA_eq] do
     for ax in (← collectAxioms n) do
       unless [`propext, `Classical.choice, `Quot.sound].contains ax do
         throwError "Unexpected axiom {ax} in {n}"

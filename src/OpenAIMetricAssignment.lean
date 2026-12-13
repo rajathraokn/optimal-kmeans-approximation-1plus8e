@@ -49,20 +49,6 @@ def assignment (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonempty) :
     Assignment (ClaudeAssignmentQuery.restrictedDistance I F) I.k :=
   assignmentOfTableVector I F (vector I F) (solveWord_spec I F hf).2.1
 
-theorem assignment_machine (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonempty) :
-    let w := restrictedInput (tableOf I) F
-    let out := true :: RationalMatrix.rowEncode (vector I F)
-    Nonempty (Turing.TM2OutputsInTime queryMachine.program.machine w (some out)
-      (queryMachine.time.eval w.length)) ∧ out.length ≤ queryMachine.lengthPolynomial.eval w.length := by
-  let w := restrictedInput (tableOf I) F
-  obtain ⟨he,-⟩ := solveWord_spec I F hf
-  have run := queryMachine.outputs w
-  have size := queryMachine.length_bound w
-  change Turing.TM2OutputsInTime queryMachine.program.machine w (some (solveWord w)) _ at run
-  change (solveWord w).length ≤ _ at size
-  exact ⟨⟨he ▸ run⟩,he ▸ size⟩
-
 #print axioms assignment
-#print axioms assignment_machine
 end
 end KMeansLP.MetricSolver

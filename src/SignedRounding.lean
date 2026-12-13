@@ -100,22 +100,6 @@ theorem raw_bound (E : Finset ι) (signed q X realized : Point ι)
   have gap : (∑ i ∈ E,realized i)<(∑ i ∈ E,signed i*q i)+3 := by linarith
   nlinarith only [reference,mul_lt_mul_of_pos_left gap hg]
 
-theorem star_unit {κ T : Type*} [DecidableEq κ] [DecidableEq T] (S : Finset κ)
-    (assignment : κ → Finset T) (owner : T → Option κ) (e : Id T κ) :
-    0 < flag e-((targets S assignment owner e).card:ℚ) →
-      flag e-((targets S assignment owner e).card:ℚ)=1 := by
-  cases e with
-  | direct i =>
-    change 0<1-((S.filter _).card:ℚ) → 1-((S.filter _).card:ℚ)=1
-    intro pos
-    have low : ((S.filter (fun s => i ∈ outside assignment owner s)).card:ℚ)<1 := by linarith
-    have zero : (S.filter (fun s => i ∈ outside assignment owner s)).card=0 := by
-      have h : (S.filter (fun s => i ∈ outside assignment owner s)).card < 1 := by exact_mod_cast low
-      omega
-    simp [zero]
-  | transport s t => simp [flag,targets]
-  | extra s => simp [flag,targets]
-
 #print axioms signed_change
 #print axioms raw_bound
 end KMeansSignedGrid
