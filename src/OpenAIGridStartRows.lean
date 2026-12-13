@@ -80,9 +80,7 @@ def priorCount (v : CopyData) :=
 variable {α : Type} [LinearOrder α]
 
 theorem count_read (F : Finset α) (c : α → ℕ) (i : α) (hi : i ∈ F) :
-    (F.sort.map c)[F.sort.idxOf i]?.getD 0 = c i := by
-  have b := List.idxOf_lt_length_iff.mpr ((Finset.mem_sort (· ≤ ·)).mpr hi)
-  simp [List.getElem?_map,List.getElem?_eq_getElem b,List.getElem_idxOf]
+    (F.sort.map c)[F.sort.idxOf i]?.getD 0 = c i := by simp_all
 
 theorem before_pos (F : Finset α) (a b : α) (ha : a ∈ F) (hb : b ∈ F) :
     F.sort.idxOf a < F.sort.idxOf b ↔ a < b := by

@@ -3,6 +3,7 @@ import ClaudeCentersSource
 import PivotCount
 import PhysicalSelection
 import BudgetedSelection
+import ClaudeCentersMachine
 
 /-!
 # The centers of the program's plan, read from state words
@@ -49,14 +50,7 @@ theorem range_map {k : ℕ} {α : Type*} (g : ℕ → α) :
     simp
 
 theorem any_ofFn {k : ℕ} {α : Type*} (f : Fin k → α) (p : α → Bool) :
-    (List.ofFn f).any p = true ↔ ∃ i, p (f i) = true := by
-  rw [List.any_eq_true]
-  constructor
-  · rintro ⟨a, ha, hp⟩
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-    exact ⟨i, hp⟩
-  · rintro ⟨i, hp⟩
-    exact ⟨f i, List.mem_ofFn.mpr ⟨i, rfl⟩, hp⟩
+    (List.ofFn f).any p = true ↔ ∃ i, p (f i) = true := by simp_all
 
 theorem zipWith_ofFn {k : ℕ} {α β γ : Type*} (g : α → β → γ) (a : Fin k → α) (b : Fin k → β) :
     List.zipWith g (List.ofFn a) (List.ofFn b) = List.ofFn (fun i => g (a i) (b i)) := by
@@ -82,9 +76,7 @@ theorem zipWith_flatten (g : Bool → Bool → Bool) : ∀ (L₁ L₂ : List (Li
       zipWith_flatten g L₁ L₂ h.2, List.zipWith_cons_cons, List.flatten_cons]
 
 theorem getD_ofFn {k : ℕ} (f : Fin k → Bool) (i : ℕ) :
-    (List.ofFn f)[i]?.getD false = if h : i < k then f ⟨i, h⟩ else false := by
-  rw [List.getElem?_ofFn]
-  split <;> rfl
+    (List.ofFn f)[i]?.getD false = if h : i < k then f ⟨i, h⟩ else false := by grind
 
 /-- The members of a mask, in increasing order, are the sorted elements of the set. -/
 theorem members_mask {k : ℕ} (C : Finset (Fin k)) :
@@ -108,9 +100,6 @@ theorem mask_eq_ofFn {k : ℕ} (C : Finset (Fin k)) (P : Fin k → Bool)
   congr 1
   funext i
   exact Bool.eq_iff_iff.mpr ((h i).trans (decide_eq_true_iff).symm)
-
-theorem length_mask {k : ℕ} (C : Finset (Fin k)) : (KMeansHistory.mask C).length = k := by
-  simp [KMeansHistory.mask]
 
 theorem getD_mask {k : ℕ} (C : Finset (Fin k)) (i : Fin k) :
     (KMeansHistory.mask C)[i.val]?.getD false = decide (i ∈ C) := by
@@ -341,7 +330,7 @@ theorem dropMeeting_mask (U : PreparedRun (Fin m) (Fin n) Δ) (d : Fin n → Fin
     (hD : ∀ j, j ∈ D ↔ j ∈ C ∧ Disjoint (U.initial.old i) (U.initial.old j)) :
     dropMeeting (ctxOf U d) i (KMeansHistory.mask C) = KMeansHistory.mask D := by
   unfold dropMeeting
-  rw [length_mask, range_map]
+  rw [KMeansRuntime.Sampler.mask_length, range_map]
   apply mask_eq_ofFn
   intro j
   rw [getD_mask, hD, Bool.and_eq_true, decide_eq_true_iff, Bool.not_eq_true', ← Bool.not_eq_true,
@@ -350,7 +339,7 @@ theorem dropMeeting_mask (U : PreparedRun (Fin m) (Fin n) Δ) (d : Fin n → Fin
 theorem setBit_mask (i : Fin n) (A B : Finset (Fin n)) (hB : ∀ j, j ∈ B ↔ j ∈ A ∨ j = i) :
     setBit i (KMeansHistory.mask A) = KMeansHistory.mask B := by
   unfold setBit
-  rw [length_mask, range_map]
+  rw [KMeansRuntime.Sampler.mask_length, range_map]
   apply mask_eq_ofFn
   intro j
   rw [getD_mask, hB, Bool.or_eq_true, decide_eq_true_iff, decide_eq_true_iff, Fin.ext_iff]
@@ -435,12 +424,6 @@ theorem scan_iterate {iC : DecidableEq (Copy (Fin m) Δ)} (U : PreparedRun (Fin 
       refine ⟨C', ?_⟩
       rw [hC', scan_empty, scan_empty]
 
-theorem foldl_const {α β : Type*} (g : α → α) : ∀ (l : List β) (s : α),
-    l.foldl (fun st _ => g st) s = g^[l.length] s
-  | [], _ => rfl
-  | _ :: l, s => by
-    rw [List.foldl_cons, foldl_const g l (g s), List.length_cons, Function.iterate_succ_apply]
-
 /-- `selectedMask` is the mask of the clients selected by `packClients`. -/
 theorem selectedMask_ctx {iF : DecidableEq (Fin m)} {iC : DecidableEq (Copy (Fin m) Δ)}
     (U : PreparedRun (Fin m) (Fin n) Δ) (d : Fin n → Fin n → ℚ)
@@ -457,7 +440,7 @@ theorem selectedMask_ctx {iF : DecidableEq (Fin m)} {iC : DecidableEq (Copy (Fin
     unfold KMeansHistory.mask
     simp
   unfold selectedMask
-  rw [hR, foldl_const]
+  rw [hR, KMeansRuntime.Centers.foldl_const']
   show ((scanStep (ctxOf U d))^[(members (KMeansHistory.mask R)).length]
     (KMeansHistory.mask R, List.replicate n false)).2 = _
   rw [h0, members_mask, List.length_map, Finset.length_sort]
@@ -475,11 +458,7 @@ theorem bundleCenter_le {F V : Type*} [LinearOrder F] (fallback : F) (site : V �
   · next h => exact absurd ⟨site t, Finset.mem_image_of_mem site ht⟩ h
 
 theorem bundleCenter_empty {F V : Type*} [LinearOrder F] (fallback : F) (site : V → F)
-    (N : Finset V) (h : ¬N.Nonempty) : bundleCenter fallback site N = fallback := by
-  unfold bundleCenter
-  split
-  · next h' => exact absurd (Finset.image_nonempty.mp h') h
-  · rfl
+    (N : Finset V) (h : ¬N.Nonempty) : bundleCenter fallback site N = fallback := by aesop
 
 theorem find?_range_least {k : ℕ} (p : ℕ → Bool) (g : ℕ) (hg : g < k) (hpg : p g = true)
     (hmin : ∀ f, p f = true → g ≤ f) : (List.range k).find? p = some g := by
@@ -490,11 +469,7 @@ theorem find?_range_least {k : ℕ} (p : ℕ → Bool) (g : ℕ) (hg : g < k) (h
   | true => exact absurd (hmin f hb) (Nat.not_le.mpr hf)
 
 theorem find?_range_none' {k : ℕ} (p : ℕ → Bool) (h : ∀ f, f < k → p f = false) :
-    (List.range k).find? p = none := by
-  rw [List.find?_range_eq_none]
-  intro f hf
-  rw [h f hf]
-  rfl
+    (List.range k).find? p = none := by simp_all
 
 theorem mem_members_ofFn {k : ℕ} (P : Fin k → Bool) (v : ℕ) :
     v ∈ members (List.ofFn P) ↔ ∃ i : Fin k, P i = true ∧ i.val = v := by

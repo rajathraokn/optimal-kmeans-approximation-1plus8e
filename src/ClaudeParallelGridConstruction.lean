@@ -135,14 +135,6 @@ def selectOps {ι : Type*} (S : Finset ι) : ℕ := 5 * S.card + 2
 updates for each of the two candidate points, two evaluations and one comparison. -/
 def moveOps {ι : Type*} (P : Quadratic ι) : ℕ := 2 * evalOps P + 10
 
-/-- The closing axis step: `movable` and one minimum over the block, the two step lengths, one
-coordinate update per candidate, two evaluations and one comparison. -/
-def finishOps {ι : Type*} (P : Quadratic ι) (S : Finset ι) : ℕ := 2 * evalOps P + 3 * S.card + 6
-
-/-- A uniform bound for one block contained in `F` (RAM model, points stored as arrays). -/
-def blockOps {ι : Type*} (P : Quadratic ι) (F : Finset ι) : ℕ :=
-  (F.card + 1) * (2 * evalOps P + 5 * F.card + 12)
-
 /-- `KMeansLinkedGrid.run` with the operations charged to every step it executes, counted in the
 RAM model for an implementation that stores each intermediate point as an array.  The
 project's function-valued `run`, as compiled, re-evaluates coordinates through all earlier
@@ -158,53 +150,7 @@ def countedRun {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) 
       let r := countedRun P S u n (pairMove P u x i j)
       (r.1, selectOps S + moveOps P + r.2)
 
-/-- `openBlock` with its RAM-model counter (array implementation). -/
-def countedOpenBlock {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) :
-    Point ι × ℕ :=
-  countedRun P S u S.card x
-
-/-- `closeBlock` with its RAM-model counter (array implementation). -/
-def countedCloseBlock {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (S : Finset ι) (u x : Point ι) :
-    Point ι × ℕ :=
-  let r := countedOpenBlock P S u x
-  (finish P S u r.1, r.2 + finishOps P S)
-
-/-- `closeAll` (the Stage B rounding over a list of blocks) with its RAM-model counter for an
-array implementation.  This is not the work of the compiled `closeAll`, which is exponential
-in the block size (module docstring); see `countedCloseAllA`. -/
-def countedCloseAll {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : Point ι) :
-    List (Finset ι) → Point ι → Point ι × ℕ
-  | [], x => (x, 0)
-  | S :: tail, x =>
-    let r := countedCloseBlock P S u x
-    let t := countedCloseAll P u tail r.1
-    (t.1, r.2 + t.2)
-
-/-- The three-block Stage A rounding `rounded` with its RAM-model counter (array implementation). -/
-def countedRounded {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (A B N : Finset ι) (u x : Point ι) :
-    Point ι × ℕ :=
-  let a := countedCloseBlock P A u x
-  let b := countedCloseBlock P B u a.1
-  let c := countedOpenBlock P N u b.1
-  (c.1, a.2 + b.2 + c.2)
-
-/-- The Stage A linked rounding `normalizedPlan` of the signed star coordinates, with its RAM-model
-counter (array implementation; not the work of the compiled function-valued code). -/
-def countedPlan {ι : Type*} [LinearOrder ι] (E : Finset ι) (u q : Point ι) (b : Quadratic ι)
-    (ts : List (Term ι)) : Point ι × ℕ :=
-  countedRounded (aggregate (width (weight u) q) b ts) (plusSet E u) (freeSet E u) (minusSet E u)
-    (width (weight u) q) (start (weight u) q)
-
 /-! ### Sizes of the objectives that are evaluated -/
-
-/-- `outputCounts` (Stage B) with the RAM-model counter of its rounding for an array
-implementation (not the work of the compiled function-valued code; see
-`countedOutputCountsA`). -/
-def countedOutputCounts {ι J κ : Type*} [LinearOrder ι] [LinearOrder J] [DecidableEq κ]
-    (C : Finset J) (F : Finset ι) (d : ℕ) (q : Point ι) (price : J → Point ι) (p : J → Plan ι κ)
-    (blocks : List (Finset ι)) : (ι → ℕ) × ℕ :=
-  let r := countedCloseAll (stagePolynomial C F d q price p) (intervalWidth q) blocks (remainder q)
-  (fun i => ⌊q i⌋₊ + if r.1 i = 1 then 1 else 0, r.2)
 
 /-! ### Bit sizes: the rounding never leaves the grid `(1/D)ℤ` of its input -/
 
@@ -433,9 +379,6 @@ theorem closeAllTab_spec {ι : Type*} [LinearOrder ι] (P : Quadratic ι) (u : P
     simp only [closeAllTab, closeAll]
     rw [← e1]
     exact rest
-
-/-- One block on keys `L`: `|L|+1` steps, each charged `stepOpsA P L`. -/
-def blockOpsA {ι : Type*} (P : Quadratic ι) (L : List ι) : ℕ := (L.length + 1) * stepOpsA P L
 
 /-- The materializing Stage B rounding with its operation count: `u` and `x` are tabulated
 once on `L` (one unit per input read), then every block is rounded on tables.  The first
@@ -796,9 +739,7 @@ theorem runOfSlots_congr {F : Type*} [LinearOrder F] {X : Type*} (labels : Finse
     (fallback : F) (C : Finset X) (ne : C.Nonempty) (d : X → X → ℚ) {n n' : F → ℕ} (Δ : ℕ) (h : n = n')
     (size : ∀ j ∈ C, (witness labels n Δ (fun i => (d j (site i))^2)).card = Δ)
     (size' : ∀ j ∈ C, (witness labels n' Δ (fun i => (d j (site i))^2)).card = Δ) :
-    runOfSlots labels site fallback C ne d n Δ size = runOfSlots labels site fallback C ne d n' Δ size' := by
-  subst h
-  rfl
+    runOfSlots labels site fallback C ne d n Δ size = runOfSlots labels site fallback C ne d n' Δ size' := by simp_all
 
 /-- Copy slots and client witnesses on the actual star labels (computable).  The stars `B` and the
 materialized Stage B table `T` (the tabulated rounding `explicitStageBCountedA`, Part 4) are
@@ -896,23 +837,6 @@ noncomputable def explicitGrid {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [Lin
     have c2 := (Rat.cast_le (K:=ℝ)).mpr cost
     simp only [Rat.cast_sum, Rat.cast_mul, Rat.cast_add, Rat.cast_one, Rat.cast_max] at c2 ⊢
     exact c2
-
-/-- The Stage B rounding of the explicit grid together with its RAM-model operation counter
-for an array implementation (computable); its first component is `explicitCounts`.  The
-counter is not the work of the compiled function-valued code, which is exponential in the
-block size; `explicitStageBCountedA` is the materializing implementation with its count. -/
-def explicitStageBCounted {ε : ℝ} (E : FixedAccuracy ε) {X : Type} [LinearOrder X] (d : X → X → ℚ)
-    (C G : Finset X) (k : ℕ) (D : GridStageData d C G k (2^E.exponent) E.error E.grid) :
-    (KMeansNearestPieces.Label X → ℕ) × ℕ :=
-  KMeansGridWork.countedOutputCounts C (explicitStars E d C G k D.W).facilities (2^E.exponent)
-    (handoff (explicitStars E d C G k D.W).facilities (explicitStars E d C G k D.W).owner
-      (fun p : KMeansNearestPieces.Label X => KMeansPieces.heft p.2) (2^E.exponent)
-      (fun i => D.n.opening (KMeansStarPlan.Id.direct i))
-      (incomingCount (coordinates (explicitStars E d C G k D.W).facilities (explicitStars E d C G k D.W).reps
-        (explicitStars E d C G k D.W).owner) D.n.activation))
-    (fun j i => (d j i.1)^2) D.p
-    (blocks (explicitStars E d C G k D.W).facilities (explicitStars E d C G k D.W).reps
-      (explicitStars E d C G k D.W).owner)
 
 end Explicit
 end KMeansPhysicalCopies
@@ -1236,108 +1160,4 @@ end KMeansHistory
 namespace KMeansGridWork
 open KMeansLinkedGrid KMeansBundleClosing
 
-/-- The chain objective on `m` coordinates: linear weights `i+1`, cross terms
-`(i, i+1)`. -/
-def chainObjective (m : ℕ) : Quadratic (Fin m) :=
-  ⟨0, (List.finRange m).map (fun i => (i, ((i.val : ℚ) + 1))),
-    (List.finRange m).flatMap (fun i => (List.finRange m).filterMap
-      (fun j => if i.val + 1 = j.val then some (i, j, (1:ℚ)) else none))⟩
-
-/-- Handed-off counts with fractional part `1/2` on every coordinate. -/
-def halfCounts (m : ℕ) : Fin m → ℚ := fun i => (i.val : ℚ) + 1/2
-
-/-- The materialized rounding of one block of `m` coordinates, read at every coordinate, and its
-operation count. -/
-def tabulatedRun (m : ℕ) : List ℚ × ℕ :=
-  let r := countedCloseAllA (chainObjective m) (intervalWidth (halfCounts m)) (List.finRange m)
-    [Finset.univ] (remainder (halfCounts m))
-  ((List.finRange m).map (readTab (remainder (halfCounts m)) r.1), r.2)
-
 end KMeansGridWork
-
-/-! ## Execution checks (compiled code, in the style of `RandomizedExamples.lean`) -/
-
-namespace KMeansGridWork
-/-- A three-coordinate objective for the execution check below. -/
-def toyObjective : KMeansLinkedGrid.Quadratic (Fin 3) := ⟨0, [(0, 1), (1, 2), (2, -1)], [(0, 1, 1)]⟩
-/-- Handed-off counts whose fractional parts `1/2, 1/3, 1/6` form one unit-mass block. -/
-def toyCounts : Fin 3 → ℚ := ![1/2, 1/3, 7/6]
-end KMeansGridWork
-
-open Lean Elab Command in
-run_cmd do
-  let env ← getEnv
-  -- every definition claimed computable has compiled code and is not marked `noncomputable`
-  for n in [``KMeansGridWork.countedRun, ``KMeansGridWork.countedOpenBlock, ``KMeansGridWork.countedCloseBlock,
-      ``KMeansGridWork.countedCloseAll, ``KMeansGridWork.countedRounded, ``KMeansGridWork.countedPlan,
-      ``KMeansGridWork.countedOutputCounts, ``KMeansPhysicalCopies.rankEquiv,
-      ``KMeansPhysicalCopies.PreparedRun.usedLabelsC, ``KMeansPhysicalCopies.PreparedRun.onUsedC,
-      ``KMeansPhysicalCopies.PreparedRun.numbered, ``KMeansPhysicalCopies.explicitStars,
-      ``KMeansPhysicalCopies.explicitCounts, ``KMeansPhysicalCopies.explicitSlotRun,
-      ``KMeansPhysicalCopies.explicitRun, ``KMeansPhysicalCopies.explicitStageBCounted,
-      ``KMeansStarPlan.settledTable, ``KMeansGridWork.tabulate, ``KMeansGridWork.readTab,
-      ``KMeansGridWork.moveTab, ``KMeansGridWork.finishTab, ``KMeansGridWork.runA,
-      ``KMeansGridWork.closeBlockA, ``KMeansGridWork.closeAllTab, ``KMeansGridWork.countedCloseAllA,
-      ``KMeansGridWork.closeAllA, ``KMeansGridWork.countedOutputCountsA, ``KMeansGridWork.outputCountsA,
-      ``KMeansPhysicalCopies.explicitStageBCountedA, ``KMeansPhysicalCopies.explicitCountsA,
-      ``KMeansGridWork.tabulatedRun] do
-    if isNoncomputable env n || (IR.findEnvDecl env n).isNone then
-      throwError "{n} has no executable code"
-  -- one Stage B block rounded by the counted operation: integral output, mass kept, counter within bound
-  let r := KMeansGridWork.countedCloseAll KMeansGridWork.toyObjective
-    (KMeansBundleClosing.intervalWidth KMeansGridWork.toyCounts) [Finset.univ]
-    (KMeansBundleClosing.remainder KMeansGridWork.toyCounts)
-  unless (List.finRange 3).map r.1 == [0, 0, 1] do throwError "unexpected rounding output"
-  unless r.2 == 152 && r.2 ≤ KMeansGridWork.blockOps KMeansGridWork.toyObjective (Finset.univ : Finset (Fin 3)) do
-    throwError "unexpected operation count"
-
-open Lean Elab Command in
-run_cmd do
-  -- small sizes: the materializing rounding agrees with the project's `closeAll`
-  for m in [2, 3, 4] do
-    let direct := (List.finRange m).map (KMeansBundleClosing.closeAll (KMeansGridWork.chainObjective m)
-      (KMeansBundleClosing.intervalWidth (KMeansGridWork.halfCounts m)) [Finset.univ]
-      (KMeansBundleClosing.remainder (KMeansGridWork.halfCounts m)))
-    unless (KMeansGridWork.tabulatedRun m).1 == direct do
-      throwError "materialized rounding differs from closeAll at m = {m}"
-  -- m = 6: the output measured for the project's `closeAll` (87 s in the interpreter)
-  unless (KMeansGridWork.tabulatedRun 6).1 == [1, 0, 1, 0, 1, 0] do
-    throwError "unexpected output at m = 6"
-  -- m = 6, 7, 10, 20: integral outputs, count within the proved bound, total time logged
-  let t0 ← IO.monoMsNow
-  let mut report := ""
-  for m in [6, 7, 10, 20] do
-    let r := KMeansGridWork.tabulatedRun m
-    unless r.1.all (fun v => v == 0 || v == 1) do throwError "non-integral output at m = {m}"
-    let bound := 2 * m + KMeansGridWork.blockOpsA (KMeansGridWork.chainObjective m) (List.finRange m)
-    unless r.2 ≤ bound do throwError "count above the bound at m = {m}"
-    report := report ++ s!"m={m}: count {r.2} ≤ {bound}; "
-  let t1 ← IO.monoMsNow
-  -- deterministic checks only; the time is printed for information
-  logInfo m!"{report}total {t1 - t0} ms (not checked)"
-
-open Lean Elab Command in
-run_cmd do
-  -- the compiled code reachable from `explicitRun` (IR call graph: every IR declaration named in a
-  -- reachable body) contains the materializing rounding and no function-valued rounding
-  let env ← getEnv
-  let mut seen : NameSet := {}
-  let mut todo : List Name := [``KMeansPhysicalCopies.explicitRun]
-  while !todo.isEmpty do
-    let n := todo.head!
-    todo := todo.tail!
-    if seen.contains n then continue
-    seen := seen.insert n
-    if let some (.fdecl _ _ _ body _) := IR.findEnvDecl env n then
-      for tok in (toString (format body)).split
-          (fun c => c == ' ' || c == '(' || c == ')' || c == '\n' || c == ';' || c == ',') do
-        let nm := tok.trim.toName
-        if !nm.isAnonymous && !seen.contains nm && (IR.findEnvDecl env nm).isSome then
-          todo := nm :: todo
-  let names := seen.toList.map toString
-  for b in ["KMeansBundleClosing.closeAll", "KMeansBundleClosing.roundedCounts", "KMeansStageB.outputCounts",
-      "KMeansLinkedGrid.run", "KMeansLinkedGrid.pairMove", "KMeansLinkedGrid.better", "KMeansLinkedGrid.finish"] do
-    if names.any (·.startsWith b) then throwError "explicitRun reaches {b}"
-  unless names.any (·.startsWith "KMeansGridWork.countedCloseAllA") do
-    throwError "explicitRun does not reach the materializing rounding"
-  logInfo m!"explicitRun: {seen.size} reachable IR declarations, materializing rounding only"

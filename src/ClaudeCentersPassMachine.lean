@@ -208,10 +208,7 @@ noncomputable def onesW_computes {f : List Bool → List Bool} (hf : PolyCompute
     ((const_computes []).pair (maskIndices_computes hf)))
   exact h
 
-theorem map_true {α : Type*} (l : List α) : l.map (fun _ => true) = List.replicate l.length true := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => rw [List.map_cons, ih, List.length_cons, List.replicate_succ]
+theorem map_true {α : Type*} (l : List α) : l.map (fun _ => true) = List.replicate l.length true := by simp_all
 
 theorem onesW_eq (cm : List Bool) : onesW cm = List.replicate (members cm).length true := by
   rw [onesW, maskIndices_members, concat_bits, map_true, List.length_map]

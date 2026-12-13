@@ -11,10 +11,7 @@ def copySlots [DecidableEq F] (Δ : ℕ) (f : F) : Finset (Copy F Δ) := {f} ×�
 def integralSites [DecidableEq F] (A : Finset (Copy F Δ)) : Finset F :=
   (A.image Prod.fst).filter fun f => copySlots Δ f ⊆ A
 
-theorem copySlots_eq [DecidableEq F] (Δ : ℕ) (f : F) : copySlots Δ f=slots Δ f := by
-  ext x
-  cases x
-  simp [copySlots,slots]
+theorem copySlots_eq [DecidableEq F] (Δ : ℕ) (f : F) : copySlots Δ f=slots Δ f := by aesop
 
 theorem integralSites_eq [DecidableEq F] (A : Finset (Copy F Δ)) :
     integralSites A=fullSites A := by

@@ -6,9 +6,7 @@ open scoped BigOperators
 variable {E : Type*} [DecidableEq E]
 
 theorem inter_sum (U S : Finset E) (f : E → ℝ) :
-    (∑ i ∈ U ∩ S, f i) = ∑ i ∈ U, if i ∈ S then f i else 0 := by
-  rw [← Finset.sum_filter]
-  congr 1
+    (∑ i ∈ U ∩ S, f i) = ∑ i ∈ U, if i ∈ S then f i else 0 := by simp_all
 
 theorem score_expansion (U S : Finset E) (a m : E → ℝ) (w : E → E → ℝ) :
     score a m w (U ∩ S) = (∑ i ∈ U, (a i-m i)*chi {i} S)+

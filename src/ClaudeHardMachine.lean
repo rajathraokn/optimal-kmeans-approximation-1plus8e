@@ -1,5 +1,6 @@
 import ClaudeHardSource
 import ClaudeFieldContext
+import ClaudeCentersMachine
 
 /-!
 # Machines for the sampler's hard test and empty answer on the restricted input
@@ -49,12 +50,6 @@ private noncomputable def notB {p : List Bool → Bool} (hp : PolyComputes (fun 
   convert h using 1
   funext x
   cases p x <;> rfl
-
-private theorem copies_false (n : ℕ) :
-    RepeatedAppend.copies n [false] = List.replicate n false := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [RepeatedAppend.copies, ih, List.replicate_succ']
 
 /-! ## The number of set bits, in binary -/
 
@@ -160,7 +155,7 @@ private theorem subsetMask_word (a b : List Bool) :
       WordList.Zip.run (pairBits (explode a,
         explode (b ++ RepeatedAppend.copies a.length [false])))))) = []) := by
   rw [explode_eq, explode_eq, WordList.Zip.run_encode, WordList.mapWith_encode, concatWords_encode,
-    violation_words, copies_false, flatten_violations]
+    violation_words, KMeansRuntime.Centers.copies_false, flatten_violations]
   exact subsetMask_zip a b a.length (Nat.le_add_left _ _)
 
 /-- The inclusion test `subsetMask` on any two words. -/
@@ -229,7 +224,7 @@ def easyOf (w : List Bool) : List Bool := emptyMask (facMaskOf w).length
 
 noncomputable def easyOf_computes : PolyComputes easyOf := by
   have h := UnaryResources.copy_computes facMaskOf_computes (const_computes [false])
-  simp only [copies_false] at h
+  simp only [KMeansRuntime.Centers.copies_false] at h
   exact h
 
 /-! ## The sampler's hard test and easy answer, for `ctxM := id` -/

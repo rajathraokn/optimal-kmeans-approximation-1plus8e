@@ -33,10 +33,7 @@ def RawObjective.terms (J : RawObjective ι κ) (β q : Point ι) : List (Marked
 
 omit [LinearOrder ι] [LinearOrder κ] in
 private theorem sum_pair (l : List α) (f g : α → ℚ) :
-    (l.map (fun t => f t+g t)).sum=(l.map f).sum+(l.map g).sum := by
-  induction l with
-  | nil => simp
-  | cons a xs ih => simp only [List.map_cons,List.sum_cons,ih]; ring
+    (l.map (fun t => f t+g t)).sum=(l.map f).sum+(l.map g).sum := by simp_all
 
 /-- Translating the raw-count polynomial into a normalized marked
 objective preserves the charge of every integral activation table. -/

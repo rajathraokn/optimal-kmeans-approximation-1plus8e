@@ -1,18 +1,13 @@
 import PivotCompression
 import FiniteSupport
+import StarChords
 
 namespace KMeansPivot
 open KMeansSupport
 open scoped BigOperators
 
 private theorem index_sum (L : List X) (f : X → ℚ) :
-    (∑ i : Fin L.length, f (L.get i)) = (L.map f).sum := by
-  rw [← List.sum_ofFn, ← List.ofFn_get L] at *
-  simp
-
-private theorem sorted_sum [LinearOrder ι] (S : Finset ι) (f : ι → ℚ) :
-    ((S.sort (· ≤ ·)).map f).sum = ∑ i ∈ S, f i := by
-  rw [((Finset.sort_perm_toList S (· ≤ ·)).map f).sum_eq, Finset.sum_map_toList]
+    (∑ i : Fin L.length, f (L.get i)) = (L.map f).sum := by simp_all
 
 /-- Executable rational Carathéodory compression on indexed input atoms.
 The extra row preserves total mass; ties in pivot selection use the input order. -/
@@ -32,7 +27,7 @@ def compressLaw (L : Law X) (features : List (X → ℚ)) (valid : IsLaw L) :
     exact ⟨i, (Finset.mem_sort _).mp hi, eq⟩
   have total : (M.map Prod.fst).sum = 1 := by
     have e := Z.val.preserves (fun _ => 1) (List.mem_cons_self ..)
-    rw [show (M.map Prod.fst).sum = ∑ i ∈ T, u i by simpa [M,pair,Function.comp_def] using sorted_sum T u]
+    rw [show (M.map Prod.fst).sum = ∑ i ∈ T, u i by simpa [M,pair,Function.comp_def] using KMeansStarPlan.sorted_sum T u]
     simpa only [moment,one_mul] using e.trans (by
       simp only [moment,one_mul]
       exact (index_sum L Prod.fst).trans valid.2)
@@ -48,7 +43,7 @@ def compressLaw (L : Law X) (features : List (X → ℚ)) (valid : IsLaw L) :
     have e := Z.val.preserves (obs f) (List.mem_cons_of_mem _ (List.mem_map_of_mem hf))
     calc
       mean M f = ∑ i ∈ T, u i * obs f i := by
-        simpa [mean,M,pair,obs,Function.comp_def] using sorted_sum T (fun i => u i * obs f i)
+        simpa [mean,M,pair,obs,Function.comp_def] using KMeansStarPlan.sorted_sum T (fun i => u i * obs f i)
       _ = ∑ i : Fin L.length, w i * obs f i := by simpa only [moment, mul_comm] using e
       _ = mean L f := index_sum L (fun a => a.1 * f a.2)
 

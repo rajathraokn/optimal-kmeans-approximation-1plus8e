@@ -236,10 +236,7 @@ theorem Aword_spec {n : ℕ} {C F : Finset (Fin n)} (i : Row C F) (v : Col C F) 
 
 theorem rhsKWord_spec {n : ℕ} {C F : Finset (Fin n)} {ctx : List Bool} {k : ℕ}
     (hk : ctxK ctx = BinaryRational.encode (k : ℚ)) (i : Row C F) :
-    rhsKWord ctx (rowW i) = BinaryRational.encode (rhs k i) := by
-  rcases i with a | q | u | f | q | f <;>
-    simp only [rowW, sumW, rhsKWord, hdB, List.head?_cons, Option.getD_some, List.tail_cons,
-      Bool.false_eq_true, ↓reduceIte, rhs, hk] <;> rfl
+    rhsKWord ctx (rowW i) = BinaryRational.encode (rhs k i) := by aesop
 
 theorem objWord_spec {n : ℕ} {C F : Finset (Fin n)} {ctx : List Bool} {d : Fin n → Fin n → ℚ}
     {k Q : ℕ} (h : CtxOK ctx n d k Q) (v : Col C F) :

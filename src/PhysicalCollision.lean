@@ -9,9 +9,7 @@ open scoped BigOperators Classical
 noncomputable section
 
 private theorem index_sum {T : Type*} (L : List T) (f : T → ℝ) :
-    ∑ i : Fin L.length, f (L.get i) = (L.map f).sum := by
-  rw [← List.sum_ofFn, ← List.ofFn_get L] at *
-  simp
+    ∑ i : Fin L.length, f (L.get i) = (L.map f).sum := by simp_all
 
 private theorem event_index {T : Type*} (L : KMeansHistory.Law T) (event : T → Prop) :
     (∑ i : Fin L.atoms.length, if event (L.atoms.get i).2 then ((L.atoms.get i).1:ℝ) else 0) =

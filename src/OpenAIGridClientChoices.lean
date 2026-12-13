@@ -77,9 +77,7 @@ theorem candidate_exact (x : Instance) (h M : ℚ) (c s : Fin x.I.clients.card) 
     dite_eq_left c.isLt,dite_eq_left s.isLt,Option.getD_some,pow_two,Bool.decide_and]
 
 private theorem scan_map {α β} (l : List α) (f : α → β) (test : β → Bool) (a : α) :
-    (((l.map f).filter test).head?).getD (f a) = f (((l.filter (test ∘ f)).head?).getD a) := by
-  rw [List.head?_filter,List.find?_map,List.head?_filter]
-  cases l.find? (test ∘ f) <;> rfl
+    (((l.map f).filter test).head?).getD (f a) = f (((l.filter (test ∘ f)).head?).getD a) := by simp_all
 
 private theorem order_sort {α β : Type*} [LinearOrder α] [LinearOrder β] (e : α ↪o β) (S : Finset α) :
     S.sort.map e = (S.image e).sort := by

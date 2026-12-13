@@ -1,4 +1,5 @@
 import ClaudeFieldEntry
+import ClaudeGuessBridge
 
 /-!
 # Reading the restricted input
@@ -118,11 +119,6 @@ private theorem matrixWordOf_restricted (T : Table) (F : Finset (Fin T.n)) :
     bodyOf_restricted, facMaskOf_restricted]
   exact List.drop_left' (by simp only [List.length_append, mask_length])
 
-private theorem matrix_flatten (M : List (List ℚ)) :
-    (M.map rowEncoding).flatten = (M.flatten.map ratWord).flatten := by
-  rw [List.map_flatten, List.flatten_flatten, List.map_map]
-  rfl
-
 private theorem ratHead_ratWord (q : ℚ) (rest : List Bool) :
     ratHead (ratWord q ++ rest) = BinaryRational.encode q := by
   rw [ratWord_append_bits]
@@ -148,7 +144,7 @@ private theorem encode_length_le (q : ℚ) :
 private theorem flatOf_restricted (T : Table) (F : Finset (Fin T.n)) :
     flatOf (restrictedInput T F) =
       WordList.encode (T.matrix.flatten.map BinaryRational.encode) := by
-  rw [flatOf, matrixWordOf_restricted, matrix_flatten]
+  rw [flatOf, matrixWordOf_restricted, KMeansRuntime.Guess.matrix_flatten]
   exact streamWords_encode ratWord BinaryRational.encode ratHead ratTail ratHead_ratWord
     ratTail_ratWord ratWord_ne_nil encode_length_le _
 

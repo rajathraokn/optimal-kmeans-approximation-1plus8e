@@ -1,4 +1,5 @@
 import OpenAIGridClientCharges
+import OpenAIGridOrderedPoints
 
 namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput KMeansStarPlan KMeansConcreteBundles
@@ -26,18 +27,6 @@ def penaltyParams (δ γ g : ℚ) (z : GeometryData) : List SquareParams :=
   · fun_prop (disch := assumption)
   · exact Poly.comp idsTrue_poly (g:=fun v : GeometryData => v.2) (by fun_prop)
 
-private theorem sortImage {α β : Type*} [LinearOrder α] [LinearOrder β] (S : Finset α) (e : α ↪o β) :
-    S.sort.map e = (S.image e).sort := by
-  apply List.SortedLT.eq_of_mem_iff
-  · rw [List.sortedLT_iff_pairwise,List.pairwise_map]
-    exact S.sortedLT_sort.pairwise.imp (fun h => e.strictMono h)
-  · exact (S.image e).sortedLT_sort
-  · intro j; simp only [List.mem_map,Finset.mem_sort,Finset.mem_image]
-
-private theorem repSort (x : Instance) (h M δ : ℚ) :
-    (x.repSet h M).sort.map (fun s => (enum x.I.clients s : Fin x.I.n)) = (x.setup h M δ).reps.sort := by
-  rw [setup_reps]; exact sortImage (x.repSet h M) (x.I.clients.orderEmbOfFin rfl)
-
 def numbers {ι κ : Type*} (t : MassTerm ι κ) : SquareParams := (t.g,t.center,t.weight)
 
 theorem nearParams_exact (x : Instance) (h M δ g p0 L ν : ℚ) (hδ : 0 ≤ δ) (j : Fin x.I.clients.card) :
@@ -53,7 +42,7 @@ theorem nearParams_exact (x : Instance) (h M δ g p0 L ν : ℚ) (hδ : 0 ≤ δ
   · unfold numbers
     rw [freeMass_exact x h M δ hδ j]
   · change (idsTrue (SparseGraph.ListOperation.setView _)).map _ = _
-    rw [ids_sorted,←repSort x h M δ]
+    rw [ids_sorted,←KMeansLP.GridEncoding.repOrder x h M δ]
     simp only [List.map_map,Function.comp_def]
     erw [List.map_map]
     apply List.map_congr_left
@@ -68,7 +57,7 @@ theorem penaltyParams_exact (x : Instance) (h M δ γ g : ℚ) (hδ : 0 ≤ δ) 
   dsimp only
   unfold penaltyParams penaltyObjective
   change (idsTrue (SparseGraph.ListOperation.setView _)).map _ = _
-  rw [ids_sorted,←repSort x h M δ]
+  rw [ids_sorted,←KMeansLP.GridEncoding.repOrder x h M δ]
   simp only [List.map_map,Function.comp_def]
   erw [List.map_map]
   apply List.map_congr_left

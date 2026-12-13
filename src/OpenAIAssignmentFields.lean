@@ -13,9 +13,7 @@ private abbrev Reader (q : Question) (S : Type) := (x : Fin q.cols → ℚ) → 
 private theorem read_cast {q r : Question} (he : q = r) {S : Type}
     (f : Reader r S) (x : Fin q.cols → ℚ) (ok : RowsOK q x) :
     (Eq.mpr (congrArg (fun z => Reader z S) he) f) x ok =
-       f (fun j => x (j.cast (congrArg Question.cols he.symm))) (by subst r; exact ok) := by
-  subst r
-  rfl
+       f (fun j => x (j.cast (congrArg Question.cols he.symm))) (by subst r; exact ok) := by aesop
 
 private theorem and_value {a b : Prop} {T : Sort u} (h : a ∧ b) (f : a → b → T) :
     And.rec f h = f h.1 h.2 := by cases h; rfl

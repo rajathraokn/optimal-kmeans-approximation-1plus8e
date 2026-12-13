@@ -2,7 +2,6 @@ import PivotUpdates
 open KMeansHistory hiding Law
 namespace KMeansPhysicalCopies
 open KMeansRounding
-open private KMeansPhysicalCopies.at_start from PhysicalHistories
 open private KMeansPhysicalCopies.selectedActions from PivotPhysical
 variable {F C : Type*} {Δ : ℕ} [DecidableEq F] [LinearOrder (Copy F Δ)]
   [LinearOrder (Copy F Δ × Copy F Δ)] [LinearOrder (Action F Δ)]

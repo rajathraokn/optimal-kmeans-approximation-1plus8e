@@ -1,6 +1,7 @@
 import ClaudeFinishMachine
 import ClaudeGuessBridge
 import RandomizedAlgorithm
+import ClaudeSamplerBridge
 
 /-!
 # The finishing word of the coded answers
@@ -71,8 +72,6 @@ theorem minQ_spec (l : List ℚ) (hl : l ≠ []) : minQ l ∈ l ∧ ∀ x ∈ l,
 section Masks
 variable {n : ℕ}
 
-theorem length_mask (S : Finset (Fin n)) : (mask S).length = n := by simp [mask]
-
 theorem bit_mask (S : Finset (Fin n)) (i : Fin n) : bit (mask S) i.val = true ↔ i ∈ S := by
   simp [bit, mask, i.isLt]
 
@@ -83,12 +82,9 @@ theorem bit_mask_false (S : Finset (Fin n)) (i : Fin n) :
 
 theorem length_mOfFn (p : ℕ → Bool) : (mOfFn n p).length = n := by simp [mOfFn]
 
-private theorem bit_mOfFn_explicit (p : ℕ → Bool) (i : ℕ) (h : i < n) : bit (mOfFn n p) i = p i := by
-  simp [bit, mOfFn, h]
-
 theorem eq_mask {l : List Bool} {S : Finset (Fin n)} (hl : l.length = n)
     (h : ∀ i : Fin n, bit l i.val = true ↔ i ∈ S) : l = mask S := by
-  apply List.ext_getElem (by rw [hl, length_mask])
+  apply List.ext_getElem (by rw [hl, KMeansRuntime.Sampler.mask_length])
   intro i h1 h2
   have hi : i < n := hl ▸ h1
   have hb := h ⟨i, hi⟩
@@ -99,7 +95,7 @@ theorem eq_mask {l : List Bool} {S : Finset (Fin n)} (hl : l.length = n)
 
 theorem mOfFn_mask (p : ℕ → Bool) (S : Finset (Fin n))
     (h : ∀ i : Fin n, p i.val = true ↔ i ∈ S) : mOfFn n p = mask S :=
-  eq_mask (length_mOfFn p) (fun i => by rw [bit_mOfFn_explicit p i.val i.isLt]; exact h i)
+  eq_mask (length_mOfFn p) (fun i => by rw [KMeansRuntime.Finish.bit_mOfFn i.isLt]; exact h i)
 
 theorem mask_empty : mOfFn n (fun _ => false) = mask (∅ : Finset (Fin n)) :=
   mOfFn_mask _ _ (fun i => by simp)
@@ -148,7 +144,7 @@ theorem idxs_mask (S : Finset (Fin n)) : idxs (mask S) = (S.sort (· ≤ ·)).ma
   · exact List.pairwise_lt_range.sublist List.filter_sublist
   · exact (Finset.sortedLT_sort S).pairwise.map Fin.val (fun a b h => h)
   · intro v
-    simp only [idxs, List.mem_filter, List.mem_range, length_mask, List.mem_map, Finset.mem_sort]
+    simp only [idxs, List.mem_filter, List.mem_range, KMeansRuntime.Sampler.mask_length, List.mem_map, Finset.mem_sort]
     constructor
     · rintro ⟨hv, hb⟩
       exact ⟨⟨v, hv⟩, (bit_mask S ⟨v, hv⟩).mp hb, rfl⟩
@@ -554,7 +550,7 @@ theorem finishWord_answers (I : MetricInput) (t c : ℕ)
   dsimp only
   rw [hans]
   simp only [List.map_cons, List.head?_cons, Option.getD_some, firstWord_pairWord]
-  rw [hm, hk, hc, hf, hr, bitsValue_encodeNat, length_mask]
+  rw [hm, hk, hc, hf, hr, bitsValue_encodeNat, KMeansRuntime.Sampler.mask_length]
   exact exactW_encode I t c (p0 :: rest)
 
 /-- The finishing map on the coded answers: `finishWord t c` of the word list of the pairs. On

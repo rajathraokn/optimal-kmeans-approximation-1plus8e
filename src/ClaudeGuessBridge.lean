@@ -59,11 +59,6 @@ theorem firstWord_encode (I : MetricInput) :
 theorem dim_encode (I : MetricInput) : bitsValue (firstWord I.encode) = I.n := by
   rw [firstWord_encode, bitsValue_encodeNat]
 
-theorem n_le_encode (I : MetricInput) : I.n ≤ I.encode.length := by
-  have h := (KMeansLP.QueryBridge.tableOf I).n_le_encode
-  rw [KMeansLP.QueryBridge.encode_tableOf] at h
-  exact h
-
 private theorem flatten_units (n m : ℕ) :
     ((List.range m).map (fun i => if n ≤ i then ([] : List Bool) else [true])).flatten =
       List.replicate (min n m) true := by
@@ -78,7 +73,7 @@ private theorem flatten_units (n m : ℕ) :
       simp [h, h1, h2, List.replicate_succ']
 
 theorem unaryN_encode (I : MetricInput) : unaryN I.encode = List.replicate I.n true := by
-  rw [unaryN, dim_encode, flatten_units, Nat.min_eq_left (n_le_encode I)]
+  rw [unaryN, dim_encode, flatten_units, Nat.min_eq_left (KMeansHistory.MetricInput.dimension_length I)]
 
 theorem mask_univ (n : ℕ) :
     KMeansLP.QueryInput.mask (Finset.univ : Finset (Fin n)) = List.replicate n true := by

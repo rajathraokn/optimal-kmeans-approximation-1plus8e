@@ -79,10 +79,7 @@ theorem chunks_cons {L : ℕ} (hL : 0 < L) (b : Bool) (v : List Bool) :
   · exact le_rfl
 
 theorem thrTerm_zero (Δ : ℕ) (a : List Bool) (b c : Bool) (w : List Bool) :
-    thrTerm Δ a (c :: w) (b, 0) = if b = true then Δ - countRow (andRow a ((c :: w).take a.length)) else 0 := by
-  unfold thrTerm thrRow
-  simp only [Nat.mul_zero, List.drop_zero, List.length_cons, Nat.zero_lt_succ, decide_true,
-    Bool.and_true]
+    thrTerm Δ a (c :: w) (b, 0) = if b = true then Δ - countRow (andRow a ((c :: w).take a.length)) else 0 := by aesop
 
 theorem thrTerm_succ (Δ : ℕ) (a w : List Bool) (b : Bool) (i : ℕ) :
     thrTerm Δ a w (b, i + 1) = thrTerm Δ a (w.drop a.length) (b, i) := by
@@ -153,9 +150,7 @@ noncomputable def thrId : PolyComputes (fun x => x) :=
 /-- The test applied by `filterWith` to a zipped pair of single-bit words: both bits are set. -/
 theorem bothBits_pair (b c : Bool) :
     (hdB (extractPrefix (discardPrefix (pairBits ([], pairBits ([b], [c]))))) &&
-      hdB (discardPrefix (discardPrefix (pairBits ([], pairBits ([b], [c])))))) = (b && c) := by
-  rw [discardPrefix_pairBits, extractPrefix_pairBits, discardPrefix_pairBits]
-  rfl
+      hdB (discardPrefix (discardPrefix (pairBits ([], pairBits ([b], [c])))))) = (b && c) := by aesop
 
 /-- Keeping the zipped pairs with both bits set counts `andRow`. -/
 theorem countAnd_list (u v : List Bool) :

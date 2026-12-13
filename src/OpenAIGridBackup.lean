@@ -49,9 +49,7 @@ private theorem chooseOther {α : Type} [LinearOrder α] (S : Finset α) (d : α
   next h => rw [Finset.not_nonempty_iff_eq_empty.mp h]; simp
 
 private theorem mappedChoice {α β : Type} (l : List α) (f : α → β) (test : β → Bool) (a : α) :
-    (((l.map f).filter test).head?).getD (f a) = f (((l.filter (test ∘ f)).head?).getD a) := by
-  rw [List.head?_filter,List.find?_map,List.head?_filter]
-  cases l.find? (test ∘ f) <;> rfl
+    (((l.map f).filter test).head?).getD (f a) = f (((l.filter (test ∘ f)).head?).getD a) := by simp_all
 
 theorem backup_exact (x : Instance) (h M δ : ℚ) (s : Fin x.I.clients.card) :
     ∃ r : Fin x.I.clients.card, backup (encodedGeometry x h M) s = r.val ∧

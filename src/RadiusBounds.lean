@@ -14,8 +14,7 @@ namespace KMeansLocalLemmas
 /-- Qwen3.5 9B. An identity for the slack in the rounded taper comparison. -/
 theorem taper_slack (ζ τ τhat q : ℝ) :
     1-τhat*q-(1-2*ζ)*(1-τ*q) =
-      (τ+ζ-τhat)*q + ζ*(1-q) + 2*ζ*(1/2-τ*q) := by
-  ring_nf
+      (τ+ζ-τhat)*q + ζ*(1-q) + 2*ζ*(1/2-τ*q) := by linarith
 
 /-- gpt-oss 20B. Sign control for the rounded taper, using the preceding identity. -/
 theorem taper_factor (ζ τ τhat q : ℝ)

@@ -1,5 +1,7 @@
 import ClaudeStateLayoutBridge
 import ClaudeThresholdSource
+import ClaudeBranchBridge
+import OpenAIProposalVectors
 
 /-!
 # The threshold cap of an executed round, from the state word and the graph word
@@ -35,66 +37,15 @@ open KMeansPhysicalCopies KMeansRuntime.StateWord KMeansRuntime.Layout KMeansRun
 
 section Lists
 
-private theorem zipWith_ofFn' {α β γ : Type*} {k : ℕ} (f : α → β → γ) (g : Fin k → α)
-    (h : Fin k → β) :
-    List.zipWith f (List.ofFn g) (List.ofFn h) = List.ofFn fun i => f (g i) (h i) := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp only [List.getElem_zipWith, List.getElem_ofFn]
-
-private theorem length_filter_true (l : List Bool) :
-    (l.filter fun b => b).length = (l.map fun b => if b = true then 1 else 0).sum := by
-  induction l with
-  | nil => rfl
-  | cons b l ih =>
-    cases b <;> simp [List.filter_cons, ih]
-    omega
-
-private theorem countRow_ofFn' {k : ℕ} (g : Fin k → Bool) :
-    countRow (List.ofFn g) = ∑ i, if g i = true then 1 else 0 := by
-  rw [countRow, length_filter_true, List.map_ofFn, List.sum_ofFn]
-  rfl
-
-private theorem chunksAux_flatten' {L : ℕ} (hL : 0 < L) : ∀ (rows : List (List Bool)) (fuel : ℕ),
-    (∀ r ∈ rows, r.length = L) → rows.length ≤ fuel → chunksAux L fuel rows.flatten = rows
-  | [], fuel, _, _ => by cases fuel <;> rfl
-  | r :: rs, fuel, hr, hf => by
-    have hrl : r.length = L := hr r (List.mem_cons_self ..)
-    obtain ⟨fuel, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp at hf; omega⟩
-    cases r with
-    | nil => simp at hrl; omega
-    | cons b r' =>
-      rw [List.flatten_cons, List.cons_append, chunksAux, ← List.cons_append, List.take_left' hrl,
-        List.drop_left' hrl, chunksAux_flatten' hL rs fuel
-          (fun x hx => hr x (List.mem_cons_of_mem _ hx)) (by simp at hf; omega)]
-
-private theorem length_le_flatten' {L : ℕ} (hL : 0 < L) (rows : List (List Bool))
-    (h : ∀ r ∈ rows, r.length = L) : rows.length ≤ rows.flatten.length := by
-  induction rows with
-  | nil => simp
-  | cons r rs ih =>
-    have h1 := h r (List.mem_cons_self ..)
-    have h2 := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
-    simp only [List.length_cons, List.flatten_cons, List.length_append]
-    omega
-
-/-- Cutting the concatenation of rows of `L` bits into blocks of `L` bits gives the rows back. -/
-private theorem chunks_flatten' {L : ℕ} (rows : List (List Bool)) (h : ∀ r ∈ rows, r.length = L)
-    (hne : 0 < L ∨ rows = []) : chunks L rows.flatten = rows := by
-  rcases hne with hL | rfl
-  · exact chunksAux_flatten' hL rows _ h (length_le_flatten' hL rows h)
-  · rfl
-
 /-- The deficit of an active row and of the recipient rows of a matrix of bits, as a sum over the
 flat indices. -/
 private theorem deficit_ofFn {N : ℕ} (Δ : ℕ) (α : Fin N → Bool) (ε : Fin N → Fin N → Bool) :
     deficit Δ (List.ofFn α) (recRows (List.ofFn α) (List.ofFn fun k => List.ofFn fun k' => ε k k')) =
       ∑ k, if α k = true then Δ - ∑ k', (if (α k' && ε k k') = true then 1 else 0) else 0 := by
-  rw [deficit, recRows, List.map_ofFn, zipWith_ofFn', List.sum_ofFn]
+  rw [deficit, recRows, List.map_ofFn, KMeansRuntime.Branch.zipWith_ofFn, List.sum_ofFn]
   apply Finset.sum_congr rfl
   intro k _
-  simp only [Function.comp_apply, andRow, zipWith_ofFn', countRow_ofFn']
+  simp only [Function.comp_apply, andRow, KMeansRuntime.Branch.zipWith_ofFn, KMeansRuntime.Branch.countRow_ofFn]
 
 end Lists
 
@@ -103,25 +54,11 @@ end Lists
 section Copies
 variable {m Δ : ℕ}
 
-private theorem fpe_mk (f : Fin m) (j : Fin Δ) (h : (f:ℕ) * Δ + j < m * Δ) :
-    finProdFinEquiv.symm (⟨(f:ℕ) * Δ + j, h⟩ : Fin (m * Δ)) = (f, j) := by
-  rw [Equiv.symm_apply_eq]
-  apply Fin.ext
-  rw [finProdFinEquiv_apply_val]
-  show (f:ℕ) * Δ + j = (j:ℕ) + Δ * f
-  ring
-
-private theorem flatten_ofFn_ofFn' {α : Type*} (g : Fin m → Fin Δ → α) :
-    (List.ofFn fun f => List.ofFn fun j => g f j).flatten =
-      List.ofFn fun k : Fin (m * Δ) => g (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by
-  rw [List.ofFn_mul (fun k : Fin (m * Δ) => g (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2)]
-  simp only [fpe_mk]
-
 /-- A row of the layout, over the flat index `k = f * Δ + j`. -/
 private theorem rowLayout_ofFn (bit : Fin m → Fin Δ → Bool) :
     rowLayout m Δ bit =
       List.ofFn fun k : Fin (m * Δ) => bit (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by
-  rw [rowLayout, flatten_ofFn_ofFn']
+  rw [rowLayout, KMeansPhysicalCopies.FullBranches.ofFn_prod]
 
 /-- The graph word is the concatenation of the rows of the source copies, over flat indices. -/
 private theorem graphLayout_flatten (edge : Fin m → Fin Δ → Fin m → Fin Δ → Bool) :
@@ -132,7 +69,7 @@ private theorem graphLayout_flatten (edge : Fin m → Fin Δ → Fin m → Fin �
       (List.ofFn fun f => List.ofFn fun j => rowLayout m Δ (edge f j)).map List.flatten := by
     rw [List.map_ofFn]
     rfl
-  rw [graphLayout, h1, ← List.flatten_flatten, flatten_ofFn_ofFn']
+  rw [graphLayout, h1, ← List.flatten_flatten, KMeansPhysicalCopies.FullBranches.ofFn_prod]
   congr 1
   congr 1
   funext k
@@ -145,7 +82,7 @@ private theorem graphRows (edge : Fin m → Fin Δ → Fin m → Fin Δ → Bool
       List.ofFn fun k' : Fin (m * Δ) => edge (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
         (finProdFinEquiv.symm k').1 (finProdFinEquiv.symm k').2 := by
   rw [graphLayout_flatten]
-  apply chunks_flatten'
+  apply KMeansRuntime.Branch.chunks_flatten
   · intro r hr
     obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hr
     exact List.length_ofFn

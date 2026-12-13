@@ -122,14 +122,19 @@ def downstream(mm):
 
 ilean_dir = os.path.join(root, '.lake', 'build', 'lib', 'lean')
 refs = collections.defaultdict(list)  # const name -> [(mod, line1, container or None)]
-for mm in src:
-    d = json.load(open(os.path.join(ilean_dir, mm + '.ilean')))
+kernel_mods = [f[:-5] for f in os.listdir(os.path.join(root, 'kernel', 'generated')) if f.endswith('.lean')]
+for mm in list(src) + kernel_mods:
+    fp = os.path.join(ilean_dir, mm + '.ilean')
+    if not os.path.exists(fp):
+        raise SystemExit(f'missing {fp}: run lake build first')
+    d = json.load(open(fp))
     for k, v in d['references'].items():
         c = json.loads(k).get('c')
         if not c: continue
         for u in v.get('usages') or []:
             refs[c['n']].append((mm, u[0] + 1, u[4] if len(u) > 4 else None))
 
+blocked = {}
 REFCMD = re.compile(r'^\s*(#print\s+axioms|#check|#print|attribute\s*\[)')
 changed = True
 while changed:
@@ -146,12 +151,13 @@ while changed:
                 if cont is not None:
                     if cont in dead: continue
                     keep = (mm, line, cont); break
-                if REFCMD.match(src_text[mm][line - 1]):
+                if mm in src_text and REFCMD.match(src_text[mm][line - 1]):
                     continue
                 keep = (mm, line, None); break
             if keep: break
         if keep:
             c['why'] = keep
+            blocked[key] = c
             del cands[key]; changed = True
 
 # whole-module deletions: no used top-level range remains and every unused range is a candidate
@@ -169,7 +175,7 @@ for mod in src:
 tot_lines = sum(c['b'] - c['a'] + 1 for c in cands.values())
 print('candidate declarations', len(cands), 'lines', tot_lines)
 print('whole modules', len(whole), 'file lines', sum(info[mm]['lines'] for mm in whole))
-json.dump(dict(cands=list(cands.values()), whole=whole), open(os.path.join(os.path.dirname(ctsv), 'delete-plan.json'), 'w'), indent=0)
+json.dump(dict(cands=list(cands.values()), whole=whole, blocked=[c for k, c in blocked.items() if k not in cands]), open(os.path.join(os.path.dirname(ctsv), 'delete-plan.json'), 'w'), indent=0)
 
 if not apply:
     sys.exit(0)

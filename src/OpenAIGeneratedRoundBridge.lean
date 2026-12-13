@@ -40,7 +40,7 @@ theorem PhysicalInput.successor_atoms (x : PhysicalInput d) (b : ℚ) (hb : 0 �
   let t := GeneratedHistory.input x.clock x.st G
   have law := FullBranches.moments t 0
   have valid := mix_valid _ _ law.1 law.2.1
-  have branch := branchAtoms_eq_inst (i₁ := inferInstance) (i₂ := copyOrder) x.st B G (FullBranches.blaw t) (FullBranches.ulaw t) valid
+  have branch := @KMeansRuntime.Branch.branchAtoms_eq _ _ _ inferInstance copyOrder x.st B G (FullBranches.blaw t) (FullBranches.ulaw t) valid
   change ((bind (GeneratedHistory.actions x.clock x.st G) (fun w => start (applyDraw x.st B (G,w)))).atoms.map
     (fun a => (a.1,stateWord a.2))).map _ = _
   dsimp only

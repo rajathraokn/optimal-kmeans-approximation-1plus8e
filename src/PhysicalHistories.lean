@@ -50,9 +50,5 @@ def branchStep (S : State F C Δ) (G : Graph F Δ) (clock : Clock Δ) : KMeansHi
     KMeansHistory.bind (actionLaw S.active G clock h) (fun w => KMeansHistory.start (advance S G h clock.B w))
   else KMeansHistory.start S
 
-private theorem at_start {T : Type*} (s : T) (f : T → ℝ) :
-    KMeansHistory.expect (KMeansHistory.start s) f = f s := by
-  simp [KMeansHistory.expect,KMeansHistory.expList,KMeansHistory.start]
-
 end
 end KMeansPhysicalCopies

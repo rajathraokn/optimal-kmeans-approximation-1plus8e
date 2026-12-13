@@ -37,9 +37,7 @@ def indexWt {T : Type*} (L : Law T) (n : Fin L.length) : ℝ := ((L.get n).1 : �
 def indexVal {T : Type*} (L : Law T) (n : Fin L.length) := (L.get n).2
 
 private theorem list_index' {T : Type*} (L : List T) (f : T → ℝ) :
-    (∑ i : Fin L.length, f (L.get i)) = (L.map f).sum := by
-  rw [← List.sum_ofFn, ← List.ofFn_get L] at *
-  simp
+    (∑ i : Fin L.length, f (L.get i)) = (L.map f).sum := by simp_all
 
 theorem index_expect {T : Type*} (L : Law T) (valid : IsLaw L) (f : T → ℝ) :
     integrate (indexWt L) (fun n => f (indexVal L n)) = KMeansHistory.expect (asHistory L valid) f :=

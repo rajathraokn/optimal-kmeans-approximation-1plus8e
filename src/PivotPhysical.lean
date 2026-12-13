@@ -4,7 +4,6 @@ import PhysicalHistories
 
 namespace KMeansPhysicalCopies
 open KMeansSupport KMeansRounding
-open private KMeansPhysicalCopies.at_start from PhysicalHistories
 variable {F : Type*} {Δ : ℕ} [DecidableEq F] [LinearOrder (Copy F Δ)]
 
 variable [LinearOrder (Copy F Δ × Copy F Δ)] [LinearOrder (Action F Δ)]

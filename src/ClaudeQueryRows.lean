@@ -144,11 +144,6 @@ theorem Table.question_bound (T : Table) (F : Finset (Fin T.n)) (N : ℕ) :
   congr 1
   ring
 
-/-- The two masks make the metric word at least `2n` long. -/
-theorem Table.n_le_encode (T : Table) : T.n ≤ T.encode.length := by
-  simp only [Table.encode, List.length_append, mask_length]
-  omega
-
 /-! ## Shape of the constructed rows -/
 
 end KMeansLP.QueryInput

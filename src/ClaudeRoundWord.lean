@@ -43,20 +43,6 @@ theorem capOf_pivotThreshold (i : DecidableEq (Copy (Fin m) Δ × Copy (Fin m) �
   rw [pivotThreshold_congr_inst _ i] at h
   exact h.symm
 
-/-- `branchAtoms_eq` with the two instances as implicit arguments, so that a rewrite takes them
-from the goal (in `orderedRound` they come from `LinearOrder (Fin m)` and `lexOrder`). -/
-theorem branchAtoms_eq_inst {i₁ : DecidableEq (Fin m)} {i₂ : LinearOrder (Copy (Fin m) Δ)}
-    (S : State (Fin m) (Fin n) Δ) (B : ℚ) (G : Graph (Fin m) Δ)
-    (b : KMeansSupport.Law (Finset (Copy (Fin m) Δ)))
-    (u : KMeansSupport.Law (Finset (Action (Fin m) Δ)))
-    (hv : KMeansSupport.IsLaw (mixBranches b u)) :
-    (KMeansHistory.bind (asHistory (mixBranches b u) hv)
-        fun w => KMeansHistory.start (applyDraw S B (G, w))).atoms.map
-        (fun a => (a.1, stateWord a.2)) =
-      branchAtoms m Δ (capOf B Δ) (stateWord S) (graphWord G)
-        (b.map fun p => (p.1, balWord p.2)) (u.map fun p => (p.1, actWord p.2)) :=
-  branchAtoms_eq S B G b u hv
-
 /-- The atoms of `bind` with state words: the atoms of the continuation at every atom `(q, G)` of
 the first law, with state words and with the weights multiplied by `q`, in order. -/
 theorem bind_atoms_map {X Y : Type*} (L : KMeansHistory.Law X) (f : X → KMeansHistory.Law Y)

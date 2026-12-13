@@ -8,6 +8,7 @@ import OAI.Combinatorics.KMedianRecovery.Encoding.Encode2
 import OAI.Combinatorics.KMedianRecovery.Recovery.DecisionOps
 import OAI.Combinatorics.KMedianRecovery.Encoding.Words
 import OAI.Combinatorics.KMedianRecovery.Machines.LoopInput
+import ClaudeCentersMachine
 
 /-!
 # Machines for the finishing word
@@ -194,11 +195,6 @@ noncomputable def costM_computes : PolyComputes costM := by
   unfold costM
   simpa only [decide_eq_true_eq] using h
 
-theorem encode_eq_nil {l : List (List Bool)} : WordList.encode l = [] ↔ l = [] := by
-  cases l with
-  | nil => simp [WordList.encode]
-  | cons a l => simp [WordList.encode, WordList.cons]
-
 /-- **The cost machine.** -/
 theorem costM_spec (e c s : List Bool) :
     costM (pairBits (distCtx e, pairBits (c, s))) =
@@ -211,7 +207,7 @@ theorem costM_spec (e c s : List Bool) :
   · rw [h]
     rfl
   · have h1 : ¬ WordList.encode ((idxs s).map Nat.bits) = [] := by
-      rw [encode_eq_nil, List.map_eq_nil_iff]; exact h
+      rw [KMeansRuntime.Centers.encode_eq_nil, List.map_eq_nil_iff]; exact h
     have h2 : (idxs s).isEmpty = false := by
       cases hl : idxs s with
       | nil => exact absurd hl h
@@ -579,7 +575,7 @@ theorem pickM_spec (Pr : List Bool → List Bool) (price : ℕ → ℚ) (ctx s :
   | cons a l =>
     rw [hl] at hPr
     have hne : ¬ WordList.encode ((a :: l).map Nat.bits) = [] := by
-      rw [encode_eq_nil]; simp
+      rw [KMeansRuntime.Centers.encode_eq_nil]; simp
     simp only [hne, ↓reduceIte]
     rw [cheapM_spec Nat.bits Pr price ctx a l hPr, cheapW_cons]
     rfl
@@ -654,7 +650,7 @@ theorem eraseWM_spec (e u c t : List Bool) :
   | nil => rfl
   | cons a l =>
     have hne : ¬ WordList.encode ((a :: l).map Nat.bits) = [] := by
-      rw [encode_eq_nil]; simp
+      rw [KMeansRuntime.Centers.encode_eq_nil]; simp
     simp only [hne, ↓reduceIte]
     rw [cheapM_spec Nat.bits erasePrice _ _ a l (fun i _ => erasePrice_spec e u c t i),
       eraseM_spec, pickW, hl, cheapW_cons]
@@ -687,7 +683,7 @@ theorem isoM_spec (e u c t : List Bool) (i : ℕ) :
   | nil => rfl
   | cons a l =>
     have hne : ¬ WordList.encode ((a :: l).map Nat.bits) = [] := by
-      rw [encode_eq_nil]; simp
+      rw [KMeansRuntime.Centers.encode_eq_nil]; simp
     simp only [hne, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true]
     rw [minRow_spec]
 
@@ -1005,7 +1001,7 @@ noncomputable def subB_computes {f g : List Bool → List Bool} (hf : PolyComput
 
 theorem subB_spec (a b : List Bool) : subB a b = mSubset a b := by
   rw [subB, diffM_spec, maskIndices_idxs, mDiff, idxs_mOfFn, mSubset]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, encode_eq_nil, List.map_eq_nil_iff,
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, KMeansRuntime.Centers.encode_eq_nil, List.map_eq_nil_iff,
     List.filter_eq_nil_iff, List.all_eq_true]
   simp only [idxs, List.mem_filter, List.mem_range, Bool.and_eq_true, Bool.not_eq_true',
     not_and, Bool.not_eq_false]
@@ -1036,7 +1032,7 @@ noncomputable def validB_computes : PolyComputes (fun y => [validB y]) := by
 theorem validB_spec (f kw s : List Bool) :
     validB (pairBits (pairBits (f, kw), s)) = validW f (value kw) s := by
   rw [validB, validW]
-  simp only [extractPrefix_pairBits, discardPrefix_pairBits, maskIndices_idxs, encode_eq_nil,
+  simp only [extractPrefix_pairBits, discardPrefix_pairBits, maskIndices_idxs, KMeansRuntime.Centers.encode_eq_nil,
     List.map_eq_nil_iff, subB_spec, cardM_spec, BinaryRational.decode_encode, Nat.cast_le]
   congr 1
   cases h : idxs s <;> rfl
@@ -1242,10 +1238,10 @@ theorem lookupM_spec (key u : List Bool) (xs : List (List Bool)) :
     discardPrefix_pairBits, hc, lookupW_flatMap]
   cases xs.flatMap (fun x => if decide (restWord (firstWord x) = key) then [restWord x] else []) with
   | nil =>
-    simp only [encode_eq_nil, ↓reduceIte, List.head?_nil, Option.getD_none]
+    simp only [KMeansRuntime.Centers.encode_eq_nil, ↓reduceIte, List.head?_nil, Option.getD_none]
     exact ofFnM_spec _ _ _ _ (fun _ _ => rfl)
   | cons a l =>
-    simp only [encode_eq_nil, reduceCtorEq, ↓reduceIte, List.head?_cons, Option.getD_some]
+    simp only [KMeansRuntime.Centers.encode_eq_nil, reduceCtorEq, ↓reduceIte, List.head?_cons, Option.getD_some]
     exact head_encode_cons a l
 
 /-! ## The raw candidates, the exact reduction and the finishing machine -/
@@ -1309,7 +1305,7 @@ theorem rawM_spec (depth s : ℕ) (e u c kw : List Bool) (xs : List (List Bool))
     cases idxs m with
     | nil => rfl
     | cons a l =>
-      simp only [encode_eq_nil, List.map_cons, reduceCtorEq, ↓reduceIte, List.isEmpty_cons,
+      simp only [KMeansRuntime.Centers.encode_eq_nil, List.map_cons, reduceCtorEq, ↓reduceIte, List.isEmpty_cons,
         Bool.false_eq_true]
   rw [rawM, extractPrefix_pairBits, discardPrefix_pairBits, guessWord, ← wordListEncode_eq,
     WordList.mapWith_encode, concatWords_encode, List.map_map]
@@ -1382,13 +1378,13 @@ theorem exactM_spec (depth s : ℕ) (e u c kw f : List Bool) (xs : List (List Bo
   cases (rawW u.length (fun a b => ratOf (distAt e a b)) c (value kw) depth s (ansOf xs) e).filter
     (validW f (value kw)) with
   | nil =>
-    simp only [encode_eq_nil, ↓reduceIte, cheapW]
+    simp only [KMeansRuntime.Centers.encode_eq_nil, ↓reduceIte, cheapW]
     exact ofFnM_spec _ _ _ _ (fun _ _ => rfl)
   | cons a l =>
     have hc := cheapM_spec id costPr (costW (fun a b => ratOf (distAt e a b)) c) (gam (distCtx e) u c)
       a l (fun S _ => costPr_spec e u c S)
     rw [List.map_id] at hc
-    simp only [encode_eq_nil, reduceCtorEq, ↓reduceIte]
+    simp only [KMeansRuntime.Centers.encode_eq_nil, reduceCtorEq, ↓reduceIte]
     rw [hc, padM_spec, cheapW_cons]
     rfl
 

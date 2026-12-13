@@ -18,10 +18,7 @@ theorem through_overlap [PseudoMetricSpace X] (j i t f : X) (r s : ℝ)
 
 theorem hits_earlier [DecidableEq U] {unit : J → Finset U} {D : Finset J}
     {i j : J} {R : J → ℚ} (ovr : ¬ Disjoint (unit i) (unit j)) (price : R i ≤ R j)
-    (picked : i ∈ D) : ∃ t ∈ D, R t ≤ R j ∧ ¬ Disjoint (unit t) (unit j) := by
-  refine ⟨i, ?_, ?_⟩
-  · exact picked
-  · exact ⟨price, ovr⟩
+    (picked : i ∈ D) : ∃ t ∈ D, R t ≤ R j ∧ ¬ Disjoint (unit t) (unit j) := by grind
 
 theorem insert_separated [DecidableEq J] (D : Finset J) (unit : J → Finset U)
     (i : J) (pair : (↑D : Set J).PairwiseDisjoint unit)

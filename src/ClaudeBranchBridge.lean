@@ -65,24 +65,10 @@ theorem countRow_ofFn {k : ℕ} (g : Fin k → Bool) :
   simp only [Function.comp_apply]
 
 theorem any_ofFn {α : Type*} {k : ℕ} (g : Fin k → α) (p : α → Bool) :
-    (List.ofFn g).any p = decide (∃ i, p (g i) = true) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, List.any_eq_true]
-  constructor
-  · rintro ⟨b, hb, hpb⟩
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
-    exact ⟨i, hpb⟩
-  · rintro ⟨i, hi⟩
-    exact ⟨g i, List.mem_ofFn.mpr ⟨i, rfl⟩, hi⟩
+    (List.ofFn g).any p = decide (∃ i, p (g i) = true) := by grind
 
 theorem all_ofFn {α : Type*} {k : ℕ} (g : Fin k → α) (p : α → Bool) :
-    (List.ofFn g).all p = decide (∀ i, p (g i) = true) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, List.all_eq_true]
-  constructor
-  · intro h i
-    exact h _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
-  · intro h b hb
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
-    exact h i
+    (List.ofFn g).all p = decide (∀ i, p (g i) = true) := by grind
 
 theorem anyRow_ofFn {k : ℕ} (g : Fin k → Bool) :
     anyRow (List.ofFn g) = decide (∃ i, g i = true) :=
@@ -311,10 +297,7 @@ theorem wordOf_nil (hN : m * Δ = 0) (V : Finset (Fin m × Fin Δ))
   exact crow_nil hN _
 
 theorem card_filter_mem (s : Finset (Fin m × Fin Δ)) :
-    (Finset.univ.filter fun x => decide (x ∈ s) = true).card = s.card := by
-  congr 1
-  ext x
-  simp
+    (Finset.univ.filter fun x => decide (x ∈ s) = true).card = s.card := by simp_all
 
 /-- **`refill`, `keep` and the fallback on the rows of the state word.** With the erased copies `E`
 as a row and reset sites `R` read from the spread row of `Sw`, `succCore` writes the word of the
