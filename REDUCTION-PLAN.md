@@ -1,6 +1,6 @@
 # Plan: a shorter kernel-checked proof
 
-Branch `reduce-proof-size`, started 13 December 2026 from `main` at `b10d77d`.
+Branch `reduce-proof-size`, started 13 December 2026 from `main` at `a099c80` (first cut from the earlier `b10d77d`, rebased when `main` was rewritten; the two differ only in `README.md` and `LICENSE`).
 
 **Goal.** Make the Lean proof of `KMeansHistory.randomized_metric_kmeans` substantially shorter. Every change must keep the following true:
 
@@ -85,7 +85,7 @@ The saving is measured, or estimated where marked ≈. Risk is the chance that t
 
 | # | Reduction | Saving | Risk | Effort | Status |
 |---|---|---|---|---|---|
-| A | Delete `src/` declarations unreachable from the final theorems, and modules left empty (outside the frozen modules) | 14,604 lines, 52 files, 679 theorems, 299 definitions | low | low (scripted) | **done**, commit `36cf8c5` |
+| A | Delete `src/` declarations unreachable from the final theorems, and modules left empty (outside the frozen modules) | 14,604 lines, 52 files, 679 theorems, 299 definitions | low | low (scripted) | **done**, commit `9ac6b63` |
 | B | Delete per-file `#print axioms` lines and `run_cmd` axiom-check blocks; `scripts/CheckAxioms.lean` on the final theorems covers every reachable constant | 1,318 lines (1,080 `#print axioms`, 84 lines of check blocks, 154 adjacent blank lines) | none | low | **done** |
 | C | Same as A and B inside the 34 kernel-closure modules | ≈1,050 lines (1,003 unreached, 50 `#print axioms`) | low | low, but rebuilds all shards (≈14 CPU-h) | planned; bundle with K |
 | K | Cheaper kernel evaluator: profile `acceptsN` under kernel reduction and remove repeated work (e.g. recomputed enclosures, `List` traversals, unary recursion on large `Nat`) | ≈2–5× less certificate build time (≈7–10 CPU-h) | medium (schedule); none for soundness | medium; every attempt needs a full shard rebuild | planned |
@@ -108,7 +108,7 @@ The list is in `scripts/reduction/frozen.txt`.
 
 ## 3. Done in this round
 
-### A. Unreachable declarations (commit `36cf8c5`)
+### A. Unreachable declarations (commit `9ac6b63`)
 
 `plan_delete.py` selects a declaration for deletion when all of the following hold:
 
@@ -137,7 +137,7 @@ Removed `#print axioms` lines and `run_cmd … collectAxioms` blocks from every 
 
 ### Result
 
-Before is `main` (`b10d77d`). After is this branch with A and B.
+Before is `main` (`a099c80`; its `src/`, `kernel/`, `vendor/` and lakefile are identical to `b10d77d`). After is this branch with A and B.
 
 | `src/` | Before | After A | After A+B | Change |
 |---|---:|---:|---:|---:|
@@ -166,7 +166,7 @@ Before is `main` (`b10d77d`). After is this branch with A and B.
 - `python3 scripts/check_vendor.py`: 478 vendored files, 0 differ, 0 missing.
 - No occurrence of `sorry` or `native_decide` in `src/` or `kernel/generated/`.
 - `scripts/Independent.lean` compiles, and its three audit theorems use the standard axioms.
-- `git diff b10d77d` is empty for the statement files, the final theorem files, the 34 kernel-closure modules, `kernel/` and `vendor/`.
+- `git diff a099c80` is empty for the statement files, the final theorem files, the 34 kernel-closure modules, `kernel/` and `vendor/`.
 
 The parallel kernel replay (`scripts/parallel-check/`) has not been re-run on this branch. Its README describes `ClaudeSamplerBridge` and `ClaudeSamplerMachine` being checked as one unit. That unit still applies, because the shared generated equation lemmas remain.
 
