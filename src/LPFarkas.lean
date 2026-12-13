@@ -209,5 +209,4 @@ theorem farkas {R C : Type*} [Fintype R] [Fintype C] (a : Matrix R C ℚ) (b : R
     have h := congrFun ker (e k)
     simpa [mulVec, dotProduct, submatrix_apply, transpose_apply] using h
 
-#print axioms farkas
 end KMeansLP

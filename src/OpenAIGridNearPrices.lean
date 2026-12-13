@@ -41,7 +41,5 @@ theorem nearLinear_exact (x : Instance) (h M δ γ g : ℚ) (hδ : 0 ≤ δ) (j 
   simp only [position_eq]
   exact priced_exact _ _ Id.direct (direct_subset _ _ _ _ sub) g (true,0) (priceAt x h M δ c)
 
-#print axioms nearLinear_exact
-#print axioms nearLinear_poly
 end
 end KMeansLP.GridEncoding

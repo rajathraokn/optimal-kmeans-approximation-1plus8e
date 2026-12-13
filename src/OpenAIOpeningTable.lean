@@ -40,7 +40,5 @@ theorem openingTable_exact (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.None
   have h := metricColumn I F hf (.inl (.inl (.inr i)))
   exact h.trans (congrArg BinaryRational.encode ((assignment_fields I F hf).1 i).symm)
 
-#print axioms openingTable_exact
-#print axioms openingTableMachine
 end
 end KMeansLP.MetricSolver

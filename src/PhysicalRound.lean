@@ -139,7 +139,5 @@ theorem survival_of_proposal_moments (A : Finset (Copy F Δ)) (G : Graph F Δ) (
   change ℓ/2 ≤ (mean b (fun s => flag (EB s))+mean u (fun s => flag (EU s)))/2 at erase
   linarith only [eB,eU,erase]
 
-#print axioms survival_of_proposal_moments
-#print axioms transition_valid
 end
 end KMeansPhysicalCopies

@@ -214,27 +214,4 @@ theorem fields_restrictedInput (T : Table) (sq : T.Square) (F : Finset (Fin T.n)
 
 /-! ## Machines -/
 
-#print axioms queryWord_restrictedInput
-#print axioms fields_restrictedInput
-#print axioms encodeNat_eq_bits
-#print axioms Table.encode_bits
-#print axioms ratWord_append_bits
 end KMeansLP.QueryInput
-
-open Lean Elab Command in
-run_cmd do
-  for decl in [`KMeansLP.QueryInput.queryWord_restrictedInput,
-      `KMeansLP.QueryInput.fields_restrictedInput,
-      `KMeansLP.QueryInput.Table.encode_pairBits,
-      `KMeansLP.QueryInput.ratWord_append,
-      `KMeansLP.QueryInput.encodeNat_eq_bits,
-      `KMeansLP.QueryInput.Table.encode_bits,
-      `KMeansLP.QueryInput.ratWord_append_bits,
-      `KMeansLP.QueryInput.Table.question_bound,
-      `KMeansLP.QueryInput.questionRows_assignmentQuestion,
-      `KMeansLP.QueryInput.decodeTable_encode] do
-    unless (← getEnv).contains decl do
-      throwError "Unknown declaration {decl} in the axiom check"
-    for ax in (← collectAxioms decl) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {decl}"

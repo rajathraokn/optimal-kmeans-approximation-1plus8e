@@ -261,22 +261,4 @@ open scoped Classical
 
 end SamplerClauses
 
-#print axioms someBit_iff
-#print axioms insideBits_iff
-#print axioms fewBits_iff
-#print axioms eligibleWord_iff
-#print axioms leastStep_ne_none
-#print axioms foldl_leastStep_ne_none
-#print axioms leastStep_fold_spec
-#print axioms leastOf_eq
-#print axioms distRows
-#print axioms distRows_getD
-#print axioms items_mask
-#print axioms clientCostOf_mask
-#print axioms rationalCost_eq_sum
-#print axioms costOf_mask
-#print axioms passCtxOf
-#print axioms passWord_eq
-#print axioms passWord_plan
-
 end KMeansRuntime.Centers

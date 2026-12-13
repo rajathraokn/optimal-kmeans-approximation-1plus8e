@@ -81,6 +81,5 @@ theorem one_step (geom : Geometry (Fin m)) (clock : Clock d) (S : State (Fin m) 
       exact action_survival clock S a.2 good (thr S a.2) c
     _ = _ := KMeansHistory.exp_const ..
 
-#print axioms one_step
 end
 end KMeansPhysicalCopies.GeneratedHistory

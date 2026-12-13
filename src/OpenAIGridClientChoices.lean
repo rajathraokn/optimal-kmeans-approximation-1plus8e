@@ -117,6 +117,5 @@ theorem repOf_exact (x : Instance) (h M δ : ℚ) (c : Fin x.I.clients.card) :
     unfold r
     exact Eq.symm (scan_map (α:=Fin x.I.clients.card) (β:=Fin x.I.n) S.sort (fun a => e a) test c)
 
-#print axioms repOf_exact
 end
 end KMeansLP.GridEncoding

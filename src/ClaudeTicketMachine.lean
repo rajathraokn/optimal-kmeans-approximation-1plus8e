@@ -283,12 +283,4 @@ executes on an input of length `N`, where the accuracy fixes `Δ` and `K`, whene
 words have at most `L` bits. The size is then a polynomial in `N`, so the ticket table of every
 such round is built within a fixed polynomial in `N` for each accuracy and outcome bound `L`. -/
 
-#print axioms atomDenWord_atomsWord
-#print axioms countRow_pair
-#print axioms tableWord_atomsWord
-#print axioms tableWord_computes
-#print axioms toAtomsWord_weightStreamWord
-#print axioms toAtomsWord_computes
-#print axioms weightsTableWord_weightStreamWord
-
 end KMeansRuntime.Ticket

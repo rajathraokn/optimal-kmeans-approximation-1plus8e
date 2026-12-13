@@ -193,6 +193,5 @@ theorem enumerated_sparse_instance (C F O : Finset X) (hO : O.Nonempty)
       (fun j => (O.exists_min_image (dist j) hO).choose_spec.1)
       (fun j => (O.exists_min_image (dist j) hO).choose_spec.2)
 
-#print axioms enumerated_sparse_instance
 end Geometry
 end KMeansBudget

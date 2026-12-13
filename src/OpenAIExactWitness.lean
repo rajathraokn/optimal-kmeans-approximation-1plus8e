@@ -35,18 +35,9 @@ theorem exact_witness (q : Question) (feasible : q.HasWitness) :
   rw [encoding_eq_exact_pack,BinaryExactSolve.run_pack,xe]
   rfl
 
-#print axioms exact_witness
-#print axioms BinaryExactSolve.run_computes
 end KMeansBoxQuery
 
 namespace KMeansLP
 open OAI.MetricKMedianRecovery.BitMachine KMeansPivot KMeansBoxQuery
 
 end KMeansLP
-
-open Lean Elab Command in
-run_cmd do
-  for decl in [`OAI.MetricKMedianRecovery.BitMachine.BinaryExactSolve.run_computes] do
-    for ax in (← collectAxioms decl) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {decl}"

@@ -75,7 +75,5 @@ theorem representatives_all {n : ℕ} (d : Fin n → Fin n → ℚ) (V : Fin n �
   have h := choose_select (fun a b => (d a b)^2) V (4*M^2) ref n s ord
   simpa only [KMeansGridBundles.representatives,List.length_finRange,all,s,l] using h
 
-#print axioms choose_select
-#print axioms representatives_all
 end
 end KMeansLP.GridGeometry

@@ -37,5 +37,4 @@ theorem rows_eq {m Δ n : ℕ} {A : Finset (Copy (Fin m) Δ)}
     obtain ⟨k,hk,he⟩ := mem_image.mp hj
     exact ⟨j,k,(eq _ i).mpr (congrArg Prod.fst he),(eq _ h).mpr (congrArg Prod.snd he),hk⟩
 
-#print axioms rows_eq
 end KMeansPhysicalCopies.GraphOutput

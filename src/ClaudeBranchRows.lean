@@ -378,21 +378,3 @@ theorem unbalSitesM_eq (a bal big : List Bool) (blks : List (List Bool)) :
   exact flatten_zipWith_single _ _ _
 
 end KMeansRuntime.Branch
-
-#print axioms KMeansRuntime.Branch.balRowM_computes
-#print axioms KMeansRuntime.Branch.balRowM_eq
-#print axioms KMeansRuntime.Branch.itemsM_eq
-#print axioms KMeansRuntime.Branch.conflictOp_eq
-#print axioms KMeansRuntime.Branch.selOp_eq
-#print axioms KMeansRuntime.Branch.selBalM_computes
-#print axioms KMeansRuntime.Branch.selBalM_eq
-#print axioms KMeansRuntime.Branch.masksM_eq
-#print axioms KMeansRuntime.Branch.erasedBalM_computes
-#print axioms KMeansRuntime.Branch.erasedBalM_eq
-#print axioms KMeansRuntime.Branch.triplesM_eq
-#print axioms KMeansRuntime.Branch.fireRowW_eq
-#print axioms KMeansRuntime.Branch.fireOp_eq
-#print axioms KMeansRuntime.Branch.unbalFireM_computes
-#print axioms KMeansRuntime.Branch.unbalFireM_eq
-#print axioms KMeansRuntime.Branch.unbalSitesM_computes
-#print axioms KMeansRuntime.Branch.unbalSitesM_eq

@@ -100,7 +100,6 @@ theorem clock_taylor (horizon η : ℝ) (hη : 0 < η) :
     abs_mul,abs_of_pos hℓ]
   exact mul_le_mul_of_nonneg_right dev hℓ.le
 
-
 theorem slope_bound (t y : ℝ) (ht : 0 ≤ t) (hy : 0 ≤ y ∧ y ≤ 1) : |clockSlope t y| ≤ 16 := by
   let x := xclock t
   have x0 : 0 ≤ x := (Real.exp_pos _).le
@@ -123,7 +122,5 @@ def tickLimit (H η : ℝ) (hη : 0 < η) := (clock_taylor H η hη).choose
 theorem tickLimit_pos (H η : ℝ) (hη : 0 < η) : 0 < tickLimit H η hη :=
   (clock_taylor H η hη).choose_spec.1
 
-#print axioms clock_ranges
-#print axioms clock_taylor
 end
 end KMeansPhysicalCopies

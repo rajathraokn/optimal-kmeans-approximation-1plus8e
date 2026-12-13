@@ -110,6 +110,5 @@ theorem score_bound (A S : Finset (Copy F Δ)) (G : Graph F Δ) (e : Action F Δ
     rw [abs_le]
     constructor <;> linarith only [cprod,yprod,produ,prod0,mul_nonneg δ0 cap'.1,mul_nonneg bounds.1 Y0,hr]
 
-#print axioms score_bound
 end
 end KMeansPhysicalCopies

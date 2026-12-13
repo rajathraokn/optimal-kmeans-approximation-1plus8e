@@ -78,7 +78,5 @@ theorem masked_degree [Fintype F] (A : Finset (Copy F Δ)) (G : Graph F Δ) (B :
     by_cases h : e ∈ unbalanced A G B <;> simp [h,maskedOut]
   rw [eq]; exact event_degree A G B deg i
 
-#print axioms event_degree
-#print axioms event_charge_cap
 end
 end KMeansPhysicalCopies

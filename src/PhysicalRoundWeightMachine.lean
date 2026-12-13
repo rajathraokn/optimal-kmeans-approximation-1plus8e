@@ -88,6 +88,4 @@ theorem physicalRoundStream_spec {G : Type*} (m d p q : ℕ) (state : Word)
   rw [bindRows_spec graphs _ _ _ (fun g => branchRows_spec m d p q state (gw g) (bal g) (unbal g)),
     streamOfRows_spec]
 
-#print axioms physicalRoundStream_computes
-#print axioms physicalRoundStream_spec
 end KMeansRuntime.Branch

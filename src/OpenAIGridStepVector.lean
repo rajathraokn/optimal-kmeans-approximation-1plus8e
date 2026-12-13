@@ -54,6 +54,5 @@ def stepVector (single : Bool) (v : StepInput) := prefer (v.1,v.2.2.1,endpoints 
   Poly.comp prefer_poly (g:=fun v : StepInput => (v.1,v.2.2.1,endpoints single v))
     (Poly.pair Poly.fst (Poly.pair (by fun_prop) (endpoints_poly single)))
 
-#print axioms stepVector_poly
 end
 end KMeansLP.GridEncoding

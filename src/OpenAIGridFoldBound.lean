@@ -43,6 +43,5 @@ theorem vector_bits (l : List ℕ) (b : BlockData) (N : ℕ) (hl : l.length ≤ 
   rw [len]
   exact Nat.mul_le_mul ((EncodedList.length_le _ _).trans hx) (by omega)
 
-#print axioms vector_bits
 end
 end KMeansLP.GridEncoding

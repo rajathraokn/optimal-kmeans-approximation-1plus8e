@@ -140,10 +140,4 @@ theorem physicalEdges_positive (A : Finset (Copy F Δ)) (geom : Geometry F) (clo
   lt_of_le_of_ne ((sparseGraphInput_spec A geom clock mass e).1 h i).1
     (fun hz => forbid h i hz.symm ((physicalEdges_mem e g i h).mp edge))
 
-#print axioms sparseGraphInput_spec
-#print axioms physicalEdges_admissible
-#print axioms physicalEdgeLaw_single
-#print axioms physicalEdgeLaw_pair
-#print axioms physicalEdgeLaw_isLaw
-#print axioms physicalEdges_positive
 end KMeansPhysicalCopies

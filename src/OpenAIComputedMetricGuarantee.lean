@@ -35,7 +35,5 @@ theorem input_guarantee (ε : ℝ) (hp : 0 < ε) :
   obtain ⟨A,K,h⟩ := metric_guarantee ε hp
   exact ⟨A,K,fun I => h I (I.explicitGrids A.plan (solverStageInputs I A.plan))⟩
 
-#print axioms solverStageInputs
-#print axioms input_guarantee
 end
 end KMeansPhysicalCopies.GeneratedHistory

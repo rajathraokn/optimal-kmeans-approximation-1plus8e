@@ -81,7 +81,5 @@ theorem blockClose_exact (E S : Finset α) (sub : S ⊆ E) (u x : Point α) (p :
   rw [blockClose,blockRun_exact E S sub u x p P ok,pick_axis E S sub u _ p P ok]
   rfl
 
-#print axioms runProgram
-#print axioms blockClose_exact
 end
 end KMeansLP.GridEncoding

@@ -24,6 +24,4 @@ def assignmentOfBoxVector (I : MetricInput) (F : Finset (Fin I.n)) (x : Fin (ass
   have h := scaledSupportQuestion_solution _ _ _ Finset.univ qp ab bb x rows
   exact recoveredAssignment I F x h.1 h.2
 
-#print axioms assignmentBox_feasible
-#print axioms assignmentOfBoxVector
 end KMeansLP.ClaudeAssignmentQuery

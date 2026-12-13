@@ -95,8 +95,6 @@ def safeRaw (v : TransitionInput) :=
   · exact Poly.comp (makeRequest_poly d) (g:=fun v : TransitionInput => ((repaired v.1,clocksOf C R),v.2)) (by fun_prop)
   · fun_prop
 
-#print axioms safeRaw_poly
-
 end
 end KMeansLP.GridEncoding
 
@@ -161,9 +159,6 @@ theorem safeRaw_exact (x : PhysicalInput d) (t : ℕ) (ht : t < R) (hc : x.clock
   rw [safeRaw,ite_eq_left g,repaired_fixed]
   exact v.request_eq
 
-#print axioms safeRaw_realized
-#print axioms safeRaw_exact
-
 end
 end KMeansLP.GridEncoding
 
@@ -177,7 +172,6 @@ open KMeansPhysicalCopies.GeneratedHistory KMeansPhysicalCopies.MachineInterop K
 open KMeansLP.FieldMachines KMeansLP.MetricSolver KMeansLP.QueryBridge KMeansBoxQuery
 open OAI.MetricKMedianRecovery OAI.MetricKMedianRecovery.BitMachine BinaryArithmetic WordOperations
 open RationalPhysicalKernel
-
 
 theorem halt_unique {σ : Type} {step : σ → Option σ} {a b c : σ}
     (h : StateTransition.EvalsTo step a (some b)) (k : StateTransition.EvalsTo step a (some c))
@@ -215,8 +209,6 @@ theorem program_respects {α : Type} {ea : α → List Bool} {f : α → List Bo
   have e := P.outputs a
   rw [h] at e
   exact outputs_unique P.machine.tm e (P.outputs b)
-
-#print axioms program_respects
 
 end
 end KMeansLP.GridEncoding
@@ -278,9 +270,5 @@ theorem ticketStep_eq (x : PhysicalInput d) (t : ℕ) (ht : t < R) (hc : x.clock
   rw [s,Ticket.weightsTableWord_weightStreamWord]
   rfl
 
-#print axioms ticketMachine
-#print axioms ticketStep_eq
-
 end
 end KMeansLP.GridEncoding
-

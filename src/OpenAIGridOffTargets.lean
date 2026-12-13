@@ -44,6 +44,5 @@ theorem stageColumns_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters �
   intro i _ s hs
   exact settled_off E B.reps B.unit B.owner q (J.offset q) (J.slopes β) (J.terms β q) i s hs
 
-#print axioms stageColumns_exact
 end
 end KMeansLP.GridEncoding

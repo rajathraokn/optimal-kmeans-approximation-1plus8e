@@ -171,8 +171,5 @@ theorem farBase_exact (x : Instance) (h M δ g p0 : ℚ) (hδ : 0 ≤ δ) (j s :
   rw [farBase,farCharge_exact x h M δ hδ j s]
   rfl
 
-#print axioms chargeSum_poly
-#print axioms nearCharge_exact
-#print axioms farCharge_exact
 end
 end KMeansLP.GridEncoding

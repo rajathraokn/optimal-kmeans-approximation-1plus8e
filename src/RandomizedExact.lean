@@ -81,6 +81,5 @@ theorem accepted_exact (A : RandomAccuracy ε) (hp : 0 < ε) (d : X → X → �
     exact_mod_cast cost.trans (mul_le_mul_of_nonneg_left bound (show 0 ≤ A.threshold by exact_mod_cast bp))
   exact low.trans (mul_le_mul_of_nonneg_right A.below (by exact_mod_cast rationalCost_nonneg d C O))
 
-#print axioms accepted_exact
 end
 end KMeansPhysicalCopies

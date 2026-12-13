@@ -45,6 +45,5 @@ variable (C F : Finset X) (k : ℕ) (labels : Finset X → Type*) [∀ G,LinearO
 variable (build : ∀ G, HardRestriction C F k G →
   RestrictedGrid (labels G) X d C G k (2^A.plan.exponent) A.plan.error)
 
-
 end
 end KMeansPhysicalCopies

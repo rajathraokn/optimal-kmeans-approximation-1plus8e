@@ -158,5 +158,4 @@ theorem weighted (base : Quadratic ι) (ts : List (Term ι)) (A B N : Finset ι)
       Finset.sum_add_distrib,Finset.sum_add_distrib,neg]
   · simpa only [P,eval_aggregate] using down
 
-#print axioms weighted
 end KMeansStageA

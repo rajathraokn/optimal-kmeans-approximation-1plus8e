@@ -27,5 +27,4 @@ theorem transport_pieces (B : Setup X) (d : X → X → ℚ) (δ lam : ℚ) (s t
   · linarith only [tri j v.1 p.1,sym v.1 p.1]
   · exact nn _ _
 
-#print axioms transport_pieces
 end KMeansGridInput

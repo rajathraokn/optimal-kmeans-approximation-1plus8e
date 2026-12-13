@@ -59,6 +59,4 @@ noncomputable def unbalancedProgram : PolyProgram (fun x : Input => enc x.raw) i
     simp only [uword_eq]
     exact (openAIActionLaw_words x.unbal.S x.unbal.order x.unbal.p x.unbal.range 4).symm)
 
-#print axioms balancedProgram
-#print axioms unbalancedProgram
 end KMeansPhysicalCopies.FullBranches

@@ -80,15 +80,4 @@ def passCtxWord (p : PassCtx) : List Bool :=
     (pairW (wordsW (p.dist.map (fun r => (r.map KMeansLP.QueryInput.ratWord).flatten)))
       (KMeansLP.QueryInput.ratWord p.bound))))
 
-#print axioms someBit
-#print axioms insideBits
-#print axioms fewBits
-#print axioms eligibleWord
-#print axioms leastStep
-#print axioms leastOf
-#print axioms clientCostOf
-#print axioms costOf
-#print axioms passWord
-#print axioms passCtxWord
-
 end KMeansRuntime.Centers

@@ -56,12 +56,4 @@ word. -/
 theorem easyM_eq (y : List Bool) : easyM y = easyWord (restWord y) := by
   rw [easyM, easyOf_eq, discardPrefix_eq]
 
-#print axioms value_eq
-#print axioms takeWords_eq
-#print axioms dropWords_eq
-#print axioms hardOf_eq
-#print axioms easyOf_eq
-#print axioms hardB_eq
-#print axioms easyM_eq
-
 end KMeansRuntime.Hard

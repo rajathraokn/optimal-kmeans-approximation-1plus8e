@@ -13,6 +13,5 @@ theorem random_ticket_bits (D : ℕ) (dp : 0 < D) : 2^(Nat.log2 D+1) ≤ 2*D ∧
     rw [pow_succ] at high ⊢
     rw [Nat.mul_comm] at high
     exact ⟨by nlinarith, by linarith⟩
-#print axioms random_ticket_bits
 end
 end KMeansHistory

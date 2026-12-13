@@ -79,6 +79,5 @@ theorem emit_settled {ι : Type} [LinearOrder ι] {n} (F : Finset ι) (S : Finse
   rw [snapshot_exact E S D q s J ok,←finish_eq_settled]
   exact emit_final E S D (coordinate_targets F S units o) q s y c l ts hl ht
 
-#print axioms emit_settled
 end
 end KMeansLP.GridEncoding

@@ -62,7 +62,5 @@ theorem record_at (E : Finset α) (S : Finset (Fin n)) (D : α → Finset (Fin n
   unfold position at col
   rw [col,readAt E q i hi,readAt E y i hi,readAt E (weight s) i hi,readAt E _ i hi]
 
-#print axioms snapshot_exact
-#print axioms record_at
 end
 end KMeansLP.GridEncoding

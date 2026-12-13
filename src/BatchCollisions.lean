@@ -87,5 +87,4 @@ theorem expected_collisions {ω e : Type*} [Fintype ω] [Fintype e] [DecidableEq
   rw [score_eq,pair_eq] at h
   exact h.trans (add_le_add_left sumErr _)
 
-#print axioms expected_collisions
 end KMeansPhysicalBatch

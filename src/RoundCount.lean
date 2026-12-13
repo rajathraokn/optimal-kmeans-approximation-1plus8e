@@ -92,7 +92,5 @@ theorem unbalanced_flag (A : Finset (Copy F Δ)) (G : Graph F Δ) (b : ℚ) (bp 
   change 0<score _ _ _ (U ∩ raw)
   linarith only [ovr,bound]
 
-#print axioms forced_allowance
-#print axioms unbalanced_flag
 end
 end KMeansPhysicalCopies

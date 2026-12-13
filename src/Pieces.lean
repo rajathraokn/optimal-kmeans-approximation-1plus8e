@@ -155,6 +155,4 @@ theorem fill_order {ι : Type*} (cap price : ι → ℚ) (l : List ι) (target :
       linarith only [low,min_le_left (0:ℚ) (l.map cap).sum,pa]
     · exact ih _ tail nonneg capRest a ma b mb pa slack
 
-#print axioms slices_spec
-#print axioms fill_order
 end KMeansPieces

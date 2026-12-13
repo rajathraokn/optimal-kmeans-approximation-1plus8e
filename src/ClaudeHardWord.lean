@@ -73,10 +73,4 @@ def hardWord (w : List Bool) : Bool :=
 /-- The empty answer on a query code: the empty mask of the length of the restriction mask. -/
 def easyWord (w : List Bool) : List Bool := emptyMask (restrictionWord w).length
 
-#print axioms bitsValue
-#print axioms takeWord
-#print axioms dropWord
-#print axioms hardWord
-#print axioms easyWord
-
 end KMeansRuntime.Hard

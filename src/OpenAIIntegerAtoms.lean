@@ -19,6 +19,4 @@ theorem integerLawAtoms_valid {X : Type} (μ : SparseIntegerLaw X) : IsLaw (inte
     exact μ.law.rational.nonneg i
   · simpa only [integerLawAtoms,List.map_ofFn,Function.comp_def,List.sum_ofFn] using μ.law.rational.total
 
-#print axioms integerLawAtoms_valid
-#print axioms integerLawAtoms_mean
 end KMeansPhysicalCopies

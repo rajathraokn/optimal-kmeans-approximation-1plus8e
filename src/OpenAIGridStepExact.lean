@@ -73,7 +73,5 @@ theorem axisMove_exact (E : Finset α) (u x : Point α) (p : PlanCode) (P : Quad
   simp only [stepVector,endpoints,ite_true,readAt E x i hi,readAt E u i hi,trialAxis_exact E x i hi]
   exact prefer_exact E u p P ok x (axis i) _ _
 
-#print axioms pairMove_exact
-#print axioms axisMove_exact
 end
 end KMeansLP.GridEncoding

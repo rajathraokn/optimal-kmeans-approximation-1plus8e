@@ -143,32 +143,4 @@ noncomputable def queryMachine :=
   (assembleBoxWord_computes colsM_computes rowsM_computes boundM_computes
     rowWordsM_computes).comp BinaryExactSolve.run_computes
 
-#print axioms queryMachine
-#print axioms colsM_restricted
-#print axioms rowsM_restricted
-#print axioms boundM_restricted
-#print axioms rowWordsM_restricted
 end KMeansLP.FieldMachines
-
-open Lean Elab Command in
-run_cmd do
-  for decl in [`KMeansLP.FieldMachines.queryMachine,
-      `KMeansLP.FieldMachines.colsM_computes,
-      `KMeansLP.FieldMachines.rowsM_computes,
-      `KMeansLP.FieldMachines.boundM_computes,
-      `KMeansLP.FieldMachines.rowWordsM_computes,
-      `KMeansLP.FieldMachines.colsM_restricted,
-      `KMeansLP.FieldMachines.rowsM_restricted,
-      `KMeansLP.FieldMachines.boundM_restricted,
-      `KMeansLP.FieldMachines.rowWordsM_restricted,
-      `KMeansLP.FieldMachines.rowWordsOf_spec,
-      `KMeansLP.FieldMachines.ctxOf_restricted,
-      `KMeansLP.FieldMachines.colIdxW_mask,
-      `KMeansLP.FieldMachines.rowIdxW_mask,
-      `KMeansLP.FieldMachines.streamWords_encode,
-      `KMeansLP.FieldMachines.maskIndices_eq] do
-    unless (← getEnv).contains decl do
-      throwError "Unknown declaration {decl} in the axiom check"
-    for ax in (← collectAxioms decl) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {decl}"

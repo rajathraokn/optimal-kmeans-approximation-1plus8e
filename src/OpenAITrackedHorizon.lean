@@ -90,8 +90,5 @@ theorem escape (geom : Geometry (Fin m)) (clock : Clock Δ) (b : ℚ) (bp : 0<b)
   have hn : 0 ≤ countRisk Δ b clock.ℓ clock.φ := by unfold countRisk; positivity
   exact hb.trans (by linarith)
 
-#print axioms marked_survival
-#print axioms uniform_drift
-#print axioms escape
 end
 end KMeansPhysicalCopies.GeneratedHistory

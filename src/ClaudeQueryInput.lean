@@ -295,5 +295,4 @@ def queryRows {n : ℕ} (d : Fin n → Fin n → ℚ) (C F : Finset (Fin n)) (k 
 def Table.rows (T : Table) (F : Finset (Fin T.n)) : List (List ℤ × ℤ) :=
   queryRows T.distance T.clients F T.k (T.commonDen^2)
 
-#print axioms decodeTable_encode
 end KMeansLP.QueryInput

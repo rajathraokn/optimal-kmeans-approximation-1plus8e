@@ -50,6 +50,5 @@ theorem score_raw (E : Finset α) (J : RawObjective α (Fin n)) (β q u x : Poin
   · simp only [RawObjective.terms,List.forall_mem_map,statistic,Finset.mem_sort]
     exact fun t ht _ hi => ok.2 t ht hi
 
-#print axioms score_raw
 end
 end KMeansLP.GridEncoding

@@ -92,9 +92,6 @@ theorem radiiOf_eq :
       List.eq_nil_iff_forall_not_mem.mpr fun q hq => h ⟨q,(radiiValues_eq U D j q).mp hq⟩
     rw [e]; rfl
 
-#print axioms radiiOf_poly
-#print axioms radiiOf_eq
-
 end
 end KMeansLP.GridEncoding
 
@@ -112,7 +109,6 @@ local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelO
 open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansGridHandoff
 local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
   (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq
-
 
 variable {ε : ℝ} (A : FixedAccuracy ε) (I : MetricInput) (G : Finset (Fin I.n))
     (hg : HardRestriction I.clients I.facilities I.k G)
@@ -168,9 +164,6 @@ theorem fallback_exact :
   intro b hb
   exact Finset.min'_le _ b (explicit_used_sub A I.d I.rationalMetric I.clients G I.k
     (hardRestriction_hard hg) (solverStageInputs I A G hg) b hb)
-
-#print axioms numberedSites_exact
-#print axioms fallback_exact
 
 end
 end KMeansLP.GridEncoding
@@ -248,9 +241,6 @@ theorem coreOut_eq {m n d} (U : PreparedRun (Fin m) (Fin n) d) (D : Fin n → Fi
   simp only [siteListOf,List.length_ofFn,
     Centers.ctxOf,hf,KMeansHistory.mask,streamRats,List.flatMap_def]
 
-#print axioms coreOut_poly
-#print axioms coreOut_eq
-
 end
 end KMeansLP.GridEncoding
 
@@ -304,9 +294,5 @@ theorem coreWord_eq :
     packBits,packBits,pair_enc,pair_enc,pair_enc,readBits,WordReader.read_enc]
   exact coreOut_eq _ _ (fallback_exact A I G hg)
 
-#print axioms coreWordMachine
-#print axioms coreWord_eq
-
 end
 end KMeansLP.GridEncoding
-

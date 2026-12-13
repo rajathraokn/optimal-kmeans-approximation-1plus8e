@@ -35,5 +35,4 @@ noncomputable def payloadProgram : PolyProgram (fun f : Frame => enc f.raw) enc 
   let u := get.comp unbalancedProgram |>.comp BooleanLists.packProgram
   exact ((base.fanout (b.fanout u)).comp pack_poly.program).congr _ (fun _ => rfl)
 
-#print axioms payloadProgram
 end KMeansPhysicalCopies.FullBranches

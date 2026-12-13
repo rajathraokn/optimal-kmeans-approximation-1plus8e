@@ -62,7 +62,5 @@ def normalizeRaw (s : Scales) (j : RawCode) : PlanCode :=
       · exact Poly.comp normalizedSquare_poly (g:=fun v : (Scales × RawCode) × MassCode => (v.1.1,v.2)) (by fun_prop)
       · fun_prop
 
-#print axioms normalizeRaw_poly
-#print axioms scales_poly
 end
 end KMeansLP.GridEncoding

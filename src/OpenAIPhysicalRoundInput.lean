@@ -28,5 +28,4 @@ theorem PhysicalInput.word_eq (x : PhysicalInput d) : x.request.val.word =
   change RationalPhysicalKernel.CopyList.view x.st.active ++ _ = _
   exact congrArg (fun a => a ++ x.request.val.oldRows.flatten) (mask_eq x.request.val.state)
   
-#print axioms PhysicalInput.word_eq
 end KMeansPhysicalCopies.GraphFromState

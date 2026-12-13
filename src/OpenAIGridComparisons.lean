@@ -59,7 +59,5 @@ theorem ignore_constant (u : Point α) (b : Quadratic α) (ts : List (Term α)) 
   simp only [actual,Quadratic.eval]
   constructor <;> intro H <;> linarith only [H]
 
-#print axioms ignore_constant
-#print axioms sameComparisons.counts_eq
 end
 end KMeansLP.GridEncoding

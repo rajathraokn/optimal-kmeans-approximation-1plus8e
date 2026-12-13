@@ -129,6 +129,4 @@ theorem small_inequalities {R C : Type*} [Fintype R] [Fintype C]
   rw [slack_row] at h
   exact (le_add_of_nonneg_right (nn (.inr i))).trans_eq h
 
-#print axioms certificate_bits
-#print axioms small_inequalities
 end KMeansLP

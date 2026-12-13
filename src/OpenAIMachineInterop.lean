@@ -36,6 +36,4 @@ def toRecovery {f : List Bool → List Bool} (p : Binary.PolyProgram id id f) : 
   time := p.time
   outputs := p.outputs
 
-#print axioms fromRecovery
-#print axioms toRecovery
 end KMeansPhysicalCopies.MachineInterop

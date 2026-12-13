@@ -113,5 +113,4 @@ def cuts {f j : ℕ} (y : Fin f → ℚ) (x : Fin j → Fin f → ℚ) (i : Fin 
   simp only [Finset.mem_filter,Finset.mem_insert,List.mem_toFinset,List.mem_ofFn,cuts,Finset.mem_image,
     Finset.mem_univ,true_and,decide_eq_true_eq]
 
-
 end KMeansLP.GridCutList

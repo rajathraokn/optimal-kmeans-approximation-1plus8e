@@ -29,7 +29,6 @@ def actualClient (x : Instance) (h M δ T g ν : ℚ) (j : Fin x.I.n) :=
   (if near then nearObjective (B.unit j) B.facilities B.reps B.unit B.owner y price g p0 L ν
    else farObjective B.facilities B.reps B.unit B.owner y price supplier s g p0)
 
-
 set_option maxHeartbeats 600000 in
 theorem clientData_exact (x : Instance) (h M δ γ T g ν : ℚ) (hδ : 0 ≤ δ) (j : Fin x.I.clients.card) :
     let B := x.setup h M δ
@@ -61,7 +60,5 @@ theorem clientData_exact (x : Instance) (h M δ γ T g ν : ℚ) (hδ : 0 ≤ δ
     simp only [rawCode,farObjective,List.map_map,targets_same]
     rfl
 
-#print axioms clientData_poly
-#print axioms clientData_exact
 end
 end KMeansLP.GridEncoding

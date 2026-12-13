@@ -94,6 +94,5 @@ theorem result_table {n : ℕ} [NeZero n] (ξ : ℚ) (f : Bool → Fin n → Boo
   simp only [table,List.getElem?_ofFn,dite_eq_left r.isLt,Option.getD_some]
   rfl
 
-#print axioms result_table
 end
 end KMeansSpecialStar.BinarySettlement

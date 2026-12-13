@@ -59,7 +59,5 @@ theorem initial_scales {ι κ : Type} [LinearOrder ι] [LinearOrder κ]
   simp only [scales,truePoint,List.map_map,Function.comp_def,decide_eq_true_eq]
   rfl
 
-#print axioms normalize_exact
-#print axioms initial_scales
 end
 end KMeansLP.GridEncoding

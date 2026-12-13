@@ -35,7 +35,5 @@ variable [LinearOrder (Copy F Δ × Copy F Δ)] [LinearOrder (Action F Δ)]
 
 variable [Fintype F]
 
-#print axioms pivotThreshold_eq
-#print axioms applyDraw_eq_advance
 end
 end KMeansPhysicalCopies

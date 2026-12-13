@@ -54,9 +54,5 @@ theorem rentWord_exact (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonempty
   have h := metricColumn I F hf (.inl (.inr budget))
   exact h.trans (congrArg BinaryRational.encode (assignment_fields I F hf).2.2.2.2.symm)
 
-#print axioms rentMachine
-#print axioms rentWord_exact
-#print axioms chargeTable_exact
-#print axioms chargeTableMachine
 end
 end KMeansLP.MetricSolver

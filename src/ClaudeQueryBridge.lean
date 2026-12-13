@@ -108,8 +108,4 @@ def assignmentOfTableVector (I : MetricInput) (F : Finset (Fin I.n))
   rw [e]
   exact ClaudeAssignmentQuery.assignmentOfBoxVector I F
 
-#print axioms encode_tableOf
-#print axioms question_tableOf
-#print axioms tableOf_feasible
-#print axioms assignmentOfTableVector
 end KMeansLP.QueryBridge

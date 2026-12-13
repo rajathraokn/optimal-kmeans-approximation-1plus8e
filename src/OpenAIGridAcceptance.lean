@@ -57,9 +57,6 @@ theorem boundWord_eq :
     floorValue_exact 1 I G hn,lpFloor,one_mul,div_mul_cancel₀ _ nz]
   rfl
 
-#print axioms boundMachine
-#print axioms boundWord_eq
-
 end
 end KMeansLP.GridEncoding
 
@@ -141,9 +138,5 @@ theorem acceptWord_eq :
     packBits,packBits,pair_enc,pair_enc,pair_enc,pair_enc,readBits,WordReader.read_enc]
   exact acceptOut_eq _ _ _ _ _ _ hk
 
-#print axioms acceptWordMachine
-#print axioms acceptWord_eq
-
 end
 end KMeansLP.GridEncoding
-

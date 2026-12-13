@@ -118,6 +118,4 @@ theorem deficit_bound (S : Finset κ) (d : κ → κ → ℚ) (assign : κ → F
     nlinarith only [upper,mul_lt_mul_of_pos_right greater (sq_pos_of_pos positive)]
   · simp [bundle,h,unit,sq_nonneg]
 
-#print axioms ownership
-#print axioms deficit_bound
 end KMeansConcreteBundles

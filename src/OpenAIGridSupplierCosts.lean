@@ -97,7 +97,5 @@ theorem supplierCosts_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (j : 
     obtain ⟨r,er,hr⟩ := backup_exact x h M δ t
     simp only [Function.comp_def,priceAt,supplierPrice,er,bundleRadius_exact x h M δ hδ j r,hr,pow_two]
 
-#print axioms supplierCosts_exact
-#print axioms supplierCosts_poly
 end
 end KMeansLP.GridEncoding

@@ -93,5 +93,4 @@ theorem rational_from_rounds [LinearOrder X] [PseudoMetricSpace X]
     (by positivity) he hh h1 tol W.lp W.frac_nonneg W.grid W.floor_bound
     W.risk W.risk_budget W.start_ok W.escape W.terminal (fun j hj => (W.client j hj).bound W.floor_nonneg)
 
-#print axioms rational_from_rounds
 end KMeansHistory

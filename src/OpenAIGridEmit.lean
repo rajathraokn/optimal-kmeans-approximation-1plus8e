@@ -65,7 +65,5 @@ def snapshot (gs : Groups) (v : StageCode) : Snapshot :=
   have out := Poly.pair Q (Poly.pair W (Poly.pair B (Poly.pair Y (Poly.pair P (Poly.pair A Poly.fst)))))
   exact out
 
-#print axioms emitRows_poly
-#print axioms snapshot_poly
 end
 end KMeansLP.GridEncoding

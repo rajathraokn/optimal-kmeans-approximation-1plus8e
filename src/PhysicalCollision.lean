@@ -95,6 +95,5 @@ theorem law_collisions {T E : Type*} [DecidableEq E] (L : KMeansHistory.Law T)
   linarith only [cmp,mul_le_mul_of_nonneg_left s1 nn,
     mul_le_mul_of_nonneg_left s2 (show 0≤(3/2:ℝ)*H by positivity)]
 
-#print axioms law_collisions
 end
 end KMeansPhysicalCopies

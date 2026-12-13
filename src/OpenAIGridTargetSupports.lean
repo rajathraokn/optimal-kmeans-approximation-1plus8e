@@ -71,6 +71,5 @@ theorem flags_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (s : Fin x
     intro t _
     exact singleTarget x s t
 
-#print axioms flags_exact
 end
 end KMeansLP.GridEncoding

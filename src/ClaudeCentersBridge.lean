@@ -636,34 +636,4 @@ theorem centersWord_stateWord {iN : DecidableEq (Fin n)} (U : PreparedRun (Fin m
 
 /-! ## The centers hypothesis of `SamplerRun` -/
 
-#print axioms range_map
-#print axioms any_ofFn
-#print axioms zipWith_ofFn
-#print axioms meets_ofFn
-#print axioms zipWith_flatten
-#print axioms members_mask
-#print axioms mask_eq_ofFn
-#print axioms chunkRows_rowLayout
-#print axioms rowLayout_inj
-#print axioms meets_rowLayout
-#print axioms ctxOf
-#print axioms fullBits_ctx
-#print axioms restBit_ctx
-#print axioms restMask_ctx
-#print axioms cheapestOf_map
-#print axioms dropMeeting_mask
-#print axioms setBit_mask
-#print axioms scanStep_mask
-#print axioms scan_iterate
-#print axioms selectedMask_ctx
-#print axioms bundleLabel_ctx
-#print axioms labelList_mem
-#print axioms centersWord_stateWord
-#print axioms bundleCenter_le
-#print axioms bundleCenter_empty
-#print axioms find?_range_least
-#print axioms find?_range_none'
-#print axioms mem_members_ofFn
-#print axioms labelList_mem_phys
-
 end KMeansRuntime.Centers

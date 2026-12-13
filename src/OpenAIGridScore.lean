@@ -52,6 +52,5 @@ abbrev ScoreInput := List ℚ × List ℚ × PlanCode
   unfold score
   fun_prop (disch := assumption)
 
-#print axioms score_poly
 end
 end KMeansLP.GridEncoding

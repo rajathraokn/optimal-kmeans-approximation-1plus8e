@@ -61,6 +61,5 @@ theorem closeB_stage (C : Finset J) (F : Finset α) (d : ℕ) (q : Point α)
     (ignore_constant (intervalWidth q) m.base m.terms).counts_eq]
   rfl
 
-#print axioms closeB_stage
 end
 end KMeansLP.GridEncoding

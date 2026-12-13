@@ -31,5 +31,4 @@ theorem physical_sourceMarginals_eq {F : Type*} [DecidableEq F] {Δ n : ℕ}
   unfold sparseGraphInput pivotNode clippedNode
   convert result using 2 <;> first | rfl | congr 2
 
-#print axioms physical_sourceMarginals_eq
 end KMeansPhysicalCopies

@@ -148,5 +148,4 @@ theorem round_counts (P : Quadratic ι) (blocks : List (Finset ι)) (q : Point �
       rw [Finset.sum_add_distrib,show (∑ i ∈ S,y i) = ∑ i ∈ S,remainder q i from kept]
       simp [remainder,Finset.sum_sub_distrib]
 
-#print axioms round_counts
 end KMeansBundleClosing

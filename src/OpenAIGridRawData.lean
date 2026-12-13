@@ -72,7 +72,5 @@ theorem siteTag_exact (x : Instance) (h M : ℚ) (s : Fin x.I.clients.card) :
   simp only [siteTag,encodedGeometry,Instance.view,siteIds,map_enum,List.getElem?_ofFn,dite_eq_left s.isLt,
     Option.getD_some,tag]
 
-#print axioms sumRaw_exact
-#print axioms sumRaw_poly
 end
 end KMeansLP.GridEncoding

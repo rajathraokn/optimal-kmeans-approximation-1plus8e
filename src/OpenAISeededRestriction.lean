@@ -73,7 +73,5 @@ theorem segment_law (G : Finset (Fin I.n)) (fuel M : ℕ) (H : Option (List Bool
       Finset.card_univ,Fintype.card_fun,Fintype.card_bool,Fintype.card_fin,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat]
     field_simp
 
-#print axioms generatedRows_spec
-#print axioms segment_law
 end
 end KMeansPhysicalCopies.GeneratedHistory

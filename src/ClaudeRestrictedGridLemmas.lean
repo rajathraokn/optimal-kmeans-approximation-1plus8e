@@ -52,10 +52,8 @@ theorem PreparedRun.claude_relabel_cost {L M X : Type*} [PseudoMetricSpace X] {�
   change 1/(Δ:ℝ) * dist j (U.site (e.symm (e u.1)))^2 = _
   rw [Equiv.symm_apply_apply]
 
-
 attribute [local instance] KMeansLP.claudeLabelOrder
 attribute [local instance high] KMeansLP.claudeLabelDecEq
 
-#print axioms PreparedRun.claude_relabel_cost
 end
 end KMeansPhysicalCopies

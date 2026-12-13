@@ -16,7 +16,6 @@ open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansG
 local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
   (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq
 
-
 def usedWord {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) (w : List Bool) :=
   enc (usedIndices (WordReader.read (α:=List ℕ) (finalWord P w)))
 
@@ -45,7 +44,5 @@ theorem usedWord_exact {ε : ℝ} (A : FixedAccuracy ε) (I : MetricInput)
   exact congrArg enc (usedIndices_exact _ hh (explicitCounts A I.d I.clients G I.k data)
     (2^A.exponent) (by positivity))
 
-#print axioms usedWordMachine
-#print axioms usedWord_exact
 end
 end KMeansLP.GridEncoding

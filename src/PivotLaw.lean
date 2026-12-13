@@ -52,5 +52,4 @@ def compressLaw (L : Law X) (features : List (X → ℚ)) (valid : IsLaw L) :
       _ = ∑ i : Fin L.length, w i * obs f i := by simpa only [moment, mul_comm] using e
       _ = mean L f := index_sum L (fun a => a.1 * f a.2)
 
-#print axioms compressLaw
 end KMeansPivot

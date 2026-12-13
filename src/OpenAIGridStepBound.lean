@@ -61,6 +61,5 @@ theorem step_bound (v : StepInput) (hu : withinList D H v.1) (hx : withinList D 
   · unfold stepVector prefer
     split <;> simp [endpoints,trialVector]
 
-#print axioms step_bound
 end
 end KMeansLP.GridEncoding

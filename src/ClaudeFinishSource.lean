@@ -198,14 +198,4 @@ def finishWord (t c : Nat) (ws : List Bool) : List Bool :=
     (facilityWord q) (bitsValue (budgetWord q)) t c
     (xs.map (fun x => (restrictionWord (firstWord x), restWord x))) e
 
-#print axioms ratOf
-#print axioms minQ
-#print axioms cheapW
-#print axioms costW
-#print axioms chooseW
-#print axioms candW
-#print axioms exactW
-#print axioms itemsW
-#print axioms finishWord
-
 end KMeansRuntime.Finish

@@ -91,6 +91,5 @@ theorem mixed_prices [SamplingOrder F] (S : State F J Δ) (geom : Geometry F) (c
   simp only [geq] at h
   exact h
 
-#print axioms mixed_prices
 end
 end KMeansPhysicalCopies

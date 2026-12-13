@@ -267,5 +267,4 @@ theorem constructPlans_spec {X : Type} [LinearOrder X] (d : X → X → ℚ) (C 
     rw [← e]
     nlinarith
 
-#print axioms constructPlans_spec
 end KMeansLP

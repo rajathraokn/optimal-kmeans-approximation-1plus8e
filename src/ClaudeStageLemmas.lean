@@ -283,7 +283,6 @@ local instance (priority := high) claudeLabelDecEq {X : Type*} [LinearOrder X] :
 
 end StageA
 
-
 open KMeansGridEstimator KMeansStageB KMeansGridHandoff
 
 section StageB
@@ -816,7 +815,6 @@ theorem claude_far_plan
     linarith [first, second]
 end FarPlan
 
-
 section Zero
 variable {ι κ : Type*} [LinearOrder ι] [LinearOrder κ]
 /-- A representative with zero deficit receives no activations (all its stars have zero weight). -/
@@ -896,9 +894,5 @@ theorem claude_self_free (F : Finset ι) (S : Finset κ) (units : κ → Finset 
   · exact (act s).2 hd
 end SelfFree
 
-
-#print axioms claude_near_plan
-#print axioms claude_far_plan
-#print axioms claude_self_free
 end
 end KMeansLP

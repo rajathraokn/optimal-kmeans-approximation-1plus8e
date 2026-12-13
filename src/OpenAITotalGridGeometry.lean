@@ -18,7 +18,6 @@ def ofLists (n : ℕ) (vs : List ℚ) (ds : List (List ℚ)) (M : ℚ) (bs : Lis
 
 def restore (v : RationalRepresentatives.Program.Raw) : Input := ofLists v.2.length v.1.1 v.1.2.1 v.1.2.2 v.2
 
-
 def square (v : RationalRepresentatives.Program.Raw) : RationalRepresentatives.Program.Raw :=
   let ids := List.range v.2.length
   ((ids.map (fun i => v.1.1[i]?.getD 0),

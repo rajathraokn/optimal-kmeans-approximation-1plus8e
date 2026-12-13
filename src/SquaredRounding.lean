@@ -158,8 +158,4 @@ theorem quadratic_external_cap {ι X : Type*} [PseudoMetricSpace X]
   · exact hb.trans (by nlinarith only [mul_nonneg (sub_nonneg.mpr hwy) (sub_nonneg.mpr hbH)])
   · exact hH.trans (by nlinarith only [mul_nonneg (sub_nonneg.mpr hy) (sub_nonneg.mpr hHb)])
 
-#print axioms forced_opening_gain
-#print axioms forced_fraction
-#print axioms forced_copy_contraction
-#print axioms quadratic_external_cap
 end KMeansSquared

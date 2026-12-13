@@ -123,7 +123,5 @@ theorem few_undetermined (C T O : Finset X) (hT : T.Nonempty) (hO : O.Nonempty)
   have bad := (div_lt_iff₀ tpos).mp summ
   linarith only [bad,mul_le_mul_of_nonneg_right ge cpos,mul_comm cost (t:ℝ)]
 
-#print axioms deletion_cost
-#print axioms few_undetermined
 end
 end KMeansBudget

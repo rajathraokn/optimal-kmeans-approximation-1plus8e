@@ -66,6 +66,5 @@ def trackedStep [SamplingOrder F] (geom : Geometry F) (clock : Clock Δ) (thresh
   KMeansHistory.bind (asHistory (graphLaw T.phys geom clock) (graphOK T.phys geom clock).1)
     (fun G => trackBranch T G (clock.withThreshold (threshold T.phys G)) price coef)
 
-#print axioms batch_guard
 end
 end KMeansPhysicalCopies

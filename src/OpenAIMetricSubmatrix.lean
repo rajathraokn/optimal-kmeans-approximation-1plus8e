@@ -80,7 +80,5 @@ theorem submatrixOf_exact (I : MetricInput) (F : Finset (Fin I.n)) (clients : Bo
   cases clients <;> simp only [submatrixOf,cm,fm,Bool.false_eq_true,ite_false,ite_true]
   all_goals exact distanceTable_exact ctx _ _
 
-#print axioms submatrixMachine
-#print axioms submatrixOf_exact
 end
 end KMeansLP.MetricSolver

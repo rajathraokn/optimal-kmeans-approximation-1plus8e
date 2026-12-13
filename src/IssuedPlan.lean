@@ -120,5 +120,4 @@ theorem marked_congr (E : Finset I) (c : ℚ) (lin : List (Marked κ (I × ℚ))
   rw [List.map_congr_left (fun t ht => congrArg (fun z => t.item.2*z) (eq t.mark _ (lsub t ht))),
     List.map_congr_left (fun t ht => congrArg (fun z => t.item.weight*(t.item.shift+z)^2) (one t ht))]
 
-#print axioms special_observe
 end KMeansStarPlan

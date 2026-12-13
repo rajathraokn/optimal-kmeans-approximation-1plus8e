@@ -268,8 +268,5 @@ theorem node_marginals (F own : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ)
     · intro i _
       exact ⟨clip_range ..,clipped_rule ht vpos⟩
 
-#print axioms node_marginals
-
-#print axioms largest_root
 end
 end KMeansTargetLaw

@@ -93,7 +93,5 @@ theorem unbalanced_mass (A : Finset (Copy F Δ)) (G : Finset (Copy F Δ × Copy 
   · rw [unit,one_div,inv_mul_eq_div,div_le_iff₀ dpR]
     exact_mod_cast resetBound
 
-#print axioms balanced_mass
-#print axioms unbalanced_mass
 end
 end KMeansPhysicalCopies

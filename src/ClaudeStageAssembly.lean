@@ -48,7 +48,6 @@ theorem claude_piece_facts {X : Type*} [LinearOrder X] (C G : Finset X) (d : X �
   unfold heft
   linarith [(hy p.1 mem.1).2]
 
-
 /-- GP.29: for a near client the representative's bundle (and, when its deficit is positive,
 the bundle of its nearest other representative) lies within `(2M+(1+δ)T)²·V`. -/
 theorem claude_backup_price {X : Type*} [LinearOrder X] (B : Setup X) (d : X → X → ℚ) (C : Finset X)
@@ -113,8 +112,6 @@ theorem claude_backup_price {X : Type*} [LinearOrder X] (B : Setup X) (d : X →
     calc (d j i.1)^2 ≤ (d j s + (1+δ)*KMeansConcreteBundles.other B.reps d s)^2 :=
           pow_le_pow_left₀ (nn _ _) close 2
       _ ≤ (2*M+(1+δ)*T)^2*V := claude_sq_add _ _ _ _ _ (nn _ _) (by positivity) (by positivity) (by positivity) Vn a2 L2
-
-#print axioms claude_backup_price
 
 section Backup
 variable {ι κ : Type*} [LinearOrder ι] [LinearOrder κ]
@@ -186,7 +183,5 @@ attribute [local instance high] claudeLabelDecEq
 
 end Assembly
 
-#print axioms claude_sq_add
-#print axioms claude_piece_facts
 end
 end KMeansLP

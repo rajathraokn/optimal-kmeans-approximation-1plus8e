@@ -149,6 +149,4 @@ theorem signed_identity (F : Finset ι) (S : Finset κ) (assignment : κ → Fin
   rw [linear,flagMass,weightCount]
   linarith only [plan,budget]
 
-#print axioms signed_identity
-#print axioms target_supply
 end KMeansStarPlan

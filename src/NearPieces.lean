@@ -47,5 +47,4 @@ theorem near_overlap (A F : Finset ι) (S : Finset κ) (owner : ι → Option κ
     rw [Finset.sum_congr rfl part]
     exact split.symm
 
-#print axioms near_overlap
 end KMeansStarPlan

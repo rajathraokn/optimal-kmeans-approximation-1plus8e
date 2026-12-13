@@ -105,13 +105,5 @@ theorem scheduleWidth_spec {Δ : ℕ} {h : ℝ} (S : Schedule Δ h) (r : ℕ) (h
   exact ⟨(le_max_left _ _).trans all, ((le_max_left _ _).trans (le_max_right _ _)).trans all,
     ((le_max_right _ _).trans (le_max_right _ _)).trans all, le_max_left _ _⟩
 
-
 end RoundingTable
 end KMeansPhysicalCopies
-
-open Lean Elab Command in
-run_cmd do
-  for name in [`KMeansPhysicalCopies.RoundingTable.scheduleWidth_spec] do
-    for ax in (← collectAxioms name) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {name}"

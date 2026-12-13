@@ -98,7 +98,5 @@ theorem vectorLength_le {D H L : ℕ} {xs : List ℚ} (h : withinList D H xs) (p
     rw [EncodedList.cons_length,List.length_cons,Nat.succ_mul xs.length]
     omega
 
-#print axioms vectorLength_le
-#print axioms vectorDen_le
 end
 end KMeansLP.GridEncoding

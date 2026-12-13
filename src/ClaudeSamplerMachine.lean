@@ -335,10 +335,6 @@ noncomputable def pathRun_computes {tableM : List Bool → List Bool}
   have h0 := ap discardPrefix_computes (WordList.CappedFold.run_computes (pathFoldStep_computes htm))
   exact h0
 
-#print axioms bits_length_eq_bitLength
-#print axioms seedStep_rowStep
-#print axioms pathRun_computes
-
 /-! ## Tape rows of a flat seed
 
 OpenAI's seed chunks `BinarySeed.chunk` cut a flat seed into rows; `shape [n, W]` is the word list
@@ -394,10 +390,6 @@ noncomputable def pathSeedRun_computes {tableM : List Bool → List Bool}
   have hin := extractPrefix_computes.pair (WordList.Fold.pack_computes hrows hctx hacc)
   have h0 := ap (pathRun_computes htm) hin
   exact h0
-
-#print axioms chunk_flat
-#print axioms seedRows_pack
-#print axioms pathSeedRun_computes
 
 /-! ## Rejection with retries over paths
 
@@ -491,8 +483,6 @@ theorem retryPaths_map_find (rowsOf : ℕ → List Bool → List (ℕ × List Bo
     by_cases h : pass (pathWord rowsOf a w (f seg)) = true
     · simp [retryPaths, h]
     · simp [retryPaths, h, ih]
-
-#print axioms retryPathRun_computes
 
 /-! ## Table machines correct on reachable state words only
 
@@ -617,12 +607,7 @@ theorem retryPathRun_pack_of {tableM centersM : List Bool → List Bool} {passB 
     simp [WordList.Find.optionEncode, encodeOutcome, extractPrefix_pairBits, discardPrefix_pairBits,
       hpath, hcenters]
 
-#print axioms pathRun_pack_of
-#print axioms pathSeedRun_pack_of
-#print axioms retryPathRun_pack_of
-
 /-! ## Explicit time of the path and retry machines -/
-
 
 /-! ## One length bound on the state words
 
@@ -693,11 +678,6 @@ theorem retryPathRun_pack_bound {tableM centersM : List Bool → List Bool}
     hpass hcenters cap R W fuel bits (fun rs _ => by
       have := hB _ (pathWord_closed valid ha hw hrows rs)
       omega)
-
-#print axioms pick_mem
-#print axioms rowStep_closed
-#print axioms pathWord_closed
-#print axioms retryPathRun_pack_bound
 
 /-! ## Answers to a list of queries
 
@@ -816,9 +796,6 @@ theorem collectWith_find (f : List Bool → List Bool → Option (List Bool)) :
       simp only [List.zipWith_cons_cons, encodeOutcome, List.find?_cons, List.map_cons]
       split_ifs <;> simp_all
 
-#print axioms collectWith_find
-#print axioms collectRun_computes
-
 /-! ## The plan sampler as the query machine
 
 `collectRun_pack_of` and `collectRun_time_of` assume the query machine correct only on the query
@@ -927,11 +904,6 @@ theorem planQuery_pack {tableM centersM prepM shapeM : List Bool → List Bool}
   exact retryPathRun_pack_bound valid a w ha hw hrows htable hpass hcenters B hB cap R W fuel seg
     hcap
 
-#print axioms answerWords_pack_of
-#print axioms collectRun_pack_of
-#print axioms planQuery_computes
-#print axioms planQuery_pack
-
 /-! ## The output word of the sampler
 
 `outRun qM finM` runs the collection machine and returns the empty word on a timeout; otherwise it
@@ -968,9 +940,6 @@ theorem outRun_pack_of {qM finM : List Bool → List Bool}
         (fun xs => finM (WordList.encode (xs.map pairBits)))).getD [] := by
   rw [outRun, collectRun_pack_of gs hq M bits]
   cases collectWith f gs (chunkRows M gs.length bits) <;> simp [encodeOutcome]
-
-#print axioms outRun_computes
-#print axioms outRun_pack_of
 
 /-! ## The sampler on the framed instance and a seed
 
@@ -1047,16 +1016,5 @@ noncomputable def branchQuery_computes {hardB : List Bool → Bool}
   have hq := extractPrefix_computes.pair (ap extractPrefix_computes discardPrefix_computes)
   have h0 := (ap hh hq).cond hp (ap (WordOperations.prefix_computes true) (ap he hq))
   exact h0
-
-#print axioms frameWord_append
-#print axioms seedRun_computes
-#print axioms seedRun_frame
-#print axioms seedRunMachine
-#print axioms seedRunMachine_finite
-#print axioms branchQuery_computes
-
-#print axioms blockRun_pack
-#print axioms fallbackRun_pack
-#print axioms seedStep_pack
 
 end KMeansRuntime.Sampler

@@ -121,11 +121,4 @@ guesses of length at most `t`. -/
 def guessWord (t : Nat) (e : List Bool) : List Bool :=
   listWord ((guessList (alphabetOf e) t).map (fun g => pairWord e (maskOf e g)))
 
-#print axioms guessList
-#print axioms unaryN
-#print axioms ratItems
-#print axioms itemLe
-#print axioms maskOf
-#print axioms guessWord
-
 end KMeansRuntime.Guess

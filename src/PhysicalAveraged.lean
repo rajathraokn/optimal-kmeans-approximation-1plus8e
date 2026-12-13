@@ -113,6 +113,5 @@ theorem physical_positive_generator [SamplingOrder F] [PseudoMetricSpace X] (geo
   rw [averaged_generator_view state geom clock I live price g t b,clock_slope_eq]
   exact calcGen
 
-#print axioms physical_positive_generator
 end
 end KMeansPhysicalCopies

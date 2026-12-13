@@ -17,6 +17,5 @@ def targetLists (d : StarTables) : List (List ℕ) :=
   · apply Poly.list_map <;> fun_prop
   apply join <;> apply Poly.list_map <;> fun_prop
 
-#print axioms targetLists_poly
 end
 end KMeansLP.GridEncoding

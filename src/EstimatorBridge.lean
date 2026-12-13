@@ -126,5 +126,4 @@ theorem near_handoff (F H T : Finset ι) (G : Finset κ) (g L ν K : ℚ) (q pri
   exact add_le_add_right (mul_le_mul_of_nonneg_left
     (add_le_add_left (div_le_div_of_nonneg_right budget (by positivity)) ν) hL) _
 
-#print axioms near_handoff
 end KMeansGridEstimator

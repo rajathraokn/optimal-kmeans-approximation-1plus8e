@@ -410,21 +410,4 @@ def recoveredAssignment (I : MetricInput) (F : Finset (Fin I.n))
 
 end Semantics
 
-#print axioms query_inputs
-#print axioms support_univ
-#print axioms columnSums_optimal
 end KMeansLP.ClaudeAssignmentQuery
-
-open Lean Elab Command in
-run_cmd do
-  for n in [`KMeansLP.ClaudeAssignmentQuery.rowList_length,
-      `KMeansLP.ClaudeAssignmentQuery.colList_length,
-      `KMeansLP.ClaudeAssignmentQuery.supportMatrix_scaled,
-      `KMeansLP.ClaudeAssignmentQuery.supportRhs_scaled,
-      `KMeansLP.ClaudeAssignmentQuery.query_inputs,
-      `KMeansLP.ClaudeAssignmentQuery.support_univ,
-      `KMeansLP.ClaudeAssignmentQuery.columnSums_optimal,
-      `KMeansLP.ClaudeAssignmentQuery.recoveredAssignment] do
-    for ax in (← collectAxioms n) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {n}"

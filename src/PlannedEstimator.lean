@@ -81,5 +81,4 @@ theorem near_planned_upper (S : Finset κ) (w c errorZ : κ → ℚ) (g γ K err
     nlinarith only [l,variance,uBound,mul_le_mul_of_nonneg_left unit hg]
   exact (add_le_add_left (div_le_div_of_nonneg_right all (by positivity)) ν).trans (smoothing σ ν hn low high)
 
-#print axioms planned_square
 end KMeansPlannedEstimator

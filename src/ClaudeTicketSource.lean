@@ -52,7 +52,4 @@ theorem ticketTableOf_map {α β : Type*} (f : α → β) (atoms : List (ℚ × 
 Copies of the explicit widths of `KMeansPhysicalCopies.RoundingTable`, checked equal to them in
 `ClaudeTicketBridge`. -/
 
-#print axioms ticketDenOf_map
-#print axioms ticketTableOf_map
-
 end KMeansRuntime.Ticket

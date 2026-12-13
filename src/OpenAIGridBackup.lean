@@ -77,7 +77,5 @@ theorem backup_exact (x : Instance) (h M δ : ℚ) (s : Fin x.I.clients.card) :
   · rw [chooseOther,←repOrder x h M δ]
     exact (mappedChoice S.sort (fun a => e a) test s).symm
 
-#print axioms backup_exact
-#print axioms backup_poly
 end
 end KMeansLP.GridEncoding

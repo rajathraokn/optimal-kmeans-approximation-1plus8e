@@ -98,6 +98,4 @@ theorem distanceStream_spec (x : List Bool) :
       pairBits_length, List.length_nil]
     omega
 
-#print axioms distanceStream_spec
-
 end KMeansRuntime.Guess

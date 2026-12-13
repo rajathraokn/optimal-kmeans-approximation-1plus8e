@@ -85,6 +85,5 @@ theorem forced_drop (A S : Finset (Copy F Δ)) (G : Graph F Δ) (clock : Clock �
   exact (mul_le_mul_of_nonneg_left (cf i hi) hg.le).trans (Finset.single_le_sum (s:=S)
     (fun j _ => mul_nonneg hg.le (nn j.1)) (sub hi))
 
-#print axioms forced_drop
 end
 end KMeansPhysicalCopies

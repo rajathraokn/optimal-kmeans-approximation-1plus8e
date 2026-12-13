@@ -64,6 +64,4 @@ theorem positive_signed (S : Finset κ) (units : κ → Finset ι) (owner : ι �
   | transport s t => norm_num [signed,flag,targets] at pos
   | extra s => norm_num [signed,flag,targets] at pos
 
-#print axioms coordinate_sum
-#print axioms positive_signed
 end KMeansStarPlan

@@ -44,5 +44,4 @@ theorem bitPath_dominates (a s : σ) (step : ℕ → σ → Law σ) (T : ℕ) (f
     apply exp_mono
     exact fun x _ => blockLaw_dominates a (step T x.2) f nn
 
-#print axioms bitPath_dominates
 end KMeansHistory

@@ -66,6 +66,5 @@ theorem actual_supported (x : Instance) (h M δ γ T g ν : ℚ) :
     exact fun _ hp => (Finset.mem_filter.mp hp).1
   · exact supported_far ..
 
-#print axioms actual_supported
 end
 end KMeansLP.GridEncoding

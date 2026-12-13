@@ -187,5 +187,4 @@ theorem round_actual (blocks : List (Finset ι)) (q : Point ι) (base : Quadrati
   refine ⟨out,?_⟩
   simpa only [P,eval_aggregate,noError,add_zero] using cost
 
-#print axioms round_actual
 end KMeansChordObjective

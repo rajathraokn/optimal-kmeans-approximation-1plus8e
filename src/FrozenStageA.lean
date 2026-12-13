@@ -139,5 +139,4 @@ theorem settle_stage_a (e : ι) (u y : Point ι) (ξ c flag : ℚ) (lo : 0<ξ) (
   rw [realized_eq e u y ξ c linear squares nd,eval_aggregate,← chord_eq e u y ξ c linear squares frac nd ends]
   exact cost
 
-#print axioms settle_stage_a
 end KMeansFrozenStageA

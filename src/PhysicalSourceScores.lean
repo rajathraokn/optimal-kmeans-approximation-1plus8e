@@ -124,6 +124,5 @@ theorem sum_scores_le_full (A S : Finset (Copy F Δ)) (G : Graph F Δ) (Bth : �
     · intro i _ j _ eq
       exact Option.some.inj (congrArg Prod.snd eq)
 
-#print axioms sum_scores_le_full
 end
 end KMeansPhysicalCopies

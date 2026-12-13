@@ -80,6 +80,4 @@ noncomputable def atomsProgram : PolyProgram (ed (encodeList encodeBool)) id
     (fun x : Data (List Bool) => KMeansRuntime.Ticket.atomsWord (weightsAndWords x)) :=
   ((Poly.comp atomsWord_poly weightsAndWords_poly).program.comp BooleanLists.unpackProgram)
 
-#print axioms weightsAndWords_raw
-#print axioms atomsProgram
 end KMeansPhysicalCopies.SparseOutput

@@ -79,7 +79,5 @@ theorem emit_special (E : Finset α) (S : Finset (Fin n)) (D : α → Finset (Fi
     simp [F,box,ne,same,rowAt,specialTable]
     exact plainRow_eq (D i) (q i) (y i)
 
-#print axioms emit_integral
-#print axioms emit_special
 end
 end KMeansLP.GridEncoding

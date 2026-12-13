@@ -127,8 +127,5 @@ theorem internal_action {T : Type*} [DecidableEq T] (S E : Finset T) (price : T 
   unfold frozenValue potential
   linarith only [term,cap]
 
-#print axioms round_caps
-#print axioms external_action
-#print axioms internal_action
 end
 end KMeansPhysicalCopies

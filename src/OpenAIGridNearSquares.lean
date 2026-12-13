@@ -55,7 +55,5 @@ theorem nearSquares_exact (x : Instance) (h M δ γ g p0 L ν : ℚ) (hδ : 0 �
   exact near_raw (B.unit a) B.facilities B.reps B.unit B.owner (fun p => heft p.2)
     (fun p => (x.I.d a p.1)^2) g p0 L ν
 
-#print axioms nearSquares_poly
-#print axioms nearSquares_exact
 end
 end KMeansLP.GridEncoding

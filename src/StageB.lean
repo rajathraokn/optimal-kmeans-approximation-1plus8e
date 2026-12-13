@@ -245,5 +245,4 @@ theorem stage_b_output (C : Finset J) (F : Finset ι) (d : ℕ) (hd : 0<d) (q : 
     rw [Finset.sum_congr rfl (fun j _ => eq j),← combined_value]
     exact cost
 
-#print axioms stage_b_output
 end KMeansStageB

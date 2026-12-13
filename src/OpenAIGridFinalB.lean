@@ -76,7 +76,5 @@ theorem finalWord_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h
   dsimp only
   rw [finalWord,eq,gridInput_exact,WordReader.read_enc,geometryOf_exact,finalB_exact x P H need ceil]
 
-#print axioms finalWordMachine
-#print axioms finalWord_exact
 end
 end KMeansLP.GridEncoding

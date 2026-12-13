@@ -56,5 +56,4 @@ def proposals (F : Finset X) (p : X → ℚ) (d : ℕ) (range : ∀ i ∈ F, 0 �
     simp_rw [eval]
     rw [← Finset.prod_filter,show F.filter (· ∈ H) = H by ext i; simp; exact fun h => hf h]
 
-#print axioms proposals
 end KMeansPivot

@@ -53,6 +53,4 @@ theorem variance_bound (r g : ℚ) (rp : 0<r) (sm : r<1/4) (gn : 0≤g) (fine : 
   change 2*g+2*(invMass r)^2*(γ^2+g*(1+γ))+g*invMass r ≤ (6*γ)^2
   nlinarith only [term,last,fine,sq_nonneg γ]
 
-#print axioms usable_parameter
-#print axioms variance_bound
 end KMeansGridPrecision

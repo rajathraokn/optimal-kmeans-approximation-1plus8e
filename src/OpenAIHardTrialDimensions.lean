@@ -66,7 +66,5 @@ theorem attemptShape_exact (I : MetricInput) (A : RandomAccuracy ε) (K : ℕ) (
     UnaryResources.copies_replicate,List.length_map]
   simp only [unary,Polynomial.eval_mul,Polynomial.eval_C,BinarySeed.shape,List.map_cons,List.map_nil,WordList.encode]
 
-#print axioms attemptShapeMachine
-#print axioms attemptShape_exact
 end
 end KMeansPhysicalCopies.GeneratedHistory

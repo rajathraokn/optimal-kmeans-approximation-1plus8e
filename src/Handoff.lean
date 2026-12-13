@@ -129,5 +129,4 @@ theorem prepared_slots (C : Finset J) (F : Finset ι) (d : ℕ) (hd : 0<d) (q : 
     exact restricted_total F F blocks (fun _ h => h) cover disj (fun S hs => Or.inl (inside S hs)) _ _ totals
   · exact (Finset.sum_congr rfl fun j hj => congrArg (fun x : ℚ => (1/(d:ℚ))*x) (slots j hj).2.2).le.trans bill
 
-#print axioms prepared_slots
 end KMeansGridHandoff

@@ -21,7 +21,5 @@ noncomputable section
   unfold freeMass
   fun_prop (disch := assumption)
 
-
-#print axioms varyingParams_poly
 end
 end KMeansLP.GridEncoding

@@ -64,7 +64,5 @@ theorem blockList_eq {α : Type} [LinearOrder α] {n} (F : Finset α) (S : Finse
   simp only [blockList,blocks,List.map_append,List.map_map,Function.comp_def,piece_indices,
     Finset.sort_singleton,List.map_cons,List.map_nil]
 
-#print axioms bundleBlocks_poly
-#print axioms blockList_eq
 end
 end KMeansLP.GridEncoding

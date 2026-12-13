@@ -129,6 +129,5 @@ private theorem ideal_restrict (bs : List (Block X)) (H : Finset X) :
   congr 1; apply List.map_congr_left; intro b hb
   rw [Finset.inter_assoc,Finset.inter_eq_right.mpr (covers hb)]
 
-
 end
 end KMeansSupport

@@ -250,10 +250,4 @@ theorem drift_of_raw {ι : Type*} [Fintype ι] (boxes : KMeansKernel.remaining)
   rw [show 8*KMeansClock.slope x=2*P by dsimp [P]; ring]
   linarith only [raw,prod,divcancel,loss]
 
-#print axioms cap_change
-#print axioms physical_average
-#print axioms graph_from_external
-#print axioms graph_interaction
-#print axioms sourceSum_normalize
-#print axioms drift_of_raw
 end KMeansPhysicalDrift

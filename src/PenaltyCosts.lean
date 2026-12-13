@@ -52,5 +52,4 @@ theorem penalty_start (F : Finset ι) (S : Finset κ) (units : κ → Finset ι)
     rw [eq]
     exact P.penalty_bound
 
-#print axioms penalty_start
 end KMeansStarPlan

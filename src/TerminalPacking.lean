@@ -46,7 +46,5 @@ theorem first_removal_backup {X : Type*} [PseudoMetricSpace X]
   have tr := dist_triangle j (loc i) (loc h)
   nlinarith only [cap,reach,tr,rad i target,mul_nonneg Npos (mul_nonneg tpos positive.le)]
 
-#print axioms first_removal_backup
-
 end
 end KMeansCompletion

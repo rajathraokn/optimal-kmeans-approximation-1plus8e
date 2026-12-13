@@ -148,7 +148,5 @@ theorem generator_lower (A S : Finset (Copy F Δ)) (G : Graph F Δ) (price : F �
     (mul_nonneg (by norm_num) (V0.trans Vle))
   linarith only [p1,p2,p3]
 
-#print axioms fullGenerator_eq
-#print axioms generator_lower
 end
 end KMeansPhysicalCopies

@@ -113,5 +113,4 @@ theorem rationalChoices_valid [LinearOrder X] [PseudoMetricSpace X] (d : X → X
     rw [← val,← val]
     exact_mod_cast good.2
 
-#print axioms rationalChoices_valid
 end KMeansHistory

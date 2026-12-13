@@ -54,6 +54,5 @@ private theorem at_start {T : Type*} (s : T) (f : T → ℝ) :
     KMeansHistory.expect (KMeansHistory.start s) f = f s := by
   simp [KMeansHistory.expect,KMeansHistory.expList,KMeansHistory.start]
 
-#print axioms graphOK
 end
 end KMeansPhysicalCopies

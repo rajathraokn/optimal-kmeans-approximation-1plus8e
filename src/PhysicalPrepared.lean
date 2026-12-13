@@ -212,6 +212,4 @@ theorem physical_output {J : Type*} (C : Finset J) (F : Finset ι) (d : ℕ) (hd
     intro j hj
     exact (selected_spec F copies (price j) d hd (count j hj)).2.2.le.trans (aux j hj).2
 
-#print axioms selected_spec
-#print axioms physical_output
 end KMeansPhysicalGrid

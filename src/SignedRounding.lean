@@ -100,6 +100,4 @@ theorem raw_bound (E : Finset ι) (signed q X realized : Point ι)
   have gap : (∑ i ∈ E,realized i)<(∑ i ∈ E,signed i*q i)+3 := by linarith
   nlinarith only [reference,mul_lt_mul_of_pos_left gap hg]
 
-#print axioms signed_change
-#print axioms raw_bound
 end KMeansSignedGrid

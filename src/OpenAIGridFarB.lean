@@ -52,7 +52,5 @@ theorem batchPlan_exact {α J : Type} [LinearOrder α] (F : Finset α) (m : J �
     exact Prod.ext rfl (Prod.ext (congrArg (_ ++ ·) (congrArg (fun a : PlanCode => a.2.1) ih))
       (congrArg (_ ++ ·) (congrArg (fun a : PlanCode => a.2.2) ih)))
 
-#print axioms farB_exact
-#print axioms batchPlan_exact
 end
 end KMeansLP.GridEncoding

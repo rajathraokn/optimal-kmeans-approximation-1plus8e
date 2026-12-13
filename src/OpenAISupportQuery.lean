@@ -151,8 +151,6 @@ theorem scaledSupportQuestion_solution {R : Type*} {n : ℕ} (ids : List R)
     dsimp only [a]
     rw [(scaledEntry_spec (ab i hi j)).2,mul_assoc]
 
-#print axioms scaledSupportQuestion_solution
-
 theorem scaledSupportQuestion_correct {R : Type*} {n : ℕ} (ids : List R)
     (A : R → Fin n → ℚ) (b : R → ℚ) (S : Finset (Fin n)) {Q K : ℕ} (qp : 0 < Q) (kp : 1 ≤ K)
     (ab : ∀ i ∈ ids, ∀ j, Scaled Q K (A i j)) (bb : ∀ i ∈ ids, Scaled Q K (b i)) :
@@ -176,6 +174,4 @@ theorem scaledSupportQuestion_correct {R : Type*} {n : ℕ} (ids : List R)
   · rintro ⟨w,nn,eq⟩
     exact ⟨w,nn,fun i hi => by dsimp only; rw [row w i hi,(scaledEntry_spec (bb i hi)).2,eq i hi]⟩
 
-#print axioms scaledSupportQuestion_correct
-#print axioms supportBoxQuestion_correct
 end KMeansLP

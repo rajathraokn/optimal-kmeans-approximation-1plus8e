@@ -66,9 +66,6 @@ theorem minQ_spec (l : List ℚ) (hl : l ≠ []) : minQ l ∈ l ∧ ∀ x ∈ l,
     exact List.mem_cons_self
   · exact h3
 
-#print axioms foldl_min_spec
-#print axioms minQ_spec
-
 /-! ## Masks -/
 
 section Masks
@@ -191,23 +188,6 @@ theorem mSubset_mask (S T : Finset (Fin n)) : mSubset (mask S) (mask T) = decide
     forall_apply_eq_imp_iff₂, bit_mask]
   rfl
 
-#print axioms length_mask
-#print axioms bit_mask
-#print axioms mOfFn_mask
-#print axioms mask_empty
-#print axioms beq_mask
-#print axioms mUnion_mask
-#print axioms mDiff_mask
-#print axioms mErase_mask
-#print axioms mInsert_mask
-#print axioms mFilter_mask
-#print axioms mOfList_mask
-#print axioms idxs_mask
-#print axioms mImage_mask
-#print axioms mCard_mask
-#print axioms isEmpty_mask
-#print axioms mSubset_mask
-
 end Masks
 
 /-! ## Cheapest elements and costs -/
@@ -302,13 +282,6 @@ theorem costW_mask {d : Fin n → Fin n → ℚ} {dw : ℕ → ℕ → ℚ} (hd 
   · rw [dite_eq_right hS]
     simp only [hS, decide_false, Bool.not_false, ite_true]
 
-#print axioms cheapW_map
-#print axioms cheapW_mask
-#print axioms pickW_mask
-#print axioms cheapest_some
-#print axioms minQ_sort
-#print axioms costW_mask
-
 end Costs
 
 /-! ## The operations of `rationalChoices` -/
@@ -374,11 +347,6 @@ theorem chooseW_mask {d : Fin n → Fin n → ℚ} {dw : ℕ → ℕ → ℚ} (h
   rw [mInsert_mask]
   exact costW_mask hd _ _
 
-#print axioms pickW_mask_of_nonempty
-#print axioms eraseW_mask
-#print axioms isoW_mask
-#print axioms chooseW_mask
-
 /-! ## The candidates of `Using` -/
 
 theorem localW_mask {d : Fin n → Fin n → ℚ} {dw : ℕ → ℕ → ℚ} (hd : DistRep d dw)
@@ -413,10 +381,6 @@ theorem candW_mask {d : Fin n → Fin n → ℚ} {dw : ℕ → ℕ → ℚ} (hd 
     rw [candW, KMeansBudget.Using.candidates, List.map_append, atPrefixW_mask hd,
       eraseW_mask hd, candW_mask hd C F t s]
     rfl
-
-#print axioms localW_mask
-#print axioms atPrefixW_mask
-#print axioms candW_mask
 
 end Choices
 
@@ -463,11 +427,6 @@ theorem lookupW_mask (z : Finset (Fin n)) :
     · simp [h]
     · simp only [h, decide_false, Bool.false_eq_true, ite_false]
       exact lookupW_mask z rest
-
-#print axioms padW_mask
-#print axioms selW_mask
-#print axioms validW_mask
-#print axioms lookupW_mask
 
 end Table
 
@@ -567,20 +526,11 @@ theorem exactW_encode (I : MetricInput) (t s : ℕ)
   | none => exact mask_empty
   | some S => exact padW_mask _ _ _
 
-#print axioms ratOf_itemOf
-#print axioms distRep_encode
-#print axioms readers_queryCode
-#print axioms rawW_encode
-#print axioms exactW_encode
-
 end Instance
 
 /-! ## The word list of the coded answers -/
 
 -- These three decoding lemmas come from the word machine on Lean 4.34.
-#print axioms length_le_listWord
-#print axioms itemsFuel_listWord
-#print axioms itemsW_listWord
 
 /-- **The finishing word of the coded answers.** On every instance, for every depth `t`, allowance
 `c` and nonempty list of answers, `finishWord t c` maps the word list of the coded answers
@@ -607,8 +557,6 @@ theorem finishWord_answers (I : MetricInput) (t c : ℕ)
   rw [hm, hk, hc, hf, hr, bitsValue_encodeNat, length_mask]
   exact exactW_encode I t c (p0 :: rest)
 
-#print axioms finishWord_answers
-
 /-- The finishing map on the coded answers: `finishWord t c` of the word list of the pairs. On
 Lean 4.34.1 this is `fun xs => finM (WordList.encode (xs.map pairBits))` for a machine computing
 `finishWord t c`. -/
@@ -626,7 +574,5 @@ theorem finish_frame {ε : ℝ} (A : KMeansPhysicalCopies.RandomAccuracy ε) (I 
   intro answers h
   rw [finishOf, List.map_map]
   exact finishWord_answers I _ _ answers h
-
-#print axioms finish_frame
 
 end KMeansRuntime.Finish

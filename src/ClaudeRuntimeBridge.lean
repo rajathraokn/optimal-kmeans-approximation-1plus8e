@@ -40,6 +40,4 @@ open KMeansPhysicalCopies KMeansPhysicalCopies.RoundingTable
 
 end Program
 
-#print axioms codedTable_eq_ticketTableOf
-
 end KMeansRuntime.Compose

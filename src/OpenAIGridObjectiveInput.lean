@@ -82,7 +82,6 @@ theorem floorSum_exact (x : Instance) (h M δ : ℚ) :
     _ = ∑ j : x.I.clients,(x.setup h M δ).floorCost j := Fintype.sum_equiv (enum x.I.clients).toEquiv _ _ (fun _ => rfl)
     _ = _ := Finset.sum_coe_sort ..
 
-
 theorem normalization_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) :
     let B := x.setup h M δ
     let C0 := ∑ s ∈ B.reps, deficit B.unit B.owner (fun p => heft p.2) s
@@ -93,7 +92,5 @@ theorem normalization_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) :
   simp only [totalDeficit_exact x h M δ hδ,decide_eq_true_eq]
   exact Prod.ext (congrArg (fun q : ℚ => 1/q) (floorSum_exact x h M δ)) rfl
 
-#print axioms nearBit_exact
-#print axioms normalization_exact
 end
 end KMeansLP.GridEncoding

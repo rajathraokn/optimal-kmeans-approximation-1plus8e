@@ -121,7 +121,5 @@ theorem metric_row_cap [SamplingOrder F] {X : Type*} [PseudoMetricSpace X]
   apply Finset.sum_congr rfl
   intro h _; ring
 
-#print axioms node_stats
-#print axioms metric_row_cap
 end
 end KMeansPhysicalCopies

@@ -87,6 +87,4 @@ def compress (S : Finset ι) (rows : List (ι → ℚ)) (w : ι → ℚ)
 termination_by S.card
 decreasing_by exact step.property
 
-#print axioms shrink
-#print axioms compress
 end KMeansPivot

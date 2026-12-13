@@ -72,5 +72,4 @@ theorem far_charge (F : Finset ι) (S : Finset κ) (unit : κ → Finset ι) (ow
   rw [← total,part,mul_add,mul_add]
   linarith only [bal,unb,fixed]
 
-#print axioms far_charge
 end KMeansStarPlan

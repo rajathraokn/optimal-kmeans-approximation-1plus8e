@@ -37,6 +37,5 @@ theorem metric_guarantee (ε : ℝ) (hp : 0 < ε) :
   obtain ⟨O,sub,card⟩ := Finset.exists_subset_card_eq I.capacity
   exact ⟨(cmp O sub card).1,(cmp O sub card).2.1,fun O s k => (cmp O s k).2.2.2⟩
 
-#print axioms metric_guarantee
 end
 end KMeansPhysicalCopies.GeneratedHistory

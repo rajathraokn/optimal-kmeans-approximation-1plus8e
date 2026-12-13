@@ -30,5 +30,4 @@ theorem expanded_graphLayout {m Δ n : ℕ} {A : Finset (Copy (Fin m) Δ)}
       graphLayout m Δ (fun f j f' j' => decide (((f',j'),(f,j)) ∈ physicalEdges e g)) := by
   rw [← rankCopies, expanded_view, layout]
 
-#print axioms expanded_graphLayout
 end KMeansPhysicalCopies.GraphOutput

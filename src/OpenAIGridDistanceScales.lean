@@ -126,7 +126,5 @@ theorem scale_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (s : Fin x.I.
   rw [deficitData_exact x h M δ hδ s,radius_exact x h M δ s,other_exact x h M δ s]
   simp only [decide_eq_true_eq]
 
-#print axioms scale_poly
-#print axioms scale_exact
 end
 end KMeansLP.GridEncoding

@@ -184,6 +184,5 @@ theorem far_lp_estimate {X : Type*} [LinearOrder X] (d : X → X → ℚ) (C G :
       intro E S Bf A2 Fj g C2 dR h' h1 h2 h3 h4 h5
       linarith
     exact arith _ _ _ _ _ _ _ _ _ lhs main extra c2 fin
-#print axioms far_lp_estimate
 end
 end KMeansLP

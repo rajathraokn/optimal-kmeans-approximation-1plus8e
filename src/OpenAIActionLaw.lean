@@ -88,6 +88,4 @@ theorem openAIActionLaw_words (S : Finset E) (e : Fin n ≃ ↥S) (p : E → ℚ
   exact congrArg (Prod.mk a.1) (congrArg List.ofFn (funext fun j =>
     Bool.eq_iff_iff.mpr (decide_eq_true_iff.trans (mem_mark e a.2 j))))
 
-#print axioms openAIActionLaw_words
-#print axioms openAIActionLaw_spec
 end KMeansPhysicalCopies

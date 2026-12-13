@@ -71,5 +71,4 @@ theorem activation_raw_bound (F : Finset ι) (S : Finset κ) (units : κ → Fin
   rw [activation_identity]
   exact raw_bound E u q _ (netCount S nominal demand) g _ _ gp ref round settlement
 
-#print axioms activation_raw_bound
 end KMeansStarPlan

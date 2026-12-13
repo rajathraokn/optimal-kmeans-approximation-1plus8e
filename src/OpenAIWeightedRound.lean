@@ -100,7 +100,4 @@ noncomputable def outerProgram : PolyProgram (fun r : Request => enc r.raw) id
 noncomputable def roundProgram (d p q : ℕ) :=
   outerProgram.comp (MachineInterop.fromRecovery (physicalRoundStream_computes d p q))
 
-#print axioms framesProgram
-#print axioms outerProgram
-#print axioms roundProgram
 end KMeansPhysicalCopies.GraphFromState

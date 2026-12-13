@@ -91,5 +91,4 @@ theorem small_optimal_pair (a : Matrix R C ℚ) (b : R → ℚ) (c : C → ℚ)
   exact ⟨D,dp,cap,_,_,fun j => vn (.inl j),pr,du,de,(weak_duality a b c _ _ pr du de).antisymm le,
     fun j => nums (.inl j),fun i => nums (.inr i)⟩
 end Joint
-#print axioms small_optimal_pair
 end KMeansLP

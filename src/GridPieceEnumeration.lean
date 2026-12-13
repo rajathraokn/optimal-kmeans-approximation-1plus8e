@@ -73,6 +73,5 @@ theorem sum_pieces (x : Instance) (h M δ : ℚ) (v : PieceRow → ℚ) (w : Lab
   apply List.map_congr_left
   exact agree
 
-#print axioms sum_pieces
 end
 end KMeansLP.GridEncoding

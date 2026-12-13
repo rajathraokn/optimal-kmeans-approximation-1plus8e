@@ -103,6 +103,5 @@ theorem pieceList_exact (x : Instance) (h : ℚ) :
   intro i _
   exact piecesAt_exact x h i
 
-#print axioms pieceList_exact
 end
 end KMeansLP.GridEncoding

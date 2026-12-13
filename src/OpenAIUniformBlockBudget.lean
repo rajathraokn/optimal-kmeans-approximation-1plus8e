@@ -86,6 +86,5 @@ theorem round_width (I : MetricInput) (A : RandomAccuracy ε) (D : I.BudgetedGri
       Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_one,Polynomial.eval_C,L,t,d,b]]
   exact poly
 
-#print axioms round_width
 end
 end KMeansPhysicalCopies.GraphFromState

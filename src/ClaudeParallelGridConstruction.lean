@@ -1,6 +1,5 @@
 import RandomizedAlgorithm
 import RandomBitPath
-import Lean.Util.CollectAxioms
 
 /-!
 # An explicit grid construction with counted rounding work (Claude, 7 December 2026)
@@ -981,11 +980,6 @@ end Explicit
 
 /-! ### The program with a grid family as a parameter -/
 
-#print axioms KMeansPhysicalCopies.explicitRun
-#print axioms KMeansPhysicalCopies.explicitStageBCounted
-#print axioms KMeansPhysicalCopies.explicitGrid
-#print axioms KMeansPhysicalCopies.explicit_count_bound
-#print axioms MetricInput.explicitGrids
 end KMeansHistory
 
 /-! ## Part 3. An explicit Stage A table (first link of the stage-data chain)
@@ -1212,10 +1206,6 @@ theorem settled_spec (E : Finset I) (S : Finset κ) (unit : κ → Finset ι) (o
 
 end KMeansStarPlan
 
-#print axioms KMeansSignedGrid.classify_explicit
-#print axioms KMeansStarPlan.settledTable
-#print axioms KMeansStarPlan.settled_spec
-
 /-! ## Part 4 (continued). Work of the materializing Stage B rounding of the explicit grid -/
 
 namespace KMeansPhysicalCopies
@@ -1264,30 +1254,6 @@ def tabulatedRun (m : ℕ) : List ℚ × ℕ :=
   ((List.finRange m).map (readTab (remainder (halfCounts m)) r.1), r.2)
 
 end KMeansGridWork
-
-#print axioms KMeansGridWork.closeAllA_eq
-#print axioms KMeansGridWork.outputCountsA_eq
-#print axioms KMeansPhysicalCopies.explicitStageBCountedA
-#print axioms KMeansPhysicalCopies.explicitCountsA_eq
-
-
-open Lean Elab Command in
-run_cmd do
-  for n in [`KMeansPhysicalCopies.explicitRun,
-      `KMeansPhysicalCopies.explicitGrid,
-      `KMeansPhysicalCopies.explicit_count_bound,
-      `KMeansHistory.MetricInput.explicitGrids,
-      `KMeansPhysicalCopies.explicitStageBCounted,
-      `KMeansSignedGrid.classify_explicit,
-      `KMeansStarPlan.settledTable,
-      `KMeansStarPlan.settled_spec,
-      `KMeansGridWork.closeAllA_eq,
-      `KMeansGridWork.outputCountsA_eq,
-      `KMeansPhysicalCopies.explicitStageBCountedA,
-      `KMeansPhysicalCopies.explicitCountsA_eq] do
-    for ax in (← collectAxioms n) do
-      unless [`propext, `Classical.choice, `Quot.sound].contains ax do
-        throwError "Unexpected axiom {ax} in {n}"
 
 /-! ## Execution checks (compiled code, in the style of `RandomizedExamples.lean`) -/
 

@@ -65,5 +65,4 @@ theorem physicalCenters_spec [LinearOrder F] [LinearOrder J] [PseudoMetricSpace 
   · intro j hj intactUnit
     exact covered j (Finset.mem_filter.mpr ⟨hj,intactUnit⟩)
 
-#print axioms physicalCenters_spec
 end KMeansPhysicalCopies

@@ -197,14 +197,4 @@ def branchAtoms (m Δ cap : Nat) (w gw : List Bool) (bal unbal : List (ℚ × Li
   bal.map (fun p => (p.1 / 2 * 1, succBal m Δ cap w gw p.2)) ++
     unbal.map (fun p => (p.1 / 2 * 1, succUnbal m Δ cap w gw p.2))
 
-#print axioms graphLayout
-#print axioms actionLayout
-#print axioms chunks
-#print axioms spread
-#print axioms selBal
-#print axioms succCore
-#print axioms succBal
-#print axioms succUnbal
-#print axioms branchAtoms
-
 end KMeansRuntime.Branch

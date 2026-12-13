@@ -41,7 +41,5 @@ theorem column_exact (E : Finset α) (S : Finset (Fin n)) (D : α → Finset (Fi
     rwa [←(same_position E i e hi he).mp same]
   · exact fun h => ⟨e,⟨he,h⟩,rfl⟩
 
-#print axioms column_exact
-#print axioms column_poly
 end
 end KMeansLP.GridEncoding

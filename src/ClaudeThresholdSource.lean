@@ -45,8 +45,4 @@ graph word `gw`: `B * Δ < r ↔ capWord Δ p q a gw ≤ r` for `B = pivotThresh
 def capWord (Δ p q : Nat) (a gw : List Bool) : Nat :=
   thresholdCap Δ p q (deficit Δ a (recRows a (chunks a.length gw)))
 
-#print axioms deficit
-#print axioms thresholdCap
-#print axioms capWord
-
 end KMeansRuntime.Threshold

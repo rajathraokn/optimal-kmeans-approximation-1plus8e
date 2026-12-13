@@ -63,7 +63,5 @@ theorem rows_exact (x : Instance) (h M : ℚ) {α : Type} [LinearOrder α]
     intro i hi
     exact at_row D a i (enum x.I.clients ⟨j,hj'⟩) (off i ((Finset.mem_sort _).mp hi) _)
 
-#print axioms activationRows_poly
-#print axioms rows_exact
 end
 end KMeansLP.GridEncoding

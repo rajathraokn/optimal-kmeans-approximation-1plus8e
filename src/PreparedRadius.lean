@@ -60,6 +60,5 @@ theorem PreparedRun.radius_spec (dp : 0<Δ) (j : X) (hj : j ∈ U.clients) :
     change _ = (Δ:ℝ)*(∑ a ∈ I, (1/(Δ:ℝ))*dist j (U.site a.1)^2)
     rw [← Finset.mul_sum,← mul_assoc,mul_one_div_cancel dpR.ne',one_mul]
 
-#print axioms PreparedRun.radius_spec
 end
 end KMeansPhysicalCopies

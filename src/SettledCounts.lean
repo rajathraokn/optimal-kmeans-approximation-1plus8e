@@ -62,5 +62,4 @@ theorem settle_counts (S : Finset κ) (unit : κ → Finset ι) (owner : ι → 
   change flag e*(1-ξ)+(D.card:ℚ)*ξ-w.card<2 at raw
   linarith only [raw]
 
-#print axioms settle_counts
 end KMeansStarPlan

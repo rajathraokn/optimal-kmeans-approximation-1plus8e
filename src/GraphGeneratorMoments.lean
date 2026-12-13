@@ -80,6 +80,5 @@ theorem atGraph_eq {ι κ : Type*} [Fintype ι] [Fintype κ]
     exact ((hx.rscale _).sub (hy.scale _)).sub ((hx.scale _).sub (hxy.scale _))
 end SameMean
 
-#print axioms SameMean.atGraph_eq
 end
 end KMeansPhysicalGenerator

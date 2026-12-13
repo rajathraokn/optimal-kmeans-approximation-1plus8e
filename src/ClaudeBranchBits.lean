@@ -430,23 +430,3 @@ theorem recRowsM_eq (a : List Bool) (rows : List (List Bool)) :
   rfl
 
 end KMeansRuntime.Branch
-
-#print axioms KMeansRuntime.Branch.apB
-#print axioms KMeansRuntime.Branch.bit2_computes
-#print axioms KMeansRuntime.Branch.zipBits_computes
-#print axioms KMeansRuntime.Branch.zipBits_eq
-#print axioms KMeansRuntime.Branch.mapBits_computes
-#print axioms KMeansRuntime.Branch.mapBits_eq
-#print axioms KMeansRuntime.Branch.ones_computes
-#print axioms KMeansRuntime.Branch.ones_eq
-#print axioms KMeansRuntime.Branch.chunkStep_computes
-#print axioms KMeansRuntime.Branch.chunksM_computes
-#print axioms KMeansRuntime.Branch.chunksM_eq
-#print axioms KMeansRuntime.Branch.orRowsM_computes
-#print axioms KMeansRuntime.Branch.orRowsM_eq
-#print axioms KMeansRuntime.Branch.spreadM_computes
-#print axioms KMeansRuntime.Branch.spreadM_eq
-#print axioms KMeansRuntime.Branch.recRowsM_computes
-#print axioms KMeansRuntime.Branch.recRowsM_eq
-#print axioms KMeansRuntime.Branch.eqB_replicate
-#print axioms KMeansRuntime.Branch.anyRow_eq_countRow

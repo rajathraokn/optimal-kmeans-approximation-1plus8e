@@ -32,5 +32,4 @@ theorem scan_valid [LinearOrder J] [DecidableEq U] (unit : J → Finset U) (radi
     · have e := Finset.not_nonempty_iff_eq_empty.mp nonempty
       simp [e,scan]
 
-#print axioms scan_valid
 end KMeansCompletion

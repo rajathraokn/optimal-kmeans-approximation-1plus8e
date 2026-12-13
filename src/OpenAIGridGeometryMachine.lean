@@ -178,7 +178,5 @@ theorem owner_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ)
     rw [setup_reps x h M δ]
     exact owner_scan e S B.bundle p
 
-#print axioms owner_exact
-#print axioms bundle_exact
 end
 end KMeansLP.GridEncoding

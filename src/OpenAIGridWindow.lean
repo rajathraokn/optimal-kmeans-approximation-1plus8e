@@ -34,6 +34,5 @@ theorem windowChoice_exact {α : Type} [LinearOrder α] {n} (E : Finset α) (D :
     intro t h
     exact frozen_square E D e he u y t (ht t h)
 
-#print axioms windowChoice_exact
 end
 end KMeansLP.GridEncoding

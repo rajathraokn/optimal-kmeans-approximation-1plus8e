@@ -49,5 +49,4 @@ theorem node_spec (F own : Finset X) (d : X → ℚ) (τ : ℚ) (k : ℕ)
     rw [eq]
     exact node_marginals F own d τ k hd ht hT hk hown hc
 
-#print axioms node_spec
 end KMeansPivot

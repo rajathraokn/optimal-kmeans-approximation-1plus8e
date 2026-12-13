@@ -69,5 +69,4 @@ def pivotBranches (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ)
     exact (u.property.2.2.2 H (unbalancedSet_eq A G B ▸ sub) small).trans
       (Finset.prod_congr rfl fun i _ => congrFun (probability_eq A G p φ) i)
 
-#print axioms pivotBranches
 end KMeansPhysicalCopies

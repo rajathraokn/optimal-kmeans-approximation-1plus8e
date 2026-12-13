@@ -102,7 +102,5 @@ theorem clientB_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h)
     rw [ite_eq_right hn,ite_eq_right far,rep,ownership_exact x h P.M P.δ P.delta.1.le r,←hr]
     exact farB_exact B.facilities B.owner (enum x.I.clients r) (trueTransfer x P) (piecePrices x a) (1/(Δ:ℚ)) (need a) (ceil a)
 
-#print axioms clientB_exact
-#print axioms clientB_poly
 end
 end KMeansLP.GridEncoding

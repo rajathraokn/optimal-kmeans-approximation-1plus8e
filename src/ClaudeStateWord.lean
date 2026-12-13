@@ -88,8 +88,4 @@ open KMeansPhysicalCopies.RoundingTable
 
 end ProgramRows
 
-
-#print axioms stateWord_length
-#print axioms stateWord_le
-
 end KMeansRuntime.StateWord

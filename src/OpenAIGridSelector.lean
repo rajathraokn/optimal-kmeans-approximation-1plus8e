@@ -54,7 +54,5 @@ theorem rankMark_exact {n} (D : Finset (Fin n)) (s : Option (Fin n)) :
     · rw [ite_eq_right h,dite_eq_right h]
       rfl
 
-#print axioms rankMark_exact
-#print axioms rankMark_poly
 end
 end KMeansLP.GridEncoding

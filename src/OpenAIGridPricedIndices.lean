@@ -67,7 +67,5 @@ theorem farLinear_exact (x : Instance) (h M δ γ g : ℚ) (hδ : 0 ≤ δ) (j s
   simp only [position_eq]
   exact priced_exact E A.sort id sub g (tag (some t)) (priceAt x h M δ (enum x.I.clients j))
 
-#print axioms farLinear_exact
-#print axioms farLinear_poly
 end
 end KMeansLP.GridEncoding

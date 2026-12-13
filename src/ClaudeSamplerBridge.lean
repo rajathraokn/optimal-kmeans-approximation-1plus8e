@@ -274,9 +274,6 @@ theorem path_law {σ : Type} (code : σ → List Bool) (a s : σ) (step : ℕ �
     funext x
     rw [hrows, ← row_law code a (step n x) W (hW n x) F, div_eq_mul_inv, mul_comm]
 
-#print axioms row_law
-#print axioms path_law
-
 /-! ## Paths from a flat seed
 
 The seed of a machine is one flat word. Cut into rows of `W` bits (`chunkRows`, computed on
@@ -323,7 +320,6 @@ theorem sum_flat (n W : ℕ) (G : (Fin n → Fin W → Bool) → ℝ) :
       ∑ r : Fin n → Fin W → Bool, G r :=
   Equiv.sum_comp ((Equiv.arrowCongr finProdFinEquiv.symm (Equiv.refl Bool)).trans
     (Equiv.curry (Fin n) (Fin W) Bool)) G
-
 
 /-! ## Rejection with retries over paths
 
@@ -452,9 +448,6 @@ theorem retry_paths_law_seed {σ : Type} (code : σ → List Bool) (a s : σ) (s
       ring
     rw [h4, ← pow_add, Nat.sub_add_cancel hM]
   rw [e, mul_div_mul_left _ _ (by positivity)]
-
-#print axioms retry_paths_law
-#print axioms retry_paths_law_seed
 
 /-- **Law of the plan sampler from a uniform flat seed, for statistics of the optional centers
 word.** -/
@@ -646,16 +639,9 @@ theorem drawExact_law_seed {X B O : Type} [LinearOrder X]
     simp only [Option.map_some, List.map_map, Function.comp_def]
     rw [hfinish]
 
-#print axioms drawPlan_law_option
-#print axioms collectWith_map
-#print axioms collect_law
-#print axioms collect_law_seed
-#print axioms drawExact_law_seed
-
 section
 open KMeansPhysicalCopies KMeansLP
 open scoped Classical
-
 
 end
 
@@ -836,10 +822,6 @@ theorem drawPlan_law_option_lt {X σ : Type} [DecidableEq X] (code : σ → List
   · exact drawPlan_law_option_lt_of_pos code codeF a P d C G k c fuel β L rowsOf hrows W hWpos hW
       passW hpass centersOf hcent H M hM
 
-#print axioms samplePath_congr
-#print axioms pathWord_congr
-#print axioms drawPlan_law_option_lt
-
 section Target
 open KMeansPhysicalCopies KMeansLP
 open scoped Classical
@@ -866,7 +848,6 @@ theorem queryList_length_le (I : MetricInput) (t : ℕ) :
       I.dimension_length
   exact (queryList_bound I.d I.facilities t).trans (by gcongr)
 
-
 /-! ### The seed length is a polynomial in the input length -/
 
 section PolySeed
@@ -874,13 +855,8 @@ open Polynomial RoundingTable
 
 end PolySeed
 
-
 /-! ### The remaining machine statement -/
 
-
 end Target
-
-
-#print axioms pick_ticketTable
 
 end KMeansRuntime.Sampler

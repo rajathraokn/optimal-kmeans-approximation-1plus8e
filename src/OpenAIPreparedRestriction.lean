@@ -20,7 +20,6 @@ private theorem initialValue {F X : Type*} (s : State F X Δ) (j : X) (g B : ℝ
   simp only [trackedValue,initialTracked,clockValue,mass,clockCoef,xclock,neg_zero,Real.exp_zero,
     sub_self,mul_zero,zero_mul,add_zero,KMeansClock.A,KMeansClock.clock_initial]
 
-
 set_option maxHeartbeats 1200000 in
 def clientWitness (b : ℚ) (floor : ℝ) (hf : 0≤floor)
     (j : X) (hj : j ∈ U.clients) :
@@ -124,8 +123,5 @@ def restriction (U : PreparedRun (Fin m) X Δ) (d : X → X → ℚ)
       (U.radius d) U.fallback U.price S.coefficient G k inside start id dp U.size
       (fun j hj => (U.radius_spec d metric dp j hj).2.1) entry.2 good
 
-
-#print axioms clientWitness
-#print axioms restriction
 end
 end KMeansPhysicalCopies.GeneratedHistory

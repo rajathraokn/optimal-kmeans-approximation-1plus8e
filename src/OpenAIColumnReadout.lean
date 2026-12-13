@@ -94,8 +94,5 @@ theorem metricColumn (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonempty)
       BinaryRational.encode (ClaudeAssignmentQuery.columnSums I F (vector I F) c) :=
   readColumn_exact I F (vector I F) (solveWord_spec I F hf).1 c
 
-#print axioms metricColumn
-#print axioms readColumn_exact
-#print axioms readColumnMachine
 end
 end KMeansLP.MetricSolver

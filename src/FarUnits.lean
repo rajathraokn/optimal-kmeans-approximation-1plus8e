@@ -122,7 +122,4 @@ theorem far_comparison (C : Finset X) (d : X → X → ℚ) (M T δ : ℚ) (B : 
     (by simpa only [sym j s] using rep) far (scale_radius B d δ y s du chosen owns)
   exact ⟨far_unit_cost C d M B geo s j (geo.reps_in hs) y _ nn sym tri yn mass (by positivity) small distBound.1,distBound.2⟩
 
-#print axioms far_comparison
-#print axioms scale_radius
-#print axioms far_unit_cost
 end KMeansGridInput

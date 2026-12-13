@@ -25,6 +25,5 @@ theorem prepared_total (C : Finset I) (initial fractional : I → ℝ) (L floor 
   have lift := mul_le_mul_of_nonneg_left total (by linarith : 0 ≤ 1+η)
   nlinarith only [lift,prep]
 
-#print axioms prepared_total
 end
 end KMeansAccuracy

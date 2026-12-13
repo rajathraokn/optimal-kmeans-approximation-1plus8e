@@ -296,5 +296,4 @@ theorem stageATable_spec {X : Type} [LinearOrder X] (d : X → X → ℚ) (C G :
     rw [div_mul_eq_mul_div, div_lt_iff₀ (mul_pos gpos cpos)] at key
     change pen.charge (fun m i => (n.observe D m i : ℚ)) < P.γ * C0 / 2
     linarith
-#print axioms stageATable_spec
 end KMeansLP

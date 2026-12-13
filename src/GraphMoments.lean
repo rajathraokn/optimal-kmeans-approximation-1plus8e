@@ -104,6 +104,5 @@ theorem graph_diagonal_bound (M : Law (Finset (I × J))) (S : Finset I) (E : Fin
         nlinarith only [mul_nonneg (mul_nonneg hg (mul_nonneg (sq_nonneg g) (hc i hi))) (sq_nonneg (q i h))]
       _ ≤ _ := by rw [← Finset.mul_sum]; nlinarith only [bound]
 
-#print axioms graph_diagonal_bound
 end
 end KMeansRounding

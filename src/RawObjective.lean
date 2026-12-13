@@ -69,5 +69,4 @@ Each client or penalty term pays its own support mass, even when supports overla
 def RawObjective.noise (J : RawObjective ι κ) (q : Point ι) :=
   (J.squares.map (fun t => t.weight*(t.g^2*(∑ i ∈ t.support,q i)))).sum
 
-#print axioms RawObjective.represented
 end KMeansStarPlan

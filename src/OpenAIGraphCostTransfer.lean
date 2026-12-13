@@ -80,6 +80,5 @@ theorem graph_generator_eq (S : State (Fin m) C d) (geom : Geometry (Fin m)) (cl
     (fun i h => one i.1 h.1 (live i.2) (diff_mem _ _ h))
     (fun i j h => two i.1 j.1 h.1 (live i.2) (live j.2) (diff_mem _ _ h))
 
-#print axioms graph_generator_eq
 end
 end KMeansPhysicalCopies.GeneratedHistory

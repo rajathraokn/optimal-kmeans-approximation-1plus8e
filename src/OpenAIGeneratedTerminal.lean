@@ -129,6 +129,5 @@ theorem terminal_bound [LinearOrder J] [PseudoMetricSpace X] [DecidableEq X]
   exact terminal_cost C s.old R fallback x.2 dp size site client d metric near j hj
     (clockCoef t y) R' pos r0 rr sub backup
 
-#print axioms terminal_bound
 end
 end KMeansPhysicalCopies.GeneratedHistory

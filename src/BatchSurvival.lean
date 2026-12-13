@@ -141,7 +141,5 @@ theorem fair_target_survival (F : Finset X) (out : X → Finset Y) (j : Y)
   have cast : ((incoming F out j).card:ℚ)+fires.card=Δ := by exact_mod_cast count
   nlinarith only [cap,other,clock,congrArg (fun x : ℚ => base*x) cast]
 
-#print axioms conflict_spec
-#print axioms fair_target_survival
 end
 end KMeansRounding

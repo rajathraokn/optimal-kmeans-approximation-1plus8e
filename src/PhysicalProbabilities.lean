@@ -117,7 +117,6 @@ theorem selected_marginal (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : �
     have delta := mul_nonneg (sq_nonneg (Δ:ℚ)) (sq_nonneg p)
     unfold triggerProb; split_ifs <;> constructor <;> linarith
 
-
 private theorem prob_upper (A : Finset (Copy F Δ)) (G : Graph F Δ) (p φ : ℚ)
     (e : Action F Δ) (p0 : 0 ≤ p) (φ0 : 0 ≤ φ) (φ1 : φ ≤ 1) :
     0 ≤ triggerProb A G p φ e ∧ triggerProb A G p φ e ≤ 2*p := by
@@ -183,7 +182,5 @@ theorem selected_pair (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ)
       positivity
   linarith only [bnd,ubnd]
 
-
-#print axioms selected_marginal
 end
 end KMeansPhysicalCopies

@@ -90,8 +90,5 @@ theorem physical_clock_deriv (ξ y V b : ℝ) :
   refine HasDerivAt.congr_deriv (h) ?_
   simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Function.comp_apply, x]; ring
 
-#print axioms clock_initial
-#print axioms identities
-#print axioms physical_clock_deriv
 end
 end KMeansClock

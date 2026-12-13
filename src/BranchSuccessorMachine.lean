@@ -134,8 +134,4 @@ noncomputable def succUnbal_computes {m d cap : Word → ℕ} {w gw sample : Wor
   simp only [orRowsM_eq] at he
   exact succCore_computes hn hd hw he hs
 
-#print axioms succCore_computes
-#print axioms succBal_computes
-#print axioms succUnbal_computes
-
 end KMeansRuntime.Branch

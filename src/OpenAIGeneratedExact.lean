@@ -11,7 +11,6 @@ import FiniteHistory
 import PivotLaw
 import PivotDenominators
 import KRVerifiedKernel
-import Lean.Util.CollectAxioms
 
 namespace KMeansPhysicalCopies.GeneratedHistory
 open KMeansHistory KMeansLP KMeansBudget
@@ -54,7 +53,6 @@ theorem prepared_mass (A : RandomAccuracy ε) (hp : 0 < ε)
   exact projects_run (U.geometry d metric) S.clock (fun _ u G' => heavyThreshold b u.active G')
     U.price S.coefficient (initialTracked U.initial) S.rounds
     (fun u => if trialPass physical d U.clients G k (S.allowance g) A.threshold L u then 1 else 0)
-
 
 variable (A : RandomAccuracy ε) (d : X → X → ℚ) (metric : ∀ i j, (d i j:ℝ)=dist i j)
 variable (C F : Finset X) (k : ℕ) (labels : Finset X → ℕ)
@@ -205,8 +203,5 @@ theorem generated_sound (hp : 0 < ε) (fuel : ℕ) (w : ℚ) (T : Finset X)
     rw [←finished]
     simpa only [finishTable,←same,get,c] using cmp
 
-
-#print axioms generated_sound
-#print axioms generated_timeout
 end
 end KMeansPhysicalCopies.GeneratedHistory

@@ -48,6 +48,5 @@ theorem runOfSlots_bill (labels : Finset F) (site : F → X) (fallback : F) (C :
   rw [metric]
   rfl
 
-#print axioms runOfSlots_bill
 end
 end KMeansPhysicalCopies

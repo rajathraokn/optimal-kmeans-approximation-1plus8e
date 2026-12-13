@@ -65,6 +65,5 @@ theorem machineOutput_eq (A : RandomAccuracy ε) (K : ℕ) (I : MetricInput) (bi
     rw [finish_frame A I answers hn]
     simp [finishMasks,List.map_map,Function.comp_def,readMask_mask]
 
-#print axioms machineOutput_eq
 end
 end KMeansPhysicalCopies.GeneratedHistory

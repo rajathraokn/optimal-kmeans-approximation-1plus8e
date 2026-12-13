@@ -56,7 +56,6 @@ theorem witness_iff (F : Finset α) (c : α → ℕ) (d : ℕ) (p : α → ℚ) 
   change _ ∧ (a,t.val) ∈ pieces (chooseCounts c (ordered F p) d) ↔ _
   rw [eq]
   simp [KMeansInitialSlots.active,ha]
-#print axioms witness_iff
 end KMeansLP.GridEncoding
 namespace KMeansLP.GridEncoding
 open KMeansHistory KMeansPieces KMeansNearestPieces GridGeometry KMeansGridInput
@@ -108,9 +107,6 @@ theorem priorCount_exact (F : Finset α) (c : α → ℕ) (p : α → ℚ) (a : 
   have hm := (Finset.mem_sort _).mp hb
   simp only [Function.comp_def,readAt F p a ha,readAt F p b hm,count_read F c b hm,
     Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,before_pos F b a hm ha,earlier]
-
-#print axioms priorCount_poly
-#print axioms priorCount_exact
 
 end
 end KMeansLP.GridEncoding
@@ -170,8 +166,6 @@ theorem numbered_word (U : PreparedRun α (Fin n) d) :
     numbered_mem _ _ (fun _ hu => Finset.mem_insert_of_mem
       (Finset.mem_image_of_mem Prod.fst (U.initial.lineage i hu))) _ _
   simp only [h,g]
-
-#print axioms numbered_word
 
 end
 end KMeansLP.GridEncoding
@@ -251,9 +245,5 @@ theorem startBits_exact (F : Finset α) (c : α → ℕ) (site : α → Fin n) (
     simp only [ho,witness_iff _ _ _ _ a mem,count_read F c a mem,priorCount_exact F c _ a mem,
       Bool.and_eq_true,decide_eq_true_eq]
 
-#print axioms startBits_poly
-#print axioms startBits_exact
-
 end
 end KMeansLP.GridEncoding
-

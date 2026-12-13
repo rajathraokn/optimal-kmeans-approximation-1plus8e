@@ -76,7 +76,4 @@ theorem expected_client_cost (F Y : ℕ → ℝ) (T : ℕ)
   have hw := mul_le_mul_of_nonneg_left radius hweight
   nlinarith only [completion, hf, hT, htail, hw]
 
-#print axioms initial_coefficient
-#print axioms survival_tail
-#print axioms expected_client_cost
 end KMeansAccumulation

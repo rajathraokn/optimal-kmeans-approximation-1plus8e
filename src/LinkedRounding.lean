@@ -350,6 +350,4 @@ theorem closed_block (P : Quadratic ι) (S : Finset ι) (u x : Point ι) (M : �
   rw [total] at dist
   exact ⟨hz,cost'.trans cost,none,fun k hk => (out' k hk).trans (out k hk),dist⟩
 
-#print axioms closed_block
-#print axioms open_block
 end KMeansLinkedGrid

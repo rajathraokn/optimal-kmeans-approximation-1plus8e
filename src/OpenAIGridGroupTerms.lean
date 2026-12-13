@@ -92,8 +92,5 @@ theorem penaltyCode_exact (x : Instance) (h M δ γ g : ℚ) (hδ : 0 ≤ δ) :
   let B := x.setup h M δ
   exact penalty_raw B.facilities B.reps B.unit B.owner (fun p => heft p.2) γ g
 
-#print axioms penaltyCode_exact
-#print axioms penaltyCode_poly
 end
 end KMeansLP.GridEncoding
-

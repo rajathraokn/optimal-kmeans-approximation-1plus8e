@@ -85,6 +85,5 @@ theorem setup_reps (x : Instance) (h M δ : ℚ) :
   rw [map,image,representatives_all d V M diag]
   rfl
 
-#print axioms setup_reps
 end
 end KMeansLP.GridEncoding

@@ -85,6 +85,4 @@ theorem guessRows_spec (t : ℕ) (e : List Bool) :
       List.product, List.map_flatMap, List.flatMap_map, List.map_map, Function.comp_def, encodeGuess]
     exact ⟨rfl, rfl⟩
 
-#print axioms guessRows_computes
-#print axioms guessRows_spec
 end KMeansRuntime.Guess

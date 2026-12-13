@@ -80,7 +80,5 @@ theorem cyclicRow_eq (D : Finset (Fin n)) [NeZero D.card] (q ξ : ℚ) (b : Bool
   rw [←siteList,rank_exact D s h]
   rfl
 
-#print axioms cyclicRow_eq
-#print axioms cyclicRow_poly
 end
 end KMeansLP.GridEncoding

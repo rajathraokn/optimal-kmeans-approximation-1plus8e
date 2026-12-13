@@ -97,6 +97,5 @@ theorem target_of_query_machine
   simp only [finish,hl]
   rfl
 
-#print axioms target_of_query_machine
 end
 end KMeansPhysicalCopies.GeneratedHistory

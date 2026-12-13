@@ -106,5 +106,4 @@ theorem missing_mass (F : Finset X) (y d : X → ℚ) (R : ℚ)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr far.le 2) (hy i inF)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.sdiff_subset) fun i hi _ => mul_nonneg (hy i hi) (sq_nonneg _)
 
-#print axioms missing_mass
 end KMeansGridBundles

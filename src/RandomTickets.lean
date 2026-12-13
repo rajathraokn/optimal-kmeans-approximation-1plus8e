@@ -99,5 +99,4 @@ theorem ticket_block_size (l : Law σ) :
     2^(Nat.log2 (ticketDen l)+1) ≤ 2*ticketDen l ∧ ticketDen l ≤ 2^(Nat.log2 (ticketDen l)+1) :=
   random_ticket_bits _ (ticketDen_pos l)
 
-#print axioms ticketAt_exact
 end KMeansHistory

@@ -20,5 +20,4 @@ theorem feasibilityQuestion_correct {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ)
     obtain ⟨x,rows,box⟩ := small_free_solution A b K kp ab bb feasible
     exact ⟨x,rows,by simpa [feasibilityQuestion] using box⟩
 
-#print axioms feasibilityQuestion_correct
 end KMeansLP

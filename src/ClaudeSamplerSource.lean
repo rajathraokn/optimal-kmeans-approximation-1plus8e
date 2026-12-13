@@ -170,8 +170,4 @@ def frameWord : List Bool → List Bool
   | [] => [false]
   | b :: bs => true :: b :: frameWord bs
 
-#print axioms pathStep_foldl
-#print axioms pathWord_concat
-
-
 end KMeansRuntime.Sampler

@@ -43,6 +43,4 @@ theorem queryList_ne_nil {X : Type*} [LinearOrder X] (d : X → X → ℚ) (F : 
     (KMeansBudget.mem_guesses _ t []).2 ⟨Nat.zero_le t, fun _ h => by simp at h⟩
   exact List.ne_nil_of_mem (List.mem_map.2 ⟨[], h, rfl⟩)
 
-#print axioms queryList_ne_nil
-
 end KMeansRuntime.Sampler

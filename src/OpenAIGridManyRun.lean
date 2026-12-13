@@ -60,7 +60,5 @@ theorem closeMany_exact (E : Finset α) (ls : List (Finset α)) (sub : ∀ S ∈
     simp only [closeMany,blockList,List.map_cons,List.foldl_cons,closeAll,closeNext,step]
     exact ih (fun s h => sub s (by simp [h])) _
 
-#print axioms manyProgram
-#print axioms closeMany_exact
 end
 end KMeansLP.GridEncoding

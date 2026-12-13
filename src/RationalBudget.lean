@@ -102,5 +102,4 @@ theorem qExact_bound [LinearOrder X] [PseudoMetricSpace X] (d : X → X → ℚ)
     simp only [qExact,show (qRaw d C F solve t c).filter (validCenters F k) = xs from rfl,h]
     exact ⟨ff,kk,n,by rw [rationalCost_eq d m _ _ n,rationalCost_eq d m _ _ hO]; exact less.trans (cost.trans cmp)⟩
 
-#print axioms qExact_bound
 end KMeansHistory

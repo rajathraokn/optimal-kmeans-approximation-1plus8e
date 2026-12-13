@@ -123,7 +123,5 @@ theorem sorted_coordinates {ι κ : Type*} [LinearOrder ι] [LinearOrder κ]
         exact Or.inr (Or.inl ⟨s,hs,t,ht,eq⟩)
       · exact Or.inr (Or.inr he)
 
-#print axioms ordered_labels
-#print axioms sorted_coordinates
 end
 end KMeansLP.GridGeometry

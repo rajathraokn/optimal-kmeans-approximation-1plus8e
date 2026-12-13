@@ -76,7 +76,5 @@ theorem penaltyParams_exact (x : Instance) (h M δ γ g : ℚ) (hδ : 0 ≤ δ) 
   dsimp only [numbers,Function.comp_def]
   rw [deficitData_exact x h M δ hδ s]
 
-#print axioms nearParams_exact
-#print axioms penaltyParams_exact
 end
 end KMeansLP.GridEncoding

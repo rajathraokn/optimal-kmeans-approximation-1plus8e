@@ -61,5 +61,4 @@ theorem RawObjective.initial_bound (J : RawObjective ι κ) (β q : Point ι)
   change _+(J.squares.map val).sum≤_+(J.squares.map realCost).sum+(J.squares.map diag).sum
   linarith only [bound]
 
-#print axioms RawObjective.initial_bound
 end KMeansStarPlan

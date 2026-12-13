@@ -86,6 +86,4 @@ theorem transported (dji dji' dsi dij' D δ lam : ℚ)
     linarith only [triangle,inner,large, show (1+2*δ/(1-lam-δ))*dji=dji+2*δ*(dji/(1-lam-δ)) by ring]
   simpa only [mul_pow] using pow_le_pow_left₀ pos final 2
 
-#print axioms far_exchange
-#print axioms transported
 end KMeansFarGrid

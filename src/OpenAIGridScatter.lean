@@ -43,7 +43,5 @@ def pieceMask (δ : ℚ) (z : GeometryData) :=
   · exact Poly.comp Poly.list_empty (ownerList_poly δ)
   · fun_prop
 
-#print axioms scatter_exact
-#print axioms scatter_poly
 end
 end KMeansLP.GridEncoding

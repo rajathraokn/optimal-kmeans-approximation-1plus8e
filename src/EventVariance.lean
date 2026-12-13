@@ -104,6 +104,5 @@ theorem large_imbalance_tail (A : Finset (Copy F Δ)) (G : Graph F Δ) (p φ b l
   rw [Deq,Rat.cast_mul,pval]
   exact count_tail_constant Δ l φ D b dR lR Fpos Dpos (by exact_mod_cast large)
 
-#print axioms large_imbalance_tail
 end
 end KMeansPhysicalCopies

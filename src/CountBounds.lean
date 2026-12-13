@@ -50,5 +50,4 @@ theorem special_valid (E : Finset ι) (D : ι → Finset κ) (a : ι → ℕ) (q
     intro s
     by_cases ds : s ∈ D i <;> simp [specialTable,issued,eq,ds]
 
-#print axioms special_valid
 end KMeansStarPlan

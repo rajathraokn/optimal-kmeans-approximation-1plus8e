@@ -19,6 +19,5 @@ theorem random_timeout_third (s : ℝ) (sp : 0 < s) (one : s ≤ 1) (M N : ℕ)
   have f := mul_le_mul_of_nonneg_right fuel (pow_nonneg qp N)
   change (M:ℝ)*q^N ≤ _
   nlinarith only [h,f]
-#print axioms random_timeout_third
 end
 end KMeansHistory

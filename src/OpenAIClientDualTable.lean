@@ -40,7 +40,5 @@ theorem clientDualTable_exact (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.N
   have h := metricColumn I F hf (.inl (.inr (service i)))
   exact h.trans (congrArg BinaryRational.encode ((assignment_fields I F hf).2.2.1 i).symm)
 
-#print axioms clientDualTable_exact
-#print axioms clientDualTableMachine
 end
 end KMeansLP.MetricSolver

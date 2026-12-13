@@ -63,7 +63,5 @@ theorem roundStage_exact {α : Type} [LinearOrder α] (E : Finset α) (s u x : P
   erw [h₁,h₂]
   exact h₃
 
-#print axioms roundStage_poly
-#print axioms roundStage_exact
 end
 end KMeansLP.GridEncoding

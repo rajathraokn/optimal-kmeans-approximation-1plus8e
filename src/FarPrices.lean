@@ -64,5 +64,4 @@ def farEstimate (B : Setup X) (d : X → X → ℚ) (y : Label X → ℚ) (j s :
   (1/p0)*(∑ p ∈ pieces B.facilities B.owner (some s),y p*price p)+∑ e ∈ E,
     if s ∈ targets B.reps B.unit B.owner e then wt B.unit B.owner y γ e*sup e else 0
 
-#print axioms deficit_bill
 end KMeansGridInput

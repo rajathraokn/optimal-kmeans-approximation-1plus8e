@@ -51,5 +51,4 @@ theorem far_noise (F : Finset ι) (S : Finset κ) (units : κ → Finset ι) (ow
     (y price : ι → ℚ) (sup : I → ℚ) (s : κ) (g p0 : ℚ) (q : KMeansLinkedGrid.Point I) :
     (farObjective F S units owner y price sup s g p0).noise q=0 := rfl
 
-#print axioms far_value
 end KMeansStarPlan

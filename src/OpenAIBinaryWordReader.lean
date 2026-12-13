@@ -136,6 +136,5 @@ def totalProgram {α β} [Coding α] [Coding β] [WordReader α] {f : α → β}
     run.recode id (fun _ => rfl) (fun _ => rfl)
   exact toRecovery frame
 
-#print axioms totalProgram
 end
 end KMeansLP.GridEncoding

@@ -167,16 +167,4 @@ def labelList (c : Ctx) (w : List Bool) : List Nat :=
 def centersWord (c : Ctx) (w : List Bool) : List Bool :=
   (List.range c.n).map (fun p => (labelList c w).any (fun f => c.site.getD f 0 == p))
 
-#print axioms pairW
-#print axioms wordsW
-#print axioms ctxWord
-#print axioms fullBits
-#print axioms restMask
-#print axioms cheapestOf
-#print axioms scanStep
-#print axioms selectedMask
-#print axioms bundleLabel
-#print axioms labelList
-#print axioms centersWord
-
 end KMeansRuntime.Centers

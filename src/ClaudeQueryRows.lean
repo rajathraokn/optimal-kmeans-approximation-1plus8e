@@ -151,7 +151,4 @@ theorem Table.n_le_encode (T : Table) : T.n ≤ T.encode.length := by
 
 /-! ## Shape of the constructed rows -/
 
-#print axioms questionRows_assignmentQuestion
-#print axioms assignmentQuestion_bound
-#print axioms colList_length
 end KMeansLP.QueryInput

@@ -80,7 +80,5 @@ theorem fold_exact (E S : Finset α) (sub : S ⊆ E) (u x : Point α) (p : PlanC
       rfl
     rw [eq,ih]
 
-#print axioms fold_exact
-#print axioms pick_axis
 end
 end KMeansLP.GridEncoding

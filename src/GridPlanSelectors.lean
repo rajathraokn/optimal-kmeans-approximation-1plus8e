@@ -61,6 +61,4 @@ theorem retained_spec {α : Type*} [LinearOrder α] (E : Finset α) (A : α → 
     simpa only [Finset.sort_toFinset] using (List.sum_toFinset f (E.sort_nodup (· ≤ ·))).symm
   rw [← conv, retained, keepCounts_sum _ _ _ (E.sort_nodup _), conv, min_eq_left h]
 
-#print axioms representative_spec
-#print axioms retained_spec
 end KMeansLP

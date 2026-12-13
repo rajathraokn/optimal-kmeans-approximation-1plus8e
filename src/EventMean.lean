@@ -108,6 +108,5 @@ theorem negative_score (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ)
   have scale := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left step pn) dn
   nlinarith only [both,c,mul_le_mul_of_nonneg_left ov (sq_nonneg (2*(p:ℝ))),scale]
 
-#print axioms negative_score
 end
 end KMeansPhysicalCopies

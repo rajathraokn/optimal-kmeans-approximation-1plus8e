@@ -61,5 +61,4 @@ theorem bad_next_le (size : σ → ℕ) (initial allowance r : ℕ) (s : σ) (ne
   · have ok : ¬initial+(r+1)*allowance < size b.2 := by rw [Nat.add_mul]; omega
     simp [up,ok]
 
-#print axioms compressed_tail
 end KMeansCountLaw

@@ -29,6 +29,5 @@ theorem mapClients {β : Type} (x : Instance) (h M : ℚ) (f : GeometryData → 
     simp only [List.getElem_map,List.getElem_range,List.getElem_ofFn]
     exact eq ⟨i,hi⟩
 
-#print axioms mapClients
 end
 end KMeansLP.GridEncoding

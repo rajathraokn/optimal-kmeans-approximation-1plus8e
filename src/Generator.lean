@@ -219,7 +219,4 @@ theorem signed_generator {ι h : Type*} [Fintype ι] [Fintype h] (m c : ι → �
   linarith only [I,E,mul_le_mul_of_nonneg_left Ymass ha,
     mul_le_mul_of_nonneg_left δmass (mul_nonneg hB Vpos)]
 
-#print axioms mean_generator
-#print axioms raw_drift
-#print axioms signed_generator
 end KMeansPhysicalGenerator

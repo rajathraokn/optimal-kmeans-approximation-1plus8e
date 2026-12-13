@@ -843,13 +843,3 @@ theorem branchAtoms_eq [DecidableEq (Fin m)] [LinearOrder (Copy (Fin m) Δ)]
 end Atoms
 
 end KMeansRuntime.Branch
-
-#print axioms KMeansRuntime.Branch.stateWord_applyDraw_inl
-#print axioms KMeansRuntime.Branch.stateWord_applyDraw_inr
-#print axioms KMeansRuntime.Branch.succCore_eq
-#print axioms KMeansRuntime.Branch.succBal_eq
-#print axioms KMeansRuntime.Branch.succUnbal_eq
-#print axioms KMeansRuntime.Branch.branchAtoms_eq
-#print axioms KMeansRuntime.Branch.capOf_spec
-#print axioms KMeansRuntime.Branch.graphWord
-#print axioms KMeansRuntime.Branch.capOf

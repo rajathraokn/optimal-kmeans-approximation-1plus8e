@@ -71,6 +71,4 @@ theorem active_card (F : Finset ι) (n : ι → ℕ) (d : ℕ) (cap : ∀ i ∈ 
     A.card = ∑ i ∈ F,(A.filter (fun z => z.1=i)).card := by simpa using sum.symm
     _ = _ := Finset.sum_congr rfl fun i hi => site_count F n d i hi (cap i hi)
 
-#print axioms slots_of_selected
-#print axioms active_card
 end KMeansInitialSlots

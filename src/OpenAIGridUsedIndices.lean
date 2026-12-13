@@ -44,7 +44,5 @@ theorem usedIndices_exact (F : Finset α) (h : F.Nonempty) (c : α → ℕ) (d :
   simp only [Function.comp_def,Bool.or_eq_true,decide_eq_true_eq,List.getElem?_map,
     List.getElem?_eq_getElem b,Option.map_some,Option.getD_some,List.getElem_idxOf,zero]
 
-#print axioms usedIndices_poly
-#print axioms usedIndices_exact
 end
 end KMeansLP.GridEncoding

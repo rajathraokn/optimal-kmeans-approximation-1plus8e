@@ -83,7 +83,5 @@ theorem unitValues_exact (x : Instance) (h : ℚ) :
   simpa only [unitBill,Gaussian.ListOperation.zip_ofFn,List.map_ofFn,Function.comp_def,List.sum_ofFn,
     Instance.billAt,Instance.price,Instance.values,pow_two,j] using hb.symm
 
-#print axioms allocationRows_exact
-#print axioms unitValues_exact
 end
 end KMeansLP.GridEncoding

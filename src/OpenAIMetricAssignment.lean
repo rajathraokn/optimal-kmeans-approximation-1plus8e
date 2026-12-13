@@ -49,6 +49,5 @@ def assignment (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonempty) :
     Assignment (ClaudeAssignmentQuery.restrictedDistance I F) I.k :=
   assignmentOfTableVector I F (vector I F) (solveWord_spec I F hf).2.1
 
-#print axioms assignment
 end
 end KMeansLP.MetricSolver

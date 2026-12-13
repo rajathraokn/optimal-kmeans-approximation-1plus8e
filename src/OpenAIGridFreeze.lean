@@ -75,8 +75,5 @@ theorem frozen_square (E : Finset α) (D : Finset (Fin n)) (e : α) (he : e ∈ 
   simp only [freezeSq,squareRow,rankMark_exact,coeff_at E e he _ _ hs,dot_eq,read,
     squareAtom,freezeSquare,atom_repr,pow_two]
 
-#print axioms frozen_linear
-#print axioms frozen_square
-#print axioms windowChoice_poly
 end
 end KMeansLP.GridEncoding

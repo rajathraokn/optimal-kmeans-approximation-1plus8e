@@ -133,7 +133,5 @@ theorem real_mixed_bound [SamplingOrder F] (S : State F C Δ) (geom : Geometry F
   ring_nf
   rfl
 
-#print axioms graph_probs
-#print axioms real_mixed_bound
 end
 end KMeansPhysicalCopies

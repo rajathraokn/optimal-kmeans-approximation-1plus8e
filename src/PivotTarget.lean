@@ -107,5 +107,4 @@ theorem target_spec (F : Finset X) (k : ℕ) (q : X → ℚ) (range : ∀ i ∈ 
   funext a
   by_cases h : i ∈ a.2 <;> simp [h]
 
-#print axioms target_spec
 end KMeansPivot

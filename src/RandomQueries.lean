@@ -43,7 +43,6 @@ def collectAnswers {M : Type u → Type v} [Monad M] {G A : Type u} (draw : G �
 def collectLaw (draw : G → Law (Option A)) (gs : List G) :=
   @collectAnswers Law lawMonad G A draw gs
 
-
 theorem collectLaw_cons (draw : G → Law (Option A)) (g : G) (gs : List G) :
     collectLaw draw (g::gs) = bind (draw g) (fun u => match u with
       | none => start none

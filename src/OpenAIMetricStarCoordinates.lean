@@ -131,7 +131,5 @@ theorem transportData_exact (x : Instance) (h M δ : ℚ) (hδ : 0≤δ) (s t : 
   rw [←Finset.sum_filter,Finset.filter_mem_eq_inter,Finset.inter_eq_right.mpr sub] at eq
   exact eq
 
-#print axioms deficitData_exact
-#print axioms transportData_exact
 end
 end KMeansLP.GridEncoding

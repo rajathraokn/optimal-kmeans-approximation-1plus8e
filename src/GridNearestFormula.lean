@@ -96,5 +96,4 @@ theorem value_formula (F : Finset ι) (cap price : ι → ℚ) (i : ι) (hi : i 
     (fun a ha => hc a ((smem a).mp (split ▸ List.mem_append_left _ ha))),mass]
   rfl
 
-#print axioms value_formula
 end KMeansNearestPieces

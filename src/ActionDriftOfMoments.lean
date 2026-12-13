@@ -398,6 +398,5 @@ theorem conditional_drift (A S : Finset (Copy F Δ)) (G : Graph F Δ) (clock : C
     exact (add_le_add (coarse.trans vtime) before).trans
       ((absorb.trans lowD).trans ((le_add_of_nonneg_right fee0).trans (le_add_of_nonneg_right Hc0)))
 
-#print axioms conditional_drift
 end
 end KMeansPhysicalCopies.ActionDrift

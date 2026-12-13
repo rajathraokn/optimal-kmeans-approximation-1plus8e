@@ -107,5 +107,4 @@ theorem metric_assignment_certificate (I : MetricInput) (F : Finset (Fin I.n)) (
     exact ⟨D,pos,dc.trans hc,x',y',nn,p',n',de,eq',fun j => mono hc (nx j),fun i => mono hc (ny i)⟩
   · exact (no_ray d v ray one).elim
 
-#print axioms metric_assignment_certificate
 end KMeansLP

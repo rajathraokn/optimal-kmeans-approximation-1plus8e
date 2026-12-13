@@ -85,7 +85,4 @@ theorem survives (x : Input) (B ℓ : ℚ) (hΔ : 0 < x.Δ) (φ1 : x.φ ≤ 1)
   exact survival_of_proposal_moments x.A x.G B x.p x.φ ℓ hΔ x.p0 x.φ0 φ1 rate tick small degree
     _ _ vb vu mb mu
 
-#print axioms survives
-#print axioms moments
-#print axioms selected
 end KMeansPhysicalCopies.FullBranches

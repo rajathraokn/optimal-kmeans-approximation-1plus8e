@@ -138,7 +138,6 @@ theorem shadow_single (A S : Finset (Copy F Δ)) (G : Graph F Δ) (B : ℚ) (w :
   by_cases internal : e.1 ∈ S <;>
     simp [shadowNext,relevant_remaining A S G B w live ownEdge clear,one,internal,cheapSurvivors]
 
-
 /-- Per-action score for (17), expressed using the actual source and
 the intersection of its target chunk with the current analysis support. -/
 def actionScore (A S : Finset (Copy F Δ)) (G : Graph F Δ) (price : F → ℝ)
@@ -195,10 +194,5 @@ theorem frozen_batch_cases (A S : Finset (Copy F Δ)) (G : Graph F Δ) (threshol
     · simp only [inside,if_neg,actionScore,ite_false]
       exact external_action S (chunk A G e) c g m B before after (price e.1.1) hg unit (le_min caps.1 capE)
 
-#print axioms frozen_batch_cases
-
-#print axioms relevant_remaining
-#print axioms shadow_guard
-#print axioms shadow_single
 end
 end KMeansPhysicalCopies

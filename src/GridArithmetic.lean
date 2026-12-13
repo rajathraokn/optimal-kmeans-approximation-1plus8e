@@ -14,5 +14,4 @@ theorem linked_endpoint (A B C l r : ℝ) (hA : A ≤ 0) (hl : l < 0) (hr : 0 < 
     have right := mul_le_mul_of_nonpos_left (show l ≤ r by linarith) hA
     nlinarith only [mul_nonpos_of_nonpos_of_nonneg (show A*r+B ≤ 0 by linarith) hr.le]
 
-#print axioms linked_endpoint
 end KMeansGrid

@@ -11,7 +11,6 @@ author. Model prompts and returned proofs are in the adjacent submissions.json.
 open scoped BigOperators
 namespace KMeansLocalLemmas
 
-
 /-- Qwen3.5 9B. An identity for the slack in the rounded taper comparison. -/
 theorem taper_slack (ζ τ τhat q : ℝ) :
     1-τhat*q-(1-2*ζ)*(1-τ*q) =
@@ -119,13 +118,5 @@ theorem averaged_radius {ι : Type*} [Fintype ι] (p q d c : ι → ℝ) (N b μ
 namespace IndependentReplay
 
 end IndependentReplay
-
-#print axioms taper_factor
-#print axioms radius_twice
-#print axioms radius_if_live
-#print axioms point_radius
-#print axioms survivor_sum
-#print axioms cost_sum
-#print axioms averaged_radius
 
 end KMeansLocalLemmas

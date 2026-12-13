@@ -299,27 +299,4 @@ noncomputable abbrev capStateMachine (Δ p q : ℕ) :
       simp only [value_bits, Nat.add_zero, RawTake.run_pack, extractPrefix_pairBits,
         discardPrefix_pairBits])
 
-#print axioms thrRow
-#print axioms thrTerm
-#print axioms deficitIdx
-#print axioms chunksAux_fuel
-#print axioms chunks_cons
-#print axioms thrTerm_zero
-#print axioms thrTerm_succ
-#print axioms zipWith_chunks
-#print axioms deficit_eq_idx
-#print axioms thrRetype
-#print axioms thrAp
-#print axioms thrId
-#print axioms bothBits_pair
-#print axioms countAnd_list
-#print axioms countAnd_word
-#print axioms countAndMachine
-#print axioms termMachine
-#print axioms term_pair
-#print axioms deficitMachine
-#print axioms quotMachine
-#print axioms capMachine
-#print axioms capStateMachine
-
 end KMeansRuntime.Threshold

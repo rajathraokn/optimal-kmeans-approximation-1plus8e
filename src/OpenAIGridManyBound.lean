@@ -66,6 +66,5 @@ theorem many_bound {D H : ℕ} (ls : List (List ℕ)) (b : BlockData)
     have := EncodedList.length_le Nat.bits ids
     omega
 
-#print axioms many_bound
 end
 end KMeansLP.GridEncoding

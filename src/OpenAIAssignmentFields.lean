@@ -43,6 +43,5 @@ theorem assignment_fields (I : MetricInput) (F : Finset (Fin I.n)) (hf : F.Nonem
   simp only [ClaudeAssignmentQuery.assignmentOfBoxVector,and_value]
   exact ⟨fun _ => rfl,fun _ _ => rfl,fun _ => rfl,fun _ => rfl,rfl⟩
 
-#print axioms assignment_fields
 end
 end KMeansLP.MetricSolver

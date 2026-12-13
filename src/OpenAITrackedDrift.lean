@@ -116,7 +116,5 @@ theorem tracked_drift [PseudoMetricSpace X] (geom : Geometry (Fin m)) (site : (F
   dsimp only [err] at graphwise
   linarith only [graphwise,total]
 
-#print axioms tracked_drift
-#print axioms projects
 end
 end KMeansPhysicalCopies.GeneratedHistory

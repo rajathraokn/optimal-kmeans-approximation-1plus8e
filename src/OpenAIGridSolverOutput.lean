@@ -50,7 +50,5 @@ theorem solver_output (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h) 
   rw [eq]
   exact finalWord_exact x P H need ceil
 
-#print axioms solver_output
-#print axioms finalWordMachine
 end
 end KMeansLP.GridEncoding

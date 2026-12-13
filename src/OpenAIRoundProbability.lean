@@ -54,5 +54,4 @@ theorem Request.width_bound (r : Request) (d p q : ℕ) :
   rw [← Ticket.bits_length_log2 (ticketDen_pos _)]
   exact (widthProgram d p q).length_bound r
 
-#print axioms Request.width_bound
 end KMeansPhysicalCopies.GraphFromState

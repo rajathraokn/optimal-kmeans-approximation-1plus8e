@@ -41,5 +41,4 @@ theorem PhysicalInput.length_bound (x : PhysicalInput d) (L : ℕ)
           (2*(2*L+1+L)+1+3*((L+1)*(L*L))) := by gcongr; exact hM.trans (by gcongr)
     _ ≤ _ := by ring_nf; omega
 
-#print axioms PhysicalInput.length_bound
 end KMeansPhysicalCopies.GraphFromState

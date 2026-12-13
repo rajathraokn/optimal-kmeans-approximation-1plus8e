@@ -101,5 +101,4 @@ theorem MetricInput.distance_magnitude (I : MetricInput) (i j : Fin I.n) :
     _ = q.num.natAbs * (I.commonDen / q.den) := Int.natAbs_mul _ _
     _ ≤ _ := (Nat.mul_le_mul num fac).trans_eq (by rw [←pow_add]; congr 1; omega)
 
-#print axioms MetricInput.den_bound
 end KMeansHistory

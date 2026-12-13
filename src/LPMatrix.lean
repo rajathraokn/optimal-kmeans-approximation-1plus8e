@@ -133,5 +133,4 @@ def from_matrix (d : J → I → ℚ) (k : ℕ) (z : Col J I → ℚ) (w : Row J
     exact (Finset.sum_le_sum (fun j _ => each j)).trans (by linarith)
   value := by rw [primal_value,dual_value] at equal; linarith
 
-#print axioms from_matrix
 end KMeansLP

@@ -83,7 +83,5 @@ theorem nominalPieces_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters 
   simp only [tableCode,List.map_map,Function.comp_def,rowAt] at hw ⊢
   exact hw
 
-#print axioms nominalPieces_exact
-#print axioms allCosts_exact
 end
 end KMeansLP.GridEncoding

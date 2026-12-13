@@ -63,8 +63,4 @@ theorem restWord_pairWord (x y : List Bool) : restWord (pairWord x y) = y := by
   | nil => simp [pairWord_nil, restWord]
   | cons b x ih => simp [pairWord_cons, restWord, ih]
 
-#print axioms pairWord_eq_frame
-#print axioms firstWord_pairWord
-#print axioms restWord_pairWord
-
 end KMeansRuntime.Format

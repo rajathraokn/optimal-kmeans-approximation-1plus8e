@@ -97,8 +97,5 @@ theorem leaf_tolerance (a ε : ℝ) (ha : 0 ≤ a) (hε : 0<ε) :
   refine ⟨d,by exact_mod_cast pos,small,(div_le_iff₀ (show 0 < 1-(d:ℝ) by linarith)).mpr ?_⟩
   nlinarith only [bound,d2,d3,da,pos,hε,mul_nonneg ha pos.le,mul_nonneg hε.le pos.le]
 
-#print axioms grid_horizon
-#print axioms perturbations
-#print axioms leaf_tolerance
 end
 end KMeansAccuracy

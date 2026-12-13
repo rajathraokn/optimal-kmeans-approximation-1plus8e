@@ -76,9 +76,6 @@ theorem distWord_eq (x : Instance) : distWord x.query = enc (distRows x.I.d) := 
   rw [distWord,Instance.query,←word_queryCode x,distList_eq]
   exact convertList_exact (convertList ratio) row _
 
-#print axioms distWordMachine
-#print axioms distWord_eq
-
 end
 end KMeansLP.GridEncoding
 
@@ -156,10 +153,6 @@ def readThenMachine {α β} [Coding α] [Coding β] [WordReader α] {f : α → 
 theorem readThen_eq {α β} [Coding α] [Coding β] [WordReader α] (f : α → β) (v : α) :
     readThen f (enc v) = enc (f v) := by rw [readThen,WordReader.read_enc]
 
-#print axioms siteWord_eq
-#print axioms siteWordMachine
-#print axioms allPrices_eq
-
 end
 end KMeansLP.GridEncoding
 
@@ -177,7 +170,6 @@ local instance {n : ℕ} : LinearOrder (Label (Fin n)) := KMeansGridInput.labelO
 open KMeansStageB KMeansGridPrecision KMeansLinkedGrid KMeansClipHandoff KMeansGridHandoff
 local instance (priority := high) {n : ℕ} : DecidableEq (Label (Fin n)) :=
   (@KMeansGridInput.labelOrder (Fin n) _).toDecidableEq
-
 
 variable {ε : ℝ}
 
@@ -251,9 +243,5 @@ theorem firstState_exact :
     firstState A (queryCode I G) = stateWord (D.build G hg).run.initial :=
   (firstState_slots A I G hg).trans (transportGrid A I G hg (fun _ u => stateWord u.initial)).symm
 
-#print axioms firstStateMachine
-#print axioms firstState_exact
-
 end
 end KMeansLP.GridEncoding
-

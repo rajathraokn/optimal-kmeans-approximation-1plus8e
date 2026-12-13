@@ -65,6 +65,5 @@ theorem physical_zero_generator [SamplingOrder F] [PseudoMetricSpace X] (geom : 
   simp only [zero,zcost,mul_zero,zero_add]
   exact v
 
-#print axioms physical_zero_generator
 end
 end KMeansPhysicalCopies

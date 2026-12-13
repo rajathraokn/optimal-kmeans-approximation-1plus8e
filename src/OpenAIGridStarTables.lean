@@ -102,8 +102,5 @@ theorem extraRows_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) :
   intro s _
   exact congrArg (fun q => (s.val,γ*q)) (deficitData_exact x h M δ hδ s)
 
-#print axioms targets_exact
-#print axioms pairRows_exact
-#print axioms extraRows_exact
 end
 end KMeansLP.GridEncoding

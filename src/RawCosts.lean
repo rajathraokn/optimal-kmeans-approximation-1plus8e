@@ -30,6 +30,4 @@ theorem RawObjective.starting_cost [LinearOrder ι] (J : RawObjective ι κ) (β
   J.initial_bound β q (fun i p => starting_atom β q i p (bp i))
     (fun t ht => initial_square_atom t β q bp (nn t ht) (weights t ht))
 
-#print axioms starting_atom
-#print axioms RawObjective.starting_cost
 end KMeansStarPlan

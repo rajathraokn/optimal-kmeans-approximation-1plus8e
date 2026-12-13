@@ -280,6 +280,5 @@ theorem normalized_target_law (F : Finset X) (k : ℕ) (q : X → ℚ)
   obtain ⟨s,hm,rfl⟩ := List.mem_map.mp hp
   exact ⟨lawpos _ hp,(ok s hm).2.1,(ok s hm).2.2,certain⟩
 
-
 end
 end KMeansTargetLaw

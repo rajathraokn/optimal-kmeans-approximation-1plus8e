@@ -95,6 +95,5 @@ theorem relevant_count (A S : Finset (Copy F Δ)) (G : Graph F Δ) (B : ℚ) (li
       (Finset.card_image_le : (incident A G B i).card ≤ (inbound A G i).card).trans (degree i (live hi)).1.le
     _ = _ := by simp
 
-#print axioms relevant_count
 end
 end KMeansPhysicalCopies

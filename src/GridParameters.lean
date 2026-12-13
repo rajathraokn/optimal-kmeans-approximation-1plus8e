@@ -85,5 +85,4 @@ theorem parameters_exist (h : ℚ) (hp : 0<h) :
       _ = penalty r := by dsimp [penalty,γ]; field_simp
       _ ≤ _ := pb.le
 
-#print axioms parameters_exist
 end KMeansGridPrecision

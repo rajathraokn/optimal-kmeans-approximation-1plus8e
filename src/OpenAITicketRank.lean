@@ -31,6 +31,4 @@ theorem sampleBlock_eq_rank (l : Law σ) (v : ℕ) :
         (fun j => ((ticketTable l)[j]?).map Prod.snd) :=
   (lookup_rank (ticketTable l) v).symm
 
-#print axioms sampleBlock_eq_rank
-
 end KMeansHistory.OpenAITicketRank

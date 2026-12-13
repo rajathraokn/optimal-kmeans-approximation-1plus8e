@@ -47,6 +47,5 @@ theorem target_of_hard_query_machine
   obtain ⟨q,⟨machine⟩,agree⟩ := impl ε hp A K
   exact ⟨_,⟨branchQuery_computes hardB_computes easyM_computes machine⟩,query_of_hard_machine A K agree⟩
 
-#print axioms target_of_hard_query_machine
 end
 end KMeansPhysicalCopies.GeneratedHistory

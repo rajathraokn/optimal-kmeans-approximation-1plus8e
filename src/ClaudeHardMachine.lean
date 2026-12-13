@@ -250,35 +250,4 @@ noncomputable def easyM_computes : PolyComputes easyM := by
   simp only [Function.comp_def] at h
   exact h
 
-#print axioms andB
-#print axioms notB
-#print axioms copies_false
-#print axioms oneIfSet
-#print axioms oneIfSet_computes
-#print axioms oneIfSet_bit
-#print axioms length_ones
-#print axioms countWord_eq
-#print axioms countBits_computes
-#print axioms violation
-#print axioms violation_computes
-#print axioms violation_pair
-#print axioms violation_words
-#print axioms flatten_violations
-#print axioms subsetMask_zip
-#print axioms subsetMask_word
-#print axioms subsetMask_computes
-#print axioms kOf
-#print axioms facilitiesOf
-#print axioms kOf_computes
-#print axioms facilitiesOf_computes
-#print axioms kOf_restricted
-#print axioms hardOf
-#print axioms hardOf_computes
-#print axioms easyOf
-#print axioms easyOf_computes
-#print axioms hardB
-#print axioms easyM
-#print axioms hardB_computes
-#print axioms easyM_computes
-
 end KMeansRuntime.Hard

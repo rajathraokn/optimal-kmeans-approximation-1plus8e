@@ -67,5 +67,4 @@ theorem one_block_exact (l : Law σ) (f : Option σ → ℝ) (zero : f none = 0)
   rw [mass]
   ring
 
-#print axioms one_block_exact
 end KMeansHistory

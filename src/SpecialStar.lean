@@ -275,6 +275,4 @@ theorem settlement (ξ constant flag : ℚ) (lo : 0<ξ) (hi : ξ<1) (hf : flag �
   have bit := mul_le_mul_of_nonneg_right hf (sub_nonneg.mpr hi.le)
   linarith
 
-#print axioms settlement
-#print axioms settle_spec
 end KMeansSpecialStar

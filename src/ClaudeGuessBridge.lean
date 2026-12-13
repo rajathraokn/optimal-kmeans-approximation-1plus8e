@@ -50,11 +50,6 @@ theorem pairList_map {A B : Type*} (f : A → B) (xs ys : List A) :
   simp only [pairList, List.flatMap_map, List.map_flatMap, List.map_map]
   rfl
 
-#print axioms guessList_eq
-#print axioms guessList_map
-#print axioms product_eq_pairList
-#print axioms pairList_map
-
 /-! ## Reading the instance word -/
 
 theorem firstWord_encode (I : MetricInput) :
@@ -120,18 +115,6 @@ theorem matrixWord_code (I : MetricInput) :
   rw [matrixWord, dropWord, restWord_pairWord, firstWord_pairWord, body_code, restWord_code,
     ← List.append_assoc]
   exact List.drop_left' (by simp only [List.length_append, KMeansLP.QueryInput.mask_length])
-
-#print axioms firstWord_encode
-#print axioms dim_encode
-#print axioms n_le_encode
-#print axioms flatten_units
-#print axioms unaryN_encode
-#print axioms mask_univ
-#print axioms fullWord_encode
-#print axioms body_code
-#print axioms restWord_code
-#print axioms facMask_encode
-#print axioms matrixWord_code
 
 /-! ## The distance items -/
 
@@ -225,18 +208,6 @@ theorem distAt_encode (I : MetricInput) (a : Fin I.n) (b : ℕ) (hb : b < I.n) :
   rw [distAt, dim_encode, itemsOf_encode, List.getElem?_map, matrix_getElem I a b hb]
   rfl
 
-#print axioms ratWord_split
-#print axioms ratHeadW_ratWord
-#print axioms ratTailW_ratWord
-#print axioms ratItemsFuel_words
-#print axioms length_le_words
-#print axioms ratItems_words
-#print axioms matrix_flatten
-#print axioms itemsOf_encode
-#print axioms flatten_getElem?
-#print axioms matrix_getElem
-#print axioms distAt_encode
-
 /-! ## Exact comparison of the distances -/
 
 theorem signedValue_num (q : ℚ) :
@@ -254,9 +225,6 @@ theorem itemLe_item (q r : ℚ) : itemLe (itemOf q) (itemOf r) = decide (q ≤ r
   rw [itemLe, itemOf, itemOf, firstWord_pairWord, firstWord_pairWord, restWord_pairWord,
     restWord_pairWord, signedValue_num, signedValue_num, bitsValue_encodeNat, bitsValue_encodeNat]
   exact decide_eq_decide.mpr (Rat.le_iff q r).symm
-
-#print axioms signedValue_num
-#print axioms itemLe_item
 
 /-! ## The alphabet -/
 
@@ -278,8 +246,6 @@ theorem facList_sorted (I : MetricInput) (Fs : List (Fin I.n)) (hs : Fs.Pairwise
       refine ⟨x.isLt, ?_⟩
       rw [dif_pos x.isLt]
       simpa using hx
-
-#print axioms facList_sorted
 
 /-! ## The masks -/
 
@@ -303,8 +269,6 @@ theorem maskOf_encode (I : MetricInput) (w : List (Fin I.n × Fin I.n)) :
     rw [Bool.eq_iff_iff]
     simp
 
-#print axioms maskOf_encode
-
 /-! ## The query list -/
 
 /-- The query-list word for any sorted list of the facilities. -/
@@ -326,8 +290,5 @@ project's query list `queryList I.d I.facilities t`. -/
 theorem guessWord_encode (I : MetricInput) (t : ℕ) :
     guessWord t I.encode = listWord ((queryList I.d I.facilities t).map (queryCode I)) :=
   guessWord_sorted I t _ (Finset.sortedLT_sort _).pairwise (fun _ => Finset.mem_sort _)
-
-#print axioms guessWord_sorted
-#print axioms guessWord_encode
 
 end KMeansRuntime.Guess

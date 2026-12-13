@@ -35,6 +35,5 @@ theorem decodeInput_encode (I : MetricInput) : decodeInput I.encode=some I := by
   simp_all [D]
 
 noncomputable section
-#print axioms decodeInput_encode
 end
 end KMeansHistory

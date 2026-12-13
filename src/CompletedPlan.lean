@@ -35,6 +35,5 @@ theorem plan_terminal [LinearOrder F] [LinearOrder J] [DecidableEq X] [PseudoMet
   obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hf
   exact inside j
 
-#print axioms plan_terminal
 end
 end KMeansPhysicalCopies

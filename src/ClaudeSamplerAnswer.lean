@@ -56,7 +56,4 @@ theorem collectWith_ne_nil {G A : Type v} (f : G → List Bool → Option A) {gs
   rw [← collectWith_fst f gs ss xs h, hx]
   rfl
 
-#print axioms collectWith_fst
-#print axioms collectWith_ne_nil
-
 end KMeansRuntime.Sampler

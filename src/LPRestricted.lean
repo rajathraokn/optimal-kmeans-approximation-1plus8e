@@ -14,7 +14,6 @@ theorem bill_positive {ι : Type*} (ordered : List ι) (cap price : ι → ℚ)
     intro v hv
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hv
     exact mul_nonneg (price_pos p.1) ((feasible cap ordered 1 zero_le_one (fun i _ => cap_pos i)).1 p hp).1
-#print axioms bill_positive
 end
 end KMeansNearestGrid
 
@@ -112,5 +111,4 @@ theorem assignment_positive (separates : ∀ j i, d j i=0 → j=i) (hard : ¬(C 
   apply hard
   exact ⟨sub,by exact_mod_cast (count.trans paid).trans W.cap⟩
 
-#print axioms assignment_positive
 end KMeansLP

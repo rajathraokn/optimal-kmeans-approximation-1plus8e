@@ -80,6 +80,4 @@ theorem whole_value (c : ℚ) (l : List (Marked κ (ι × ℚ))) (ts : List (Mar
     rw [zero p hp,mul_zero]
   simp [v,markedValue,actual,markedBase,Quadratic.eval,List.map_map,Function.comp_def]
 
-#print axioms marked_realization
-#print axioms whole_value
 end KMeansStarPlan

@@ -301,16 +301,4 @@ theorem threshold_pos {ε : ℝ} (A : RandomAccuracy ε) :
   have h3 := A.plan.schedule.boost_pos
   positivity
 
-#print axioms deficit_stateWord
-#print axioms capWord_eq
-#print axioms pivotThreshold_mul
-#print axioms pivotThreshold_congr_inst
-#print axioms thresholdCap_spec
-#print axioms capWord_spec
-#print axioms num_toNat_div_den
-#print axioms capWord_spec_rat
-#print axioms floor_toNat_spec
-#print axioms capWord_eq_floor
-#print axioms threshold_pos
-
 end KMeansRuntime.Threshold

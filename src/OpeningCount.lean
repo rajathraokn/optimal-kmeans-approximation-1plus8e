@@ -219,8 +219,4 @@ theorem count_tail_constant (Δ l φ A b : ℝ) (hd : 0 < Δ) (hl : 0 < l)
   have h := mul_le_mul_of_nonneg_right (cleared_tail Δ A b hlarge) (show 0 ≤ l*φ^2 by positivity)
   linarith only [h]
 
-#print axioms rare_trigger_variance
-#print axioms incident_sum
-#print axioms count_variance
-#print axioms count_tail_constant
 end KMeansOpeningCount

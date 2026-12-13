@@ -159,6 +159,4 @@ theorem table_size (F : Finset ι) (C : Finset J) (cap : ι → ℚ) (v : J → 
     exact Finset.sum_congr rfl fun i hi => (slices_spec C _ (fun j => v j i) (hc i hi)
       (fun j hj => bounds j hj i hi)).2.2.1
 
-#print axioms table_size
-#print axioms nearest_piece_units
 end KMeansNearestPieces

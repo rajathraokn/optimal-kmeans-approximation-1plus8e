@@ -178,6 +178,5 @@ theorem schedule_exists (minGrid : ℕ) (h : ℝ) (hp : 0<h) :
   rw [(specs r).1]
   exact (valid r).2.2
 
-#print axioms schedule_exists
 end
 end KMeansPhysicalCopies

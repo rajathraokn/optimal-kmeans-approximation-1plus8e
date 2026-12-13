@@ -71,7 +71,5 @@ theorem transfer_exact (x : Instance) {Δ : ℕ} {h : ℚ} (P : Parameters Δ h)
   dsimp only [Function.comp_def,handoff,op,B]
   cases (x.setup h P.M P.δ).owner (origPiece x p) <;> rfl
 
-#print axioms transfer_poly
-#print axioms transfer_exact
 end
 end KMeansLP.GridEncoding

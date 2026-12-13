@@ -124,5 +124,4 @@ theorem decodeTable_encode (I : MetricInput) :
   rw [read]
   rfl
 
-#print axioms decodeTable_encode
 end KMeansHistory

@@ -52,6 +52,5 @@ theorem PhysicalInput.successor_atoms (x : PhysicalInput d) (b : â„š) (hb : 0 â‰
   rw [hcap,frame_graph,x.request_word]
   rfl
 
-#print axioms PhysicalInput.successor_atoms
 end
 end KMeansPhysicalCopies.GraphFromState

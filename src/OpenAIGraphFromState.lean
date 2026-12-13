@@ -67,6 +67,4 @@ noncomputable def program : PolyProgram (fun s : State => s.input.encode)
     (ed SparseGraph.ListOperation.et) State.table :=
   CopyGraphProgram.program.recode State.input (fun _ => rfl) (fun s => congrArg _ s.result_eq)
 
-#print axioms State.q_eq
-#print axioms program
 end KMeansPhysicalCopies.GraphFromState

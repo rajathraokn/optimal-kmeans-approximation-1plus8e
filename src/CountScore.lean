@@ -94,5 +94,4 @@ theorem compressed_score_rational (U : Finset E) (lst : KMeansSupport.Law (Finse
   rw [show (KMeansSupport.hit H e.2:ℝ) = chi H e.2 by
     by_cases h : H ⊆ e.2 <;> simp [KMeansSupport.hit,chi,h]]
 
-#print axioms compressed_score_rational
 end KMeansCountLaw

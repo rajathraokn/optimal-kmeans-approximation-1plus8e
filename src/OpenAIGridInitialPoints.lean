@@ -111,6 +111,5 @@ theorem extraPoint_exact {ι κ : Type*} [LinearOrder ι] [LinearOrder κ]
     initial Δ (m (.extra s)) (-1) = truePoint Δ m (signed S u o) (.extra s) := by
   rw [←initial_exact]; simp [signed,flag,targets]
 
-#print axioms directPoint_exact
 end
 end KMeansLP.GridEncoding

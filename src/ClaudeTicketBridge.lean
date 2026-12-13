@@ -77,7 +77,4 @@ open KMeansPhysicalCopies KMeansPhysicalCopies.RoundingTable
 
 end Widths
 
-#print axioms ticketTable_eq
-#print axioms ticketTable_encoded
-
 end KMeansRuntime.Ticket

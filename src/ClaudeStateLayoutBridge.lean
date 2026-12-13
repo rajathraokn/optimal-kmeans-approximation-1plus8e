@@ -134,11 +134,4 @@ theorem oldRow_stateWord {m n Δ : ℕ} (u : State (Fin m) (Fin n) Δ) (c : Fin 
   rw [Layout.oldRow, stateWord_eq_layout, h]
   rfl
 
-#print axioms rowLayout_length
-#print axioms stateWord_eq_layout
-#print axioms stateWord_getElem
-#print axioms stateLayout_row
-#print axioms activeRow_stateWord
-#print axioms oldRow_stateWord
-
 end KMeansRuntime.StateWord

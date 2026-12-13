@@ -144,5 +144,4 @@ def classify (rows : List (ι → ℚ)) (S : Finset ι) : RankResult S rows :=
 termination_by rows.length
 decreasing_by all_goals simp_all [reducedTables]
 
-#print axioms classify
 end KMeansPivot

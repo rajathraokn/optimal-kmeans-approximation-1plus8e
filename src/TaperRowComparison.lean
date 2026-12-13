@@ -48,5 +48,4 @@ theorem node_has_clip_row (F own : Finset X) (d : X → ℚ) (P : ℚ) (k : ℕ)
     simp [h] at sum
     exact False.elim ((Nat.cast_pos.mpr positive : (0:ℚ) < k).ne sum)
 
-#print axioms clipped_rows_unique
 end KMeansPivot

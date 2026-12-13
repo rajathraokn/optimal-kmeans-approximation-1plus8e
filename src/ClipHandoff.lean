@@ -176,7 +176,4 @@ theorem opening_budget (F : Finset ι) (S : Finset κ) (owner : ι → Option κ
   rw [← Finset.mul_sum] at charge
   linarith
 
-#print axioms opening_budget
-#print axioms handoff_spec
-#print axioms clipped_mass
 end KMeansClipHandoff

@@ -92,8 +92,5 @@ theorem target_of_word_implementation
   refine ⟨coins A K,f,B,finite,fun I => ?_⟩
   simpa only [agrees I] using checked I
 
-#print axioms target_of_word_implementation
-#print axioms seededOutput_average
-#print axioms polynomial_seed_guarantee
 end
 end KMeansPhysicalCopies.GeneratedHistory

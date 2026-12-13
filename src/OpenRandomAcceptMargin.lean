@@ -13,6 +13,5 @@ theorem random_accept_margin (h b β L eligible good : ℝ) (bp : 0 < β) (lp : 
   have eq : β*((1-h)*(1-b/β)) = β*(1-h)-(1-h)*b := by field_simp
   rw [eq]
   linarith only [t,m]
-#print axioms random_accept_margin
 end
 end KMeansHistory

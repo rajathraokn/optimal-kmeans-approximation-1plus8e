@@ -82,6 +82,5 @@ theorem terminal_cost [LinearOrder F] [LinearOrder J] [PseudoMetricSpace X] [Dec
     have hi : cap ≤ 25*R'^2 := Finset.min'_le _ _ (Finset.mem_insert_self ..)
     nlinarith only [low,mul_nonneg na v0,mul_le_mul_of_nonneg_right hi y0]
 
-#print axioms terminal_cost
 end
 end KMeansPhysicalCopies

@@ -136,6 +136,5 @@ theorem near_lp_estimate {X : Type} [LinearOrder X] (d : X → X → ℚ) (C G :
       have e3 : L*((5/4)*σ) = (5/4)*R*σ*Fj := by rw [hLR]; ring
       linarith
     exact arith _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e_sum lincost ((le_of_eq cst).trans cj) hK0 fj rfl Ln NPU NB
-#print axioms near_lp_estimate
 end
 end KMeansLP

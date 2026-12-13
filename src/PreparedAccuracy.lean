@@ -34,6 +34,5 @@ theorem fixed_accuracy (ε : ℝ) (he : 0<ε) : Nonempty (FixedAccuracy ε) := b
     | succ a => exact ⟨2^a,by rw [pow_succ]; omega⟩
   exact ⟨⟨h,s,sched,pr,t,hp,small,even,tol,ht,dep⟩⟩
 
-#print axioms fixed_accuracy
 end
 end KMeansPhysicalCopies

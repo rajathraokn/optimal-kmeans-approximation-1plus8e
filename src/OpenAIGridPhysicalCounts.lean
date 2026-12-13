@@ -28,7 +28,5 @@ theorem physicalCounts_exact {ε : ℝ} (A : FixedAccuracy ε) (I : MetricInput)
   dsimp only [Instance.setup,Instance.cap,Instance.word,solverPlans,x] at hw
   exact hw
 
-#print axioms physicalCounts_exact
-#print axioms finalWordMachine
 end
 end KMeansLP.GridEncoding

@@ -59,7 +59,5 @@ theorem floorValue_exact (h : ℚ) (I : MetricInput) (F : Finset (Fin I.n)) (hf 
   change rentWord w = _ at r
   rw [r,BinaryRational.decode_encode,a,m,sum_table,sum_table,lpFloor,dualValue,sum_extend,sum_extend]
 
-#print axioms floorMachine
-#print axioms floorValue_exact
 end
 end KMeansLP.MetricSolver

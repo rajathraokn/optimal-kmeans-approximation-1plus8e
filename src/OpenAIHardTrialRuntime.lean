@@ -145,6 +145,5 @@ theorem target_of_grid_evaluators
   obtain ⟨g,agree⟩ := impl ε hp A
   exact ⟨_,⟨g.queryMachine A K⟩,g.query_exact A agree K⟩
 
-#print axioms target_of_grid_evaluators
 end
 end KMeansPhysicalCopies.GeneratedHistory

@@ -58,6 +58,5 @@ theorem bundleRadius_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (j s :
     exact List.mem_map.mpr ⟨packPiece x v,List.mem_filter.mpr
       ⟨List.mem_map.mpr ⟨v,vm,rfl⟩,(good v vm).mpr hu⟩,(distCF x h j v.1).trans eq⟩
 
-#print axioms bundleRadius_exact
 end
 end KMeansLP.GridEncoding

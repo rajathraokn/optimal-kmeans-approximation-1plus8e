@@ -128,6 +128,4 @@ def compressBlocks (bs : List (Block X)) (d : ℕ)
       change _ = mean b.2 (hit _) * ideal tail H
       exact congrArg (fun U => mean b.2 (hit U) * ideal tail H) (by ext i; simp)
 
-#print axioms extendBlock
-#print axioms compressBlocks
 end KMeansPivot

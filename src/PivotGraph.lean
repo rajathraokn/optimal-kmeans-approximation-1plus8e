@@ -137,5 +137,4 @@ theorem graph_spec (T : Finset I) (F : Finset J) (k : ℕ) (q : I → J → ℚ)
     ext x
     simp
 
-#print axioms graph_spec
 end KMeansPivot

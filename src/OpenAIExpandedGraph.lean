@@ -84,5 +84,4 @@ theorem expanded_view {F : Type*} [DecidableEq F] {Δ n : ℕ}
     obtain ⟨k,hk,he⟩ := mem_image.mp hj
     exact ⟨j,k,congrArg rank (congrArg Prod.fst he),congrArg rank (congrArg Prod.snd he),hk⟩
 
-#print axioms expanded_view
 end KMeansPhysicalCopies.GraphOutput

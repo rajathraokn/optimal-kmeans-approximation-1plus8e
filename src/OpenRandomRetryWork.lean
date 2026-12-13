@@ -35,6 +35,5 @@ theorem random_retry_work (s miss : ℝ) (sp : 0 < s) (sn : 0 ≤ miss)
       linarith
     
     exact le_trans hle hsub
-#print axioms random_retry_work
 end
 end KMeansHistory

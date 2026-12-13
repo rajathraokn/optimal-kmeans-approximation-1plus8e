@@ -28,6 +28,4 @@ noncomputable def assembleBoxWord_computes {n m b rs : List Bool → List Bool}
   simp only [assembleBoxWord, writePairBits_output]
   exact hn.pair (hm.pair (hb.pair hr))
 
-#print axioms assembleBoxWord_eq
-#print axioms assembleBoxWord_computes
 end KMeansLP

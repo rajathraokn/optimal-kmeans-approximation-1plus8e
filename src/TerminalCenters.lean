@@ -118,5 +118,4 @@ theorem centers_spec [LinearOrder J] [LinearOrder F] [DecidableEq U] [PseudoMetr
       obtain ⟨f,hf,_⟩ := serve j hj
       exact (nB ⟨f,hf⟩).elim
 
-#print axioms centers_spec
 end KMeansPhysicalCopies

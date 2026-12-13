@@ -105,11 +105,4 @@ theorem easyWord_code (I : MetricInput) (G : Finset (Fin I.n)) :
   rw [easyWord, (readers_code I G).2.2.2, KMeansLP.QueryInput.mask_length]
   exact emptyMask_eq I.n
 
-#print axioms queryFrame_eq
-#print axioms bitsValue_encodePosNum
-#print axioms bitsValue_encodeNat
-#print axioms encode_pairWord
-#print axioms hardWord_code
-#print axioms easyWord_code
-
 end KMeansRuntime.Hard

@@ -46,5 +46,4 @@ theorem prepared_from_activations (C : Finset J) (F : Finset ι) (S : Finset κ)
   have cap' : ((active F n d).card:ℚ) ≤ k*d+3 := by linarith
   exact_mod_cast cap'
 
-#print axioms prepared_from_activations
 end KMeansPreparedGrid

@@ -280,7 +280,4 @@ theorem far_estimator {κ : Type*} [DecidableEq κ] (F : Finset ι) (G : Finset 
     exact mul_le_mul_of_nonneg_right (by simpa only [eq] using priced i mem (fun e => h (eq.symm.trans e)))
       (bounds i mem).1
 
-#print axioms far_estimator
-#print axioms near_estimator
-#print axioms nearest_unit
 end KMeansNearestGrid

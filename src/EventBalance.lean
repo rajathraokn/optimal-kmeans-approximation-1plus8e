@@ -119,7 +119,5 @@ theorem signed_linear (A : Finset (Copy F Δ)) (G : Graph F Δ) (B p φ : ℚ) (
   have excess : (∑ h ∈ A, max ((outMass A G h:ℝ)-1) 0) = (imbalance A G:ℝ) := by exact_mod_cast imbalance_both A G dp deg
   simp [mass,excess]
 
-#print axioms event_weight_sum
-#print axioms signed_linear
 end
 end KMeansPhysicalCopies

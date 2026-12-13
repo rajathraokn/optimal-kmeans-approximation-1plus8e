@@ -97,6 +97,5 @@ theorem sourceMarginals_eq_node {X J : Type*} [LinearOrder X] [LinearOrder J] [F
     exact clipped_rows_unique univ D P _ _ hp.le (fun k _ => hd _ (e k).property)
       (s1.trans s2.symm) j (mem_univ _)
 
-#print axioms sourceMarginals_eq_node
 end OpenAITaper
 end KMeansPivot

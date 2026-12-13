@@ -59,6 +59,5 @@ theorem PreparedRun.finite_cost [PseudoMetricSpace X] (U : PreparedRun F X Δ) (
   change (∑ u ∈ restrictCopies A I ok, c (forgetLabel A Δ u))=∑ u ∈ I,c u
   rw [← Finset.sum_map,forget_restrict]
 
-#print axioms PreparedRun.finite_cost
 end
 end KMeansPhysicalCopies

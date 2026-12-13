@@ -103,6 +103,5 @@ theorem count_terminal (Δ k T K initial final n : ℕ) (dp : 0<Δ)
   have q : 3+T*K ≤ (3+T*K)*Δ := by simpa using Nat.mul_le_mul_left (3+T*K) dp
   omega
 
-#print axioms threshold_choice
 end
 end KMeansPhysicalCopies

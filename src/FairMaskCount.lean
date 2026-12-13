@@ -102,6 +102,5 @@ theorem mask_count_of_average {ε : ℝ} (I : MetricInput) (law : Law (Option (F
     rw [hfilter, hcard]
     omega
 
-#print axioms mask_count_of_average
 end
 end KMeansPhysicalCopies.GeneratedHistory

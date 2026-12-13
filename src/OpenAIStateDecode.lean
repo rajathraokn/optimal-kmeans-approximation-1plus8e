@@ -31,5 +31,4 @@ theorem decodeState_word {m n d : ℕ} (base u : State (Fin m) (Fin n) d) :
     simpa only [stateBit,Fin.cases_succ,decide_eq_true_eq] using readStateRow_eq u c.succ x
   simp only [decodeState,act,old,dite_eq_left (And.intro u.mass u.lineage)]
 
-#print axioms decodeState_word
 end KMeansRuntime.StateWord

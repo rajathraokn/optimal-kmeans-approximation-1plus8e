@@ -43,6 +43,5 @@ theorem groupIndices_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (s 
   rw [groupIndices,flags_exact x h M δ γ hδ s,selectedIndices_exact _ (Finset.sort_nodup _ _),orderedFilter]
   rfl
 
-#print axioms groupIndices_exact
 end
 end KMeansLP.GridEncoding

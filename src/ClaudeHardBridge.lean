@@ -90,13 +90,4 @@ theorem hardMask_tableOf (I : MetricInput) (G : Finset (Fin I.n))
       decide (HardRestriction I.clients I.facilities I.k G) :=
   hardMask_mask I.k I.clients I.facilities G
 
-#print axioms subsetMask_ofFn
-#print axioms countMask_ofFn
-#print axioms subsetMask_mask
-#print axioms countMask_mask
-#print axioms hardMask_iff
-#print axioms hardMask_mask
-#print axioms emptyMask_eq
-#print axioms hardMask_tableOf
-
 end KMeansRuntime.Hard

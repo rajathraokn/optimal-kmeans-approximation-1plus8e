@@ -54,5 +54,4 @@ theorem small_free_solution {R C : Type*} [Fintype R] [Fintype C]
   apply abs_le.mpr
   constructor <;> linarith [bound (.inl j),bound (.inr j)]
 
-#print axioms small_free_solution
 end KMeansLP

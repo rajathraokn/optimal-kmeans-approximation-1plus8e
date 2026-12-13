@@ -58,8 +58,5 @@ theorem sorted_min (F : Finset α) (h : F.Nonempty) :
     · simp [hk,F.min'_mem h]
     · simp [hk]
 
-#print axioms pickStep_poly
-#print axioms active_exact
-#print axioms sorted_min
 end
 end KMeansLP.GridEncoding

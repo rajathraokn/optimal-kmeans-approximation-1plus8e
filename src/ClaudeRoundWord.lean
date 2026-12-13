@@ -70,12 +70,9 @@ theorem bind_atoms_map {X Y : Type*} (L : KMeansHistory.Law X) (f : X → KMeans
   funext g
   simp only [List.map_map, Function.comp_def]
 
-
 section Program
 open KMeansHistory KMeansPhysicalCopies.RoundingTable
 
 end Program
-
-#print axioms capOf_pivotThreshold
 
 end KMeansRuntime.Round

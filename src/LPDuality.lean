@@ -231,6 +231,4 @@ theorem lp_result {R C : Type*} [Fintype R] [Fintype C] (a : Matrix R C ℚ) (b 
       simp only [zero_dotProduct, dotProduct_sub] at one two
       linarith
 
-#print axioms lp_result
-
 end KMeansLP

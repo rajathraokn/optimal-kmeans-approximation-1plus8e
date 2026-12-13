@@ -143,6 +143,5 @@ theorem clientIndices_exact (x : Instance) (h M δ γ : ℚ) (hδ : 0 ≤ δ) (j
       · fun_prop
       · exact Poly.comp (extraRows_poly δ γ) Poly.fst
 
-#print axioms clientIndices_exact
 end
 end KMeansLP.GridEncoding

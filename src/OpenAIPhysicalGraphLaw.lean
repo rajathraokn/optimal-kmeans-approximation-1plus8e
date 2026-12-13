@@ -60,5 +60,4 @@ theorem openAIGraphLaw_spec (A : Finset (Copy F Δ)) (geom : Geometry F) (clock 
     rw [openAIGraphLaw, physicalEdgeLaw_pair, integerLawAtoms_mean]
     exact pair c v a b (fun eq => hij (congrArg (fun t => (e t).val) eq))
 
-#print axioms openAIGraphLaw_spec
 end KMeansPhysicalCopies

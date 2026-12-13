@@ -49,6 +49,5 @@ theorem normalized_data {T : Type*} (I : Finset T) (g : ℝ) (d : T → ℝ) (hg
   rw [cancel] at sc
   exact (mul_left_cancel₀ y0.ne' (sc.trans (mul_one y).symm))
 
-#print axioms normalized_data
 end
 end KMeansPhysicalCopies

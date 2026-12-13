@@ -179,6 +179,4 @@ noncomputable def guessWord_computes (t : ℕ) : PolyComputes (guessWord t) := b
   rw [wordListEncode_eq]
   rfl
 
-#print axioms guessWord_computes
-
 end KMeansRuntime.Guess

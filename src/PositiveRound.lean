@@ -157,6 +157,4 @@ theorem zero_round {ω ι h : Type*} [Fintype ω] [Fintype ι] [Fintype h]
     Finset.sum_const_zero] at raw ⊢
   exact raw
 
-#print axioms positive_round
-#print axioms zero_round
 end KMeansPhysicalDrift

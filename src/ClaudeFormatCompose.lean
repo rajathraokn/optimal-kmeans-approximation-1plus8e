@@ -46,9 +46,4 @@ theorem discardPrefix_eq : discardPrefix = restWord := by
   | case3 bits => rfl
   | case4 => rfl
 
-#print axioms pairBits_eq
-#print axioms wordListEncode_eq
-#print axioms extractPrefix_eq
-#print axioms discardPrefix_eq
-
 end KMeansRuntime.Format

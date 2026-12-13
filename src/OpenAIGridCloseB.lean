@@ -49,7 +49,5 @@ theorem closeB_exact {α : Type} [LinearOrder α] (E : Finset α) (ls : List (Fi
   rw [w,r,closeMany_exact E ls sub _ _ p P ok]
   exact totalB_exact _ _ _
 
-#print axioms closeB_poly
-#print axioms closeB_exact
 end
 end KMeansLP.GridEncoding

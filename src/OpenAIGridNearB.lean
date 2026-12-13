@@ -93,7 +93,5 @@ theorem nearB_exact (F A H : Finset α) (free : α → Bool) (q : Point α) (m :
   intro i _
   exact Prod.ext rfl (Prod.ext rfl (mul_comm _ _))
 
-#print axioms nearB_exact
-#print axioms nearB_poly
 end
 end KMeansLP.GridEncoding

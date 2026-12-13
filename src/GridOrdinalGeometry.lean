@@ -47,7 +47,5 @@ theorem cost_enum {n : ℕ} (S : Finset (Fin n)) (y p : Fin n → ℚ)
   rw [←Finset.sum_coe_sort] at hv
   exact hv.trans ((Equiv.sum_comp (enum S).toEquiv _).symm)
 
-#print axioms allocated_enum
-#print axioms cost_enum
 end
 end KMeansLP.GridGeometry

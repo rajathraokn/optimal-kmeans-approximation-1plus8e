@@ -121,6 +121,5 @@ theorem heavy_sites_bound (A : Finset (Copy F Δ)) (G : Finset (Copy F Δ × Cop
     apply (le_div_iff₀ bp).mpr
     linarith
 
-#print axioms heavy_sites_bound
 end
 end KMeansPhysicalCopies

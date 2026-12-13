@@ -91,8 +91,4 @@ theorem rawU_eq (x : Input) : rawU x.raw = List.ofFn x.unbal.input.p := by
   rw [hr]
   simp only [Input.raw,List.map_ofFn,Function.comp_def,List.ofFn_const,List.replicate_succ]
 
-#print axioms degree_eq
-#print axioms rawB_poly
-#print axioms rawU_poly
-#print axioms rawU_eq
 end KMeansPhysicalCopies.FullBranches

@@ -20,5 +20,4 @@ theorem random_query_pair_writer (w t : List Bool) :
       · simp [writePairBits, h1]
       · show (writePairBits bs t).2 + 2 = 2 * (bs.length + 1) + 1
         omega
-#print axioms random_query_pair_writer
 end KMeansLP

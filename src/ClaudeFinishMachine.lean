@@ -103,11 +103,6 @@ theorem distQ_spec (e : List Bool) (a b : ℕ) :
       BinaryRational.encode (ratOf (distAt e a b)) := by
   rw [distQ, extractPrefix_pairBits, discardPrefix_pairBits, distCtx_dist, decode_eq_ratOf]
 
-#print axioms decode_eq_ratOf
-#print axioms distCtx_dist
-#print axioms distQ_computes
-#print axioms distQ_spec
-
 /-! ## Site lists of masks -/
 
 /-- The site list of a mask, in OpenAI's word list format. -/
@@ -149,9 +144,6 @@ theorem minRow_spec (e : List Bool) (j : ℕ) (l : List ℕ) :
       distQ_spec]
   rw [hl]
   exact RationalMin.run_encode _
-
-#print axioms minRow_computes
-#print axioms minRow_spec
 
 /-! ## Costs -/
 
@@ -237,11 +229,6 @@ theorem costM_spec (e c s : List Bool) :
       simp only [Function.comp_apply, summand_spec]
     rw [hl]
     exact RationalArray.sumWords_encode _
-
-#print axioms summand_computes
-#print axioms summand_spec
-#print axioms costM_computes
-#print axioms costM_spec
 
 /-! ## Masks -/
 
@@ -433,16 +420,6 @@ theorem mImage_eq (n : ℕ) (l : List ℕ) (f : ℕ → ℕ) : mImage n l f = mO
   rw [Bool.eq_iff_iff, List.any_eq_true, List.contains_iff_mem, List.mem_map]
   simp only [beq_iff_eq]
 
-#print axioms bitB_spec
-#print axioms ofFnM_spec
-#print axioms unionM_spec
-#print axioms diffM_spec
-#print axioms eraseM_spec
-#print axioms insertM_spec
-#print axioms memB_spec
-#print axioms ofListM_spec
-#print axioms mImage_eq
-
 /-! ## Cheapest elements -/
 
 /-- One step of the left scan for an earliest cheapest element. -/
@@ -575,11 +552,6 @@ theorem cheapM_spec {σ : Type} (enc : σ → List Bool) (Pr : List Bool → Lis
   · simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat,
       Polynomial.eval_X, WordList.Fold.length_pack]
     omega
-
-#print axioms foldl_scanStep
-#print axioms cheapW_cons
-#print axioms cheapM_computes
-#print axioms cheapM_spec
 
 /-! ## Picking a site, erasing a center, isolation -/
 
@@ -719,13 +691,6 @@ theorem isoM_spec (e u c t : List Bool) (i : ℕ) :
     simp only [hne, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true]
     rw [minRow_spec]
 
-#print axioms pickM_spec
-#print axioms erasePrice_spec
-#print axioms eraseWM_computes
-#print axioms eraseWM_spec
-#print axioms isoM_computes
-#print axioms isoM_spec
-
 /-! ## The replacement of a center -/
 
 /-- On `pairBits (pairBits (pairBits (D, i.bits), pairBits (Lw, m)), g.bits)`: whether `g` is in
@@ -846,11 +811,6 @@ theorem chooseM_spec (e u c f v t : List Bool) (i : ℕ) :
   simp only [lG, lF, lV, extractPrefix_pairBits, discardPrefix_pairBits, gD_gam, gU_gam, gC_gam]
   rw [nearM_spec, nearM_spec, chooseW]
   exact pickM_spec choosePrice _ _ _ i (fun g _ => choosePrice_spec e _ v u g)
-
-#print axioms nearM_spec
-#print axioms choosePrice_spec
-#print axioms chooseM_computes
-#print axioms chooseM_spec
 
 /-! ## Local outputs, prefixes and candidates -/
 
@@ -985,12 +945,6 @@ theorem candM_spec (depth : ℕ) (e u c f : List Bool) : ∀ (s : ℕ) (t : List
     rw [candM, atPrefixM_spec, candW, WordList.encode_append]
     simp only [extractPrefix_pairBits, discardPrefix_pairBits]
     rw [eraseWM_spec, candM_spec depth e u c f s]
-
-#print axioms localM_spec
-#print axioms guessesM_spec
-#print axioms atPrefixM_spec
-#print axioms candM_computes
-#print axioms candM_spec
 
 /-! ## Counting, inclusion, padding, selection and lookup -/
 
@@ -1294,14 +1248,6 @@ theorem lookupM_spec (key u : List Bool) (xs : List (List Bool)) :
     simp only [encode_eq_nil, reduceCtorEq, ↓reduceIte, List.head?_cons, Option.getD_some]
     exact head_encode_cons a l
 
-#print axioms cardM_spec
-#print axioms subB_spec
-#print axioms validB_spec
-#print axioms validM_spec
-#print axioms padM_spec
-#print axioms selM_spec
-#print axioms lookupM_spec
-
 /-! ## The raw candidates, the exact reduction and the finishing machine -/
 
 noncomputable def rG (y : List Bool) : List Bool := extractPrefix (extractPrefix (extractPrefix y))
@@ -1542,13 +1488,6 @@ theorem finM_pairs (t c : ℕ) (xs : List (List Bool × List Bool)) :
   rw [finM_spec]
   congr 2
 
-#print axioms rawM_spec
-#print axioms exactM_spec
-#print axioms itemsW_listWord
-#print axioms finM_computes
-#print axioms finM_spec
-#print axioms finM_pairs
-
 /-! ## Totality: decoding an arbitrary input word -/
 
 /-- The unread rest of the input after `m` decoding steps of `itemsFuel`. -/
@@ -1679,8 +1618,5 @@ theorem normM_spec (x : List Bool) : normM x = WordList.encode (itemsW x) := by
     have h2 := WordList.length_encode_reverse (itemsFuel j x)
     simp only [pairBits_length, List.length_nil]
     omega
-
-#print axioms readStep_iterate
-#print axioms normM_spec
 
 end KMeansRuntime.Finish

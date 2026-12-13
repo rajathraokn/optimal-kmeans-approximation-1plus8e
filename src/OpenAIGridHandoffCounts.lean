@@ -107,7 +107,5 @@ theorem handoffRows_exact (x : Instance) (h M δ : ℚ) (hδ : 0 ≤ δ) (Δ : �
     rw [ownerMass_exact x h M δ hδ s,received_exact,kept_exact]
     rfl
 
-#print axioms handoffRows_poly
-#print axioms handoffRows_exact
 end
 end KMeansLP.GridEncoding
