@@ -1,0 +1,14 @@
+import ReplayCore
+
+namespace KReplay
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem kr00_00_2530 : acceptsN false false ⟨0,536870912,15032385536,17179869184,8858370048,9126805504,8053063680,8589934592⟩ [88] = true := by decide +kernel
+theorem kr00_00_2531 : acceptsN false false ⟨0,536870912,12884901888,17179869184,9126805504,9663676416,7516192768,8589934592⟩ [88] = true := by decide +kernel
+theorem kr00_00_2532 : acceptsN false false ⟨0,536870912,8589934592,17179869184,9663676416,10737418240,6442450944,8589934592⟩ [88] = true := by decide +kernel
+theorem kr00_00_2533 : acceptsN false false ⟨0,536870912,0,17179869184,10737418240,12884901888,4294967296,8589934592⟩ [88] = true := by decide +kernel
+theorem kr00_00_2534 : acceptsN false false ⟨0,536870912,0,17179869184,12884901888,17179869184,0,8589934592⟩ [88] = true := by decide +kernel
+theorem kr00_00_2535 : acceptsN false false ⟨0,536870912,0,17179869184,8589934592,17179869184,8589934592,17179869184⟩ [88] = true := by decide +kernel
+
+end KReplay

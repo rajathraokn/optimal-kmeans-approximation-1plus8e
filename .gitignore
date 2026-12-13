@@ -1,0 +1,9 @@
+.lake/
+.kernel-cache/
+*.olean
+*.ilean
+scripts/parallel-check/plan2.tsv
+scripts/parallel-check/results2.tsv
+scripts/parallel-check/unit.tsv
+scripts/parallel-check/leanpath.env
+scripts/parallel-check/w2-*.err

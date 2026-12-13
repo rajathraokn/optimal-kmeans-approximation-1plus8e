@@ -1,0 +1,102 @@
+# A (1 + 8/e + ε)-approximation for metric k-means, formalized in Lean
+
+The repository contains a Lean 4 proof that, for every fixed ε > 0, metric k-means with a finite set of candidate centers has a randomized polynomial-time (1 + 8/e + ε)-approximation algorithm. The algorithm never returns a wrong answer.
+
+- Lean `v4.34.1` and Mathlib [`d13f23b`](https://github.com/leanprover-community/mathlib4/commit/d13f23b723b8a846827a245b89c10fc7d3f11612).
+- Main theorem: `KMeansHistory.randomized_metric_kmeans : KMeansHistory.RandomizedMetricKMeansTarget`. It is in [src/RandomizedMetricKMeansProof.lean](src/RandomizedMetricKMeansProof.lean); the same theorem with the definitions unfolded is in [src/RandomizedMetricKMeansStatement.lean](src/RandomizedMetricKMeansStatement.lean).
+- Axioms: only `propext`, `Classical.choice` and `Quot.sound`. The proof contains no `sorry`, `native_decide` or other added axiom.
+
+## Theorem
+
+Fix ε > 0. There is a randomized algorithm with the following guarantee. Its input is a finite metric space (V, d) with rational distances, a set of clients C ⊆ V, a set of candidate centers F ⊆ V and an integer k with 1 ≤ k ≤ |F|.
+
+- It runs in time polynomial in the length of the input encoding.
+- With probability at least 2/3 it outputs a set S ⊆ F with |S| = k and
+
+  Σ_{j∈C} d(j, S)² ≤ (1 + 8/e + ε) · min { Σ_{j∈C} d(j, O)² : O ⊆ F, |O| = k }.
+
+- Otherwise it outputs nothing. It never outputs a set that violates this bound.
+
+Here d(j, S) = min_{i∈S} d(j, i).
+
+## The formal statement
+
+The statement is [src/RandomizedMetricKMeansTarget.lean](src/RandomizedMetricKMeansTarget.lean). Its input type, encoding and cost are defined in [src/MetricInput.lean](src/MetricInput.lean) and [src/RationalSelection.lean](src/RationalSelection.lean).
+
+```lean
+def MetricInput.goodKMeansMask (I : MetricInput) (ε : ℝ) (out : List Bool) : Prop :=
+  let S := readMask I.n out
+  out.length = I.n ∧ S ⊆ I.facilities ∧ S.card = I.k ∧
+    ∀ O ⊆ I.facilities, O.card = I.k →
+      (rationalCost I.d I.clients S : ℝ) ≤
+        (1 + 8 / Real.exp 1 + ε) * (rationalCost I.d I.clients O : ℝ)
+
+def RandomizedMetricKMeansTarget : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ (coins : Polynomial ℕ) (run : List Bool → List Bool),
+    ∃ B : Turing.TM2ComputableInPolyTime bitEncoding bitEncoding run,
+      (∀ a, Finite (B.tm.Γ a)) ∧ ∀ I : MetricInput,
+        let Seed := Fin (coins.eval I.encode.length) → Bool
+        let out := fun s : Seed => run (frame I.encode ++ List.ofFn s)
+        (∀ s, out s = [] ∨ I.goodKMeansMask ε (out s)) ∧
+        2 * Fintype.card Seed ≤ 3 * (Finset.univ.filter (fun s : Seed => out s ≠ [])).card
+```
+
+In words:
+
+- **Input.** A `MetricInput` is a finite metric on n points with rational distances, a set of clients, a set of eligible facilities and a number k with 1 ≤ k ≤ |facilities|.
+- **Cost.** `rationalCost d clients S` is the sum, over the clients, of the squared distance to the nearest point of S.
+- **Machine.** For each ε there is one Turing machine (Mathlib's multi-stack `TM2` model, with finite alphabets on every stack) and one polynomial `coins`. Its input is the self-delimiting binary encoding of the instance followed by `coins(n)` uniformly random bits, where n is the length of the instance encoding `I.encode` before framing.
+- **Running time.** The machine halts within a polynomial number of steps in the input length, on every input word.
+- **Output.** Every output is either empty (timeout) or a mask of exactly k eligible facilities whose cost is at most (1 + 8/e + ε) times the cost of **every** eligible k-set. At least two thirds of the random seeds give a non-empty output.
+
+### Scope
+
+- **Randomized.** Lean proves the randomized form above. A deterministic version is not formalized.
+- **ε is fixed.** The machine and both polynomials may depend on ε. The theorem asserts that they exist; the proof is classical.
+- **Time is counted in TM2 steps.** Relating this to single-tape Turing machine time is the standard simulation, which is not proved here.
+- **Inputs must be a genuine metric** (`d i j = 0 → i = j`), and the clients form a set. Repeated or weighted clients cannot be encoded as co-located copies.
+
+## Building
+
+Install [elan](https://github.com/leanprover/elan), then run:
+
+```sh
+lake exe cache get        # downloads Mathlib's prebuilt objects
+LEAN_NUM_THREADS=3 lake build
+```
+
+`LEAN_NUM_THREADS` limits the number of parallel compiles. Some kernel modules use up to 4 GB of memory each, so set it to fit your machine. A full build is about 15 CPU-hours, most of it in [kernel/generated](kernel/generated).
+
+Then check the result:
+
+```sh
+lake env lean scripts/CheckAxioms.lean          # prints the type and the axioms of the final theorems
+lake env lean --run scripts/Replay.lean         # re-checks everything from an empty kernel environment (hours)
+python3 scripts/check_vendor.py                 # vendored OpenAI files match upstream
+```
+
+[scripts/parallel-check/](scripts/parallel-check/) is a faster alternative to `Replay.lean` that checks modules in parallel. It passed on 12 December 2026 for all 210,773 constants.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/` | The proof: 513 modules, including the soundness proof of the numerical kernel |
+| `kernel/generated/` | 4,897 generated certificate modules for one numerical inequality (see [kernel/README.md](kernel/README.md)) |
+| `kernel/generator/`, `kernel/trees/` | The untrusted generator and its input trees |
+| `vendor/OAI/` | OpenAI's k-median library, unmodified (Apache-2.0, see [vendor/README.md](vendor/README.md)) |
+| `scripts/` | Axiom check, kernel replay (sequential and parallel), vendor check, independent audit (`Independent.lean`, `stress.py`, report in `IndependentReview.md`) |
+
+## Encoding note
+
+Mathlib `d13f23b` takes encoding *functions* in `TM2ComputableInPolyTime`. Earlier Mathlib versions took `FinEncoding` structures. The target therefore uses `bitEncoding := id` on `List Bool`. [src/ClaudeTargetRestatement.lean](src/ClaudeTargetRestatement.lean) proves `RandomizedMetricKMeansTarget ↔ Legacy420.RandomizedMetricKMeansTarget`, where the legacy target is the earlier `FinEncoding` formulation. `randomized_metric_kmeans_legacy` gives the legacy form as a corollary.
+
+The proof was first developed on Lean 4.20.1 with Mathlib `5c0c94b` and then ported. Some module comments still refer to that earlier toolchain; this repository builds only with the pinned Lean 4.34.1.
+
+## Credits
+
+The proof builds on [Mathlib](https://github.com/leanprover-community/mathlib4) and on OpenAI's [k-median library](https://github.com/openai/math). OpenAI's polynomial-time machine constructions and LP solver are used directly.
+
+## Licence
+
+No licence has been chosen yet for the code in this repository. The vendored OpenAI library in `vendor/OAI/` is under Apache-2.0 (`vendor/LICENSE-OpenAI-Math`).
