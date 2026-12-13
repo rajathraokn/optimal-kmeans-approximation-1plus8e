@@ -131,17 +131,9 @@ The proof was first developed on Lean 4.20.1 with Mathlib `5c0c94b` and then por
 
 The proof was developed with AI systems:
 
-- **Codex Astra** (OpenAI): coordination and large parts of the proof.
-- **Claude Opus** (Anthropic): the port to Lean 4.34.1, the LP query input and field machines, the bridges for the restated target, and the kernel checks.
-- **Open-weight models**, run locally through Ollama: they proved individual lemmas sent to a local proof queue.
-  - gpt-oss 20B
-  - Qwen3.5 9B
-  - Qwen3 14B
-  - Qwen2.5-Coder 7B
-  - BFS-Prover-V1 7B
-  - Kimina-Prover-Preview-Distill 1.5B
-  - DeepSeek-Prover-V2 7B
-  - Goedel-Prover-V2 8B
+- Codex Astra (OpenAI)
+- Claude Opus (Anthropic)
+- Open-weight models, run locally through Ollama: gpt-oss 20B, Qwen3.5 9B, Qwen3 14B, Qwen2.5-Coder 7B, BFS-Prover-V1 7B, Kimina-Prover-Preview-Distill 1.5B, DeepSeek-Prover-V2 7B and Goedel-Prover-V2 8B
 
 Every contribution, whatever its source, is checked by the Lean kernel. Trust in the result does not depend on who or what wrote a proof.
 
@@ -149,4 +141,4 @@ The proof builds on [Mathlib](https://github.com/leanprover-community/mathlib4) 
 
 ## Licence
 
-No licence has been chosen yet for the code in this repository. The vendored OpenAI library in `vendor/OAI/` is under Apache-2.0 (`vendor/LICENSE-OpenAI-Math`).
+This repository is licensed under the [Apache License 2.0](LICENSE). The vendored OpenAI library in `vendor/OAI/` is also under Apache-2.0 (`vendor/LICENSE-OpenAI-Math`). The definitions transcribed from Mathlib in `src/ClaudeTargetRestatement.lean` keep Mathlib's Apache-2.0 notice.
