@@ -116,7 +116,7 @@ python3 scripts/check_vendor.py                 # vendored OpenAI files match up
 | Path | Contents |
 |---|---|
 | `src/` | The proof: 513 modules, including the soundness proof of the numerical kernel |
-| `kernel/generated/` | 4,897 generated certificate modules for one numerical inequality (see [kernel/README.md](kernel/README.md)) |
+| `kernel/generated/` | 266 generated certificate modules for one numerical inequality (see [kernel/README.md](kernel/README.md)) |
 | `kernel/generator/`, `kernel/trees/` | The untrusted generator and its input trees |
 | `vendor/OAI/` | OpenAI's k-median library, unmodified (Apache-2.0, see [vendor/README.md](vendor/README.md)) |
 | `scripts/` | Axiom check, kernel replay (sequential and parallel), vendor check, independent audit (`Independent.lean`, `stress.py`, report in `IndependentReview.md`) |

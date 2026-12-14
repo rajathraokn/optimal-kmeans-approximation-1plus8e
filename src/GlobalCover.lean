@@ -1,4 +1,4 @@
-import TreeData
+import Subdivision
 
 namespace KMeansCentered
 open KMeansBox KMeansKernel
@@ -53,5 +53,4 @@ theorem remaining_of_certified
   obtain ⟨t,t',lo,high,lo',high',bounds⟩ := certified p bp hu hz hw ho ht
   exact ⟨t,t',lo,high,lo',high',fun b b' => sub_nonpos.mp (bounds b b')⟩
 
-#print axioms remaining_of_certified
 end KMeansCentered

@@ -84,6 +84,5 @@ theorem all_types_at_origin (e e' : Bool) (x y u z q p : ℝ)
   nlinarith only [ur,zr,clock,line,sq_nonneg (x-37/48),uF,zF,
     mul_nonneg uf (sq_nonneg z),mul_nonneg zf (sq_nonneg u)]
 
-#print axioms all_types_at_origin
 end
 end KMeansOrigin

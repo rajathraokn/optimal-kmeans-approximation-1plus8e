@@ -106,14 +106,6 @@ theorem origin_bounds (e : Bool) (u : ℝ) (hu : 0 ≤ u) (hU : u ≤ 1/16) :
   · rw [if_neg h,if_pos (show u < k1.x by change u < 3602879701896397/18014398509481984; linarith)]
     cases e <;> norm_num [interpolate,k0,k1,Knot.val] <;> constructor <;> linarith
 
-theorem first_segment_bounds (e : Bool) (u : ℝ) (hu : 0 ≤ u) (hU : u ≤ 3/16) :
-    5 ≤ multiplier e u ∧ multiplier e u ≤ 25/4 := by
-  unfold multiplier
-  by_cases h : u ≤ k0.x
-  · rw [if_pos h]; cases e <;> norm_num [k0,Knot.val]
-  · rw [if_neg h,if_pos (show u < k1.x by change u < 3602879701896397/18014398509481984; linarith)]
-    cases e <;> norm_num [interpolate,k0,k1,Knot.val] <;> constructor <;> linarith
-
 theorem on_tube (u : ℝ) (hu : |u-1| ≤ 31/1000) : multiplier false u = KMeansTube.f0 u := by
   obtain ⟨lo,hi⟩ := abs_le.mp hu
   unfold multiplier
@@ -150,12 +142,5 @@ private theorem table_agrees (e : Bool) (u : ℝ) :
     q0,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10,q11,q12,q13,q14,q15,q16,q17,q18,q19,
     Bool.false_eq_true,if_false,if_true,Rat.cast_div,Rat.cast_ofNat,Rat.cast_one,Rat.cast_zero]
 
-theorem multiplierBox_holds (e : Bool) (a : KMeansBox.Box) {u : ℝ} (h : a.holds u) :
-    (multiplierBox e a).holds (multiplier e u) := by
-  rw [← table_agrees]; exact KMeansBox.table_holds _ _ _ _ h
-
-#print axioms multiplierBox_holds
-#print axioms on_tail
-#print axioms on_tube
 end
 end KMeansFrozen

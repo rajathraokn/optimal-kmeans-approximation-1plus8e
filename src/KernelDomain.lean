@@ -178,7 +178,5 @@ theorem finite_comparison_of_remaining {ι : Type*} [Fintype ι] (boxes : remain
     (by linarith) (by linarith) hX hy hY hrad fun v hv hV =>
       ⟨multiplier, certificate_of_remaining boxes x v hx hv hV⟩
 
-#print axioms finite_comparison_of_remaining
-#print axioms certificate_of_remaining
 end
 end KMeansKernel

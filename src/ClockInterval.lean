@@ -76,24 +76,11 @@ theorem moment_antitone (k : ℕ) : Antitone (moment k) := by
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
     (neg_le_neg (mul_le_mul_of_nonneg_right h ht.1))) (pow_nonneg ht.1 _)
 
-/-- Exact computable endpoint bounds, valid throughout a rational interval. -/
-theorem moment_interval (k : ℕ) (l h : ℚ) (x : ℝ) (hl : 0 ≤ l) (hH : h ≤ 1)
-    (hlx : (l:ℝ) ≤ x) (hxh : x ≤ (h:ℝ)) :
-    ((momentPoly k h-clockError : ℚ):ℝ) ≤ moment k x ∧
-    moment k x ≤ ((momentPoly k l+clockError : ℚ):ℝ) := by
-  have ord : l ≤ h := by exact_mod_cast hlx.trans hxh
-  have hh := abs_le.mp (moment_error k h (hl.trans ord) hH)
-  have ll := abs_le.mp (moment_error k l hl (ord.trans hH))
-  push_cast
-  exact ⟨(by linarith only [hh.1] : _ ≤ moment k h).trans (moment_antitone k hxh),
-    (moment_antitone k hlx).trans (by linarith only [ll.2])⟩
-
 theorem moment_clocks (x : ℝ) : value x = 1-moment 0 x ∧ slope x = moment 1 x := by
   constructor
   · simp [value,moment,intervalIntegral.integral_sub intervalIntegrable_const
       ((by fun_prop : Continuous (fun t : ℝ => Real.exp (-(x*t)))).intervalIntegrable _ _)]
   · simp [slope,moment]
 
-#print axioms moment_interval
 end
 end KMeansClock

@@ -117,8 +117,5 @@ theorem tube_pair_certificate (u z q q' τ a P x y : ℝ)
     (maximized_at_zero z u q' τ a P y z0 u0 hτ hτ1 hq' hq'1 hd')).trans
     (zero_pair u z τ a P x y hu hz hP)
 
-#print axioms dyadic_tube_data
-#print axioms zero_pair
-#print axioms tube_pair_certificate
 end
 end KMeansTube

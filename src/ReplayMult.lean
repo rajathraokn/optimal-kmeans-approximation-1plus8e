@@ -80,9 +80,6 @@ theorem incl_trans {a b c : NI} (h1 : incl a b) (h2 : incl b c) : incl a c :=
   ⟨h2.1.trans h1.1, h2.2.trans h1.2⟩
 theorem incl_hull_left (a b : NI) : incl (a.hull b) a := by
   simp only [incl, NI.hull, nmax_eq]; exact ⟨le_max_left _ _, le_max_left _ _⟩
-theorem incl_hull_right (a b : NI) : incl (a.hull b) b := by
-  simp only [incl, NI.hull, nmax_eq]; exact ⟨le_max_right _ _, le_max_right _ _⟩
-
 theorem mem_between {A : NI} {y z w : ℝ} (hy : mem A y) (hz : mem A z) (h1 : y ≤ w) (h2 : w ≤ z) :
     mem A w := by
   unfold mem at *

@@ -1,9 +1,6 @@
 import PreparedClient
 import RationalSelection
 
-namespace KMeansHistory
-end KMeansHistory
-
 namespace KMeansPhysicalCopies
 open KMeansHistory
 open scoped Classical

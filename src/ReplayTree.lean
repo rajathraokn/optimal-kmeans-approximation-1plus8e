@@ -148,15 +148,6 @@ theorem checkTree_sound (e f : Bool) : ∀ n, RecSound e f (checkTree e f n)
     rw [checkTree_succ] at h
     exact step_sound e f _ (checkTree_sound e f n) b s s' hv h
 
-/-- An accepted serialized subtree certifies the region of its (valid) root box. -/
-theorem accepts_sound (e f : Bool) (b : Box) (s : String) (hv : b.valid) (h : accepts e f b s = true) :
-    Certified (region b) e f := by
-  unfold accepts at h
-  split at h
-  · rename_i heq
-    exact checkTree_sound e f 64 b _ _ hv heq
-  · cases h
-
 /-- A Boolean validity test for boxes, so that closing theorems can discharge validity by `decide +kernel`. -/
 def Box.validB (b : Box) : Bool :=
   Nat.ble b.xl b.xh && Nat.ble b.xh Q && Nat.ble b.vl b.vh && Nat.ble b.vh Q &&
@@ -166,11 +157,6 @@ theorem Box.valid_of_validB (b : Box) (h : b.validB = true) : b.valid := by
   simp only [Box.validB, Bool.and_eq_true, Nat.ble_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
-
-/-- `accepts_sound` with the validity of the root box given as a Boolean test. -/
-theorem accepts_sound_b (e f : Bool) (b : Box) (s : String) (hv : b.validB = true)
-    (h : accepts e f b s = true) : Certified (region b) e f :=
-  accepts_sound e f b s (Box.valid_of_validB b hv) h
 
 /-! ## Skeleton with holes -/
 
@@ -252,14 +238,6 @@ theorem checkSkel_sound (e f : Bool) : ∀ n, SkelSound e f (checkSkel e f n)
     rw [checkSkel_succ] at h
     exact stepSkel_sound e f _ (checkSkel_sound e f n) b s hs r hv hall h
 
-theorem acceptsSkel_sound (e f : Bool) (b : Box) (s : String) (holes : List Box) (hv : b.valid)
-    (hall : AllCert e f holes) (h : acceptsSkel e f b s holes = true) : Certified (region b) e f := by
-  unfold acceptsSkel at h
-  split at h
-  · rename_i heq
-    exact (checkSkel_sound e f 64 b _ _ _ hv (allCert_mem hall) heq).1
-  · cases h
-
 /-! ## The original clock slabs -/
 
 theorem slabBox_valid (i : ℕ) (hi : i < 32) : (slabBox i).valid := by
@@ -272,13 +250,6 @@ theorem region_slab (i : Fin 32) : ∀ j, region (slabBox i.val) j = slab i j :=
   simp only [region, slabBox, slab, Nat.mul_eq, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.head_cons, Fin.reduceFinMk, Matrix.cons_val_two, Matrix.tail_cons,
     Matrix.cons_val_three, Q] <;> congr 1 <;> push_cast <;> ring
-
-/-- The closing theorem of a slab: an accepted skeleton whose holes are certified. -/
-theorem slab_certified (e f : Bool) (i : Fin 32) (skel : String) (holes : List Box)
-    (hk : acceptsSkel e f (slabBox i.val) skel holes = true) (hall : AllCert e f holes) :
-    Certified (slab i) e f :=
-  certified_transport (fun j => (region_slab i j).symm)
-    (acceptsSkel_sound e f _ skel holes (slabBox_valid i.val i.isLt) hall hk)
 
 /-! ### Token-list forms (added in the Lean 4.34.1 port)
 
@@ -313,11 +284,6 @@ theorem slab_certified_n (e f : Bool) (i : Fin 32) (skel : List ℕ) (holes : Li
     Certified (slab i) e f :=
   certified_transport (fun j => (region_slab i j).symm)
     (acceptsSkelN_sound e f _ skel holes (slabBox_valid i.val i.isLt) hall hk)
-
-#print axioms accepts_sound
-#print axioms slab_certified
-#print axioms acceptsN_sound_b
-#print axioms slab_certified_n
 
 end
 end KReplay

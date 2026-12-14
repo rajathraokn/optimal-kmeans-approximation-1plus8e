@@ -17,28 +17,15 @@ def hi (a : NI) : ℤ := (a.H:ℤ) - K
 def mem (a : NI) (x : ℝ) : Prop := (lo a : ℝ) ≤ x * Q ∧ x * Q ≤ (hi a : ℝ)
 
 theorem Q_pos : (0:ℝ) < Q := by norm_num [Q]
-theorem K_eq : (K:ℕ) = 2^100 := by norm_num [K]
-theorem Q_eq : (Q:ℕ) = 2^34 := by norm_num [Q]
-
 theorem ndiv (a b : ℕ) : Nat.div a b = a / b := rfl
 theorem QQ_eq : QQ = Q * Q := rfl
-theorem KQ_eq : KQ = K * Q := rfl
-theorem KK_eq : KK = K * K := rfl
-theorem KQKK_eq : KQKK = K * Q + K * K := rfl
 theorem K2_eq : K2 = 2 * K := rfl
 theorem K12_eq : K12 = 12 * K := rfl
 theorem Q_le_K : Q ≤ K := by norm_num [Q, K]
-theorem Q_pos_nat : 0 < Q := by norm_num [Q]
-
 theorem blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
   cases e : Nat.blt a b
   · rfl
   · exact absurd (by simpa [Nat.blt_eq] using! e) h
-
-theorem ble_false {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b
-  · rfl
-  · exact absurd (Nat.le_of_ble_eq_true e) h
 
 theorem lo_real (a : NI) : (lo a : ℝ) = (K:ℝ) - a.L := by simp [lo]
 theorem hi_real (a : NI) : (hi a : ℝ) = (a.H:ℝ) - K := by simp [hi]
@@ -218,7 +205,6 @@ local notation "l1" => (lo a : ℝ)
 local notation "h1" => (hi a : ℝ)
 local notation "l2" => (lo b : ℝ)
 local notation "h2" => (hi b : ℝ)
-
 
 theorem nLL_ge : (K:ℝ) * Q - l1 * l2 ≤ (nLL a b : ℝ) := by
   simp only [nLL, shK_eq, KQKK, KQ, KK, Nat.add_eq, Nat.mul_eq, Nat.sub_eq]

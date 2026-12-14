@@ -103,6 +103,5 @@ theorem majorant_pair (q p u z : ℝ) (hq : 0 ≤ q) (hQ : q ≤ 1) (hp : 0 ≤ 
   obtain ⟨j,hj⟩ := controlled p z u hp hP
   exact (add_le_add hi hj).trans (pair i j u z)
 
-#print axioms majorant_pair
 end
 end KMeansTail

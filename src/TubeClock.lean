@@ -156,7 +156,5 @@ theorem explicit_tube_certificate (x w u z q q' : ℝ) (hx : 0 ≤ x) (hX : x �
     (derivative_nonpositive x w u z hx hX hw hW hu hz)
     (derivative_nonpositive x w z u hx hX hw hW hz hu)
 
-#print axioms derivative_nonpositive
-#print axioms explicit_tube_certificate
 end
 end KMeansTube

@@ -150,5 +150,4 @@ theorem table_secant (e : Bool) (B : Box) (l : RowKnot) (rs : List RowKnot)
   · obtain ⟨s,hs',eq⟩ := ordered u v hu hv uv
     exact ⟨s,hs',by change F u-F v = _; linarith only [eq]⟩
 
-#print axioms table_secant
 end KMeansCentered

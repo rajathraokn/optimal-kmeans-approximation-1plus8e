@@ -548,10 +548,4 @@ def acceptsSkelN (e f : Bool) (b : Box) (s : List Nat) (holes : List Box) : Bool
   | some ([], []) => true
   | _ => false
 
-theorem accepts_eq_acceptsN (e f : Bool) (b : Box) (s : String) :
-    accepts e f b s = acceptsN e f b (s.toList.map Char.toNat) := rfl
-
-theorem acceptsSkel_eq_acceptsSkelN (e f : Bool) (b : Box) (s : String) (holes : List Box) :
-    acceptsSkel e f b s holes = acceptsSkelN e f b (s.toList.map Char.toNat) holes := rfl
-
 end KReplay

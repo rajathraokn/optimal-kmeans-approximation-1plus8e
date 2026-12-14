@@ -85,6 +85,5 @@ theorem envelopes (x : ℝ) (hx : 0 ≤ x) :
     intro t ht; exact mul_nonneg ht.1 (Real.exp_pos _).le
   · simpa [integral_id] using up
 
-#print axioms envelopes
 end
 end KMeansClock

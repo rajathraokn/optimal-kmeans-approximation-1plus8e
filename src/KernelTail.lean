@@ -105,6 +105,5 @@ theorem all_types_on_tail (e e' : Bool) (x y u z q p : ℝ)
   have pairBound := majorant_pair q p u z hq hQ hp hP
   cases e <;> cases e' <;> nlinarith only [uf,zf,ut,zt,U,Z,bonus,u0,z0,pairBound,u0',z0',u1,z1]
 
-#print axioms all_types_on_tail
 end
 end KMeansTail

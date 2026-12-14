@@ -11,7 +11,6 @@ namespace KReplay
 open KMeansClock
 open private KMeansCentered.moment_tangent from ClockSecant
 
-
 noncomputable section
 attribute [local irreducible] K Q QQ KQ KK KQKK K2 K12
 

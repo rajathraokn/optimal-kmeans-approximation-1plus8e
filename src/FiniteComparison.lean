@@ -322,9 +322,4 @@ theorem relaxed_tangent_bound (e : Bool) (u z q t τ a P y : ℝ)
   exact tangent_endpoints τ q t A L U V hτ hτ1 hq hq1 ht ht1
     (by dsimp [U]; positivity) (sq_nonneg _)
 
-#print axioms relaxed_tangent_bound
-#print axioms tangent_endpoints
-#print axioms finite_comparison
-#print axioms symmetric_kernel
-#print axioms comparison_from_certificate
 end KMeansFCI

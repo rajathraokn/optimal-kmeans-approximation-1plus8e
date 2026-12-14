@@ -36,12 +36,22 @@ def user_name(n):
         return '.'.join(parts[k + 1:])
     return n
 
+_lines = {}
+def is_instance(mod, a, b):
+    if mod not in _lines:
+        _lines[mod] = open(os.path.join(root, 'src', mod + '.lean'), encoding='utf8').read().split('\n')
+    return any(re.match(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|scoped|local)\s+)*instance\b', l)
+               for l in _lines[mod][a - 1:b])
+
 decls = collections.defaultdict(list)
 for mod, n, k, r, a, b, h, internal in rows:
     a = int(a); b = int(b)
     if a == 0 or mod not in src:
         continue
     used = r == '1' or anyprefix(n) or user_name(n) in forced_keep or n in forced_keep
+    # Instances are used through notation, which the .ilean files do not record: a kept
+    # unreachable declaration (one whose auxiliary proof is shared) may still need them.
+    used = used or is_instance(mod, a, b)
     decls[mod].append([a, b, used, [n]])
 
 # merge nested / identical ranges into top-level ranges

@@ -87,17 +87,17 @@ The saving is measured, or estimated where marked ≈. Risk is the chance that t
 |---|---|---|---|---|---|
 | A | Delete `src/` declarations unreachable from the final theorems, and modules left empty (outside the frozen modules) | 14,604 lines, 52 files, 679 theorems, 299 definitions | low | low (scripted) | **done**, commit `9ac6b63` |
 | B | Delete per-file `#print axioms` lines and `run_cmd` axiom-check blocks; `scripts/CheckAxioms.lean` on the final theorems covers every reachable constant | 1,318 lines (1,080 `#print axioms`, 84 lines of check blocks, 154 adjacent blank lines) | none | low | **done** |
-| C | Same as A and B inside the 34 kernel-closure modules | ≈1,050 lines (1,003 unreached, 50 `#print axioms`) | low | low, but rebuilds all shards (≈14 CPU-h) | planned; bundle with K |
+| C | Same as A and B inside the 34 kernel-closure modules | 1,110 lines: 114 declarations and 3 whole modules (`Leaf`, `Natural`, `TreeData`), plus 24 `#print axioms` lines | low | low, but rebuilds all certificates | **done** (kernel round) |
 | K | Cheaper kernel evaluator: profile `acceptsN` under kernel reduction and remove repeated work (e.g. recomputed enclosures, `List` traversals, unary recursion on large `Nat`) | ≈2–5× less certificate build time (≈7–10 CPU-h) | medium (schedule); none for soundness | medium; every attempt needs a full shard rebuild | planned |
 | K2 | Fewer boxes: tighter per-box enclosure (higher-order jets, which `ReplayJet` already supports) or coarser subdivision where the inequality has slack | ≈ proportional to boxes removed: bytes, lines and CPU-hours of `kernel/generated` | medium | high: needs the C++ subdivision search, which is not in the release | planned; needs the development tree |
 | K3 | Analytic proof of the 2-D inequality (`KMeansKernel.remaining`) to replace the certificates | all of `kernel/generated` (138k lines, 58 MB, ≈14 CPU-h) plus ≈3k lines of `Replay*` | high (research) | high | open question |
-| K4 | Put the kernel modules under one namespace directory (`KR/…`) so the lakefile can use `globs` instead of 5,358 explicit roots | ≈5,350 `lakefile.toml` lines | low | low, but renames every shard; bundle with K | planned |
+| K4 | Put the kernel modules under one directory so the lakefile can use `globs` instead of explicit roots | after S only 266 kernel roots remain | — | — | **dropped**: S removed most of the roots |
 | G | Merge the `Claude*` Source/Bridge/Machine triples. They existed so that one definition could be compiled on two toolchains; with one toolchain, the bridge restatements and the duplicated helper lemmas can go | revised down to ≈1–2k lines: the duplicate screen found only ≈200 lines of same-statement copies in all of `src/`, and the machine files are already written with combinators | medium | high | planned; first pilot `ClaudeSampler*` (also removes the module cycle in the parallel check) |
 | H | Replace hand-built machines with OAI's vendored constructions where OAI already has the combinator (e.g. list folds, lookups and pair encodings re-proved in `ClaudeFinishMachine` and `ClaudeCentersMachine`) | ≈1–4k lines | medium | high: needs a per-machine survey | planned; survey first |
 | T | Shorten long proofs with Mathlib automation. A screen tried `omega`, `simp_all`, `norm_num`, `linarith`, `positivity`, `grind` and `aesop` as the whole proof of each of the 1,893 reachable theorems of 4–60 lines: 26 closed, 24 of them saving lines | 73 lines done; the rest needs hand work per proof (automation for part of a proof) | low per edit | medium; each edit rebuilds its dependents | **one-tactic pass done**; hand pass open |
 | D | Remove theorems whose stored type equals another one's, keeping the upstream copy | 20 theorems; the other ≈15 groups would need an import that makes a cycle, or lie in frozen modules | low | low | **done** |
 | R | The 198 remaining unreached lines outside the frozen modules: mostly the `#eval`/`run_cmd` execution checks at the end of `ClaudeParallelGridConstruction` and the definitions only they used | 180 lines | low | low | **done**; the rest is named by the frozen `MetricInput` |
-| S | Inline the 4,631 leaf certificate modules (`KRB…M…`, ten theorems each) into their single importer, an H or Close module (`kernel/generator/merge_shards.py`). Theorems and proofs are unchanged; only the file they are checked in changes | ≈4,630 files, ≈37k lines of per-file boilerplate, ≈4,630 lakefile lines, and one Lean process start per file | none | low, but rebuilds all shards (≈14 CPU-h). Tested on the largest parent (40 leaves, 403 theorems): checks in 549 s at 3.7 GB peak memory, so at most 4–5 such files in parallel | planned; bundle with C, K and K4 |
+| S | Inline the 4,631 leaf certificate modules (`KRB…M…`, ten theorems each) into their single importer, an H or Close module (`kernel/generator/merge_shards.py`). Theorems and proofs are unchanged; only the file they are checked in changes | ≈4,630 files, ≈37k lines of per-file boilerplate, ≈4,630 lakefile lines, and one Lean process start per file | none | low, but rebuilds all shards (≈14 CPU-h). Tested on the largest parent (40 leaves, 403 theorems): checks in 549 s at 3.7 GB peak memory, so at most 4–5 such files in parallel | **done** (kernel round) |
 | V | Vendor: 211 vendored modules hold no reachable declaration (26k lines), but none can be dropped whole. The 267 vendored modules that own reachable constants import all 478 files between them. A smaller vendor tree would mean editing vendored imports | 0 files without editing `vendor/` | — | — | **measured, not possible** under the "unmodified" rule |
 
 **Frozen in this round.** Two groups of files are not edited:
@@ -195,20 +195,35 @@ Module comments in edited files may still mention deleted lemmas. They describe 
 
 Whole repository: 260,806 → 260,423 lines. Build time was not re-measured. The checks listed above all pass again after round 2: full build of 14,760 jobs, axioms, vendor, no `sorry`/`native_decide`, `Independent.lean`, frozen files unchanged.
 
+### Kernel round: C and S (local commit)
+
+- **C.** `plan_delete.py`, run with only the six statement and final-theorem files frozen, removed 117 unreachable top-level declarations (3 of them instances, restored below) and 3 whole modules from the kernel closure; 24 per-file `#print axioms` lines went as well. One fix was needed: the planner had deleted the `Box` arithmetic instances. An unreachable definition (`KMeansCentered.slots`) must stay because a reachable constant shares its auxiliary proof `slots._proof_1`, and it uses those instances through `+`, `-` and `*`, which the `.ilean` references do not record. The instances are restored, and the planner now never deletes an instance.
+- **S.** `kernel/generator/merge_shards.py` moved the theorems of the 4,631 leaf certificate modules into the module that imported each of them. The sorted list of `theorem` lines is byte-identical before and after (same SHA-1); only the file each theorem is checked in changed.
+
+| | Before (round 2) | After | Change from `main` |
+|---|---:|---:|---:|
+| `src/` files | 461 | 458 | −55 (−10.7%) |
+| `src/` lines | 55,611 | 54,500 | −17,416 (−24.2%) |
+| `src/` theorems | 2,641 | 2,566 | −776 (−23.2%) |
+| `src/` definitions | 2,463 | 2,424 | −353 (−12.7%) |
+| `src/` bytes | 2.65 MB | 2.60 MB | −0.88 MB (−25.3%) |
+| `kernel/generated/` files | 4,897 | 266 | −4,631 (−94.6%) |
+| `kernel/generated/` lines | 137,897 | 96,458 | −41,439 (−30.1%) |
+| `kernel/generated/` certificate theorems | 46,320 | 46,320 | 0 |
+| `lakefile.toml` lines | 5,388 | 754 | −4,686 (−86.1%) |
+| Whole repository (Lean source and lakefile) | 260,423 | 213,239 | −63,541 (−23.0%) |
+
+**Build.** A full rebuild (10,126 jobs, all certificates and the 209 `src/` modules downstream of the kernel closure) took 8.5 h of wall time at `LEAN_NUM_THREADS=3`, with 18.3 CPU-hours user and 2.3 CPU-hours system time. Another session's 5-worker parallel kernel check ran on the same machine the whole time, so these numbers are not comparable with the 13.6 CPU-hour baseline, which was measured separately; no clean before/after build time exists. The one uncontended measurement is the largest merged module: 549 s and 3.7 GB for 403 theorems, where its 40 former leaf modules took about 17.5 s each (≈700 s). The largest single process of the full build peaked at 8.7 GB resident memory; which module that was is not recorded.
+
+**Checks after the kernel round.** `lake build` succeeds and is up to date; the three final theorems depend on exactly `[propext, Classical.choice, Quot.sound]`; `check_vendor.py` reports 478 files, 0 differ; no `sorry` or `native_decide`; `scripts/Independent.lean` compiles; the statement files, the final-theorem files and `vendor/` are unchanged from `a099c80`. `scripts/Replay.lean` and the parallel kernel check were not re-run on this branch.
+
 ## 4. What remains, in order
 
 1. **R and D**: done in round 2.
 2. **T by hand**: the longest proofs, where automation can replace part of a proof but not all of it. Each batch is one commit with before/after line counts and a full build.
 3. **G pilot on `ClaudeSampler*`**: merge `ClaudeSamplerSource`, `ClaudeSamplerBridge` and `ClaudeSamplerMachine` into one module chain. This measures the real saving of G before committing to the other triples (`Centers`, `CentersPass`, `Finish`, `Guess`, `Hard`, `Threshold`, `Ticket`, `Branch`).
 4. **H survey**: for each `Claude*Machine`, list the OAI combinators that already exist and estimate the saving per machine.
-5. **One kernel round, combining C, S, K and K4**, so that the 14 CPU-hour shard rebuild happens once:
-   - inline the leaf certificate modules (`kernel/generator/merge_shards.py`);
-   - profile `acceptsN` under `#reduce`/kernel and optimize `ReplayCore`;
-   - prune the kernel-closure modules;
-   - move the shards under `KR/` and switch the lakefile to `globs`;
-   - regenerate with `kernel/generator/replay_kernel.py`, whose paths must first be pointed at this checkout;
-   - rebuild with `LEAN_NUM_THREADS` ≤ 6;
-   - re-run the parallel kernel check.
+5. **K: cheaper evaluator.** Profile `acceptsN` under kernel reduction and optimize `ReplayCore`. Every attempt rebuilds all certificates (8.5 h wall at 3 threads on a shared machine), so measure on one merged module first. C, S and K4 are done or dropped.
 6. **K2 and K3** need the C++ search from the development tree, or a mathematical argument. Treat them as separate research tasks.
 7. **V** is closed: no vendored file can be dropped without editing vendored files.
 
